@@ -1,0 +1,8 @@
+plato.html
+reels/**/voz/
+reels/**/*.mp4
+reels/**/*.wav
+reels/**/eventos.json
+reels/**/timeline.json
+reels/**/*.log
+reels/**/*.jpg
