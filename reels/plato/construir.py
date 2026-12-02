@@ -8,7 +8,7 @@ def rep(a, b):
     assert s.count(a) == 1, 'No encuentro: ' + a
     s = s.replace(a, b)
 rep("let hq = !isNarrow();", "let hq = true;")
-nombres = ['THREE', 'scene', 'renderer', 'controls', 'agents', 'director', 'B', 'V', 'TERR', 'L2', 'ELEV', 'FAN_POS', 'TABLE_POS', 'TERR_SPOTS', 'camera', 'nivel', 'composer', 'currentView', 'hq']
+nombres = ['makeCharacter', 'poseCharacter', 'THREE', 'scene', 'renderer', 'controls', 'agents', 'director', 'B', 'V', 'TERR', 'L2', 'ELEV', 'FAN_POS', 'TABLE_POS', 'TERR_SPOTS', 'camera', 'nivel', 'composer', 'currentView', 'hq']
 g = ', '.join(f'get {n}() {{ return {n}; }}' for n in nombres)
 rep("const clock = new THREE.Clock();", "window.__r = { " + g + """, set currentView(v) { currentView = v; }, set hq(v) { hq = v; },
   setNivel: n => setNivel(n), setView: v => setView(v), stopCam: () => { camAnim = null; },

@@ -6,3 +6,4 @@ reels/**/eventos.json
 reels/**/timeline.json
 reels/**/*.log
 reels/**/*.jpg
+reels/**/*.png

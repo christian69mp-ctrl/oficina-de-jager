@@ -2,6 +2,7 @@
 # Genera la voz de Nyx frase a frase con el servidor de la oficina (ElevenLabs) y recorta silencios.
 # Uso: bash reels/voz.sh ep1     (lee reels/ep1/frases.txt, una frase por línea)
 # Necesita la cabecera de acceso del servidor en OFICINA_TOKEN si llamas desde fuera de la oficina.
+export LC_ALL=C.UTF-8 PYTHONUTF8=1
 set -e; D="$(cd "$(dirname "$0")" && pwd)/$1"; mkdir -p "$D/voz"; i=0
 while IFS= read -r l; do [ -z "$l" ] && continue; i=$((i+1))
   python3 -c 'import json,sys;open(sys.argv[2],"w",encoding="utf-8").write(json.dumps({"prompt":sys.argv[1]},ensure_ascii=False))' "$l" "$D/voz/p.json"
