@@ -684,17 +684,17 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 host.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x080c17, 44, 80);
+scene.fog = new THREE.Fog(0x080c17, 70, 460);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
-const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1600);
 camera.position.set(0, 20, 24);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 0, 0);
 controls.enableDamping = true;
 controls.maxPolarAngle = 1.32;
 controls.minDistance = 3;
-controls.maxDistance = 85;
+controls.maxDistance = 140;
 
 // Calidad alta: brillo (bloom) en luces, pantallas y neones
 let composer = null;
@@ -847,7 +847,7 @@ function floor(w, d, x, z, mat, y = 0) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
   m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); return m;
 }
-floor(80, 50, 0, 0, std(0x070a14, { roughness: 0.95 }), -0.02);
+floor(37.2, 17.2, 0, 0, std(0x070a14, { roughness: 0.95 }), -0.02);
 const mt = marbleTex(); mt.repeat.set(1.5, 1);
 floor(HW * 2, 9.6, 0, -3.2, std(0xffffff, { map: mt, roughness: 0.22, metalness: 0.05, envMapIntensity: 0.3 }));
 const tt = techTex(); tt.repeat.set(3, 1.6);
@@ -872,8 +872,15 @@ const wy = slatTex('#4a2638', '#1a0d14'); wy.repeat.set(4, 1);
 box(12, 3.2, 0.2, std(0xffffff, { map: wp, roughness: 0.7 }), -12, 1.6, -8.1);
 box(HW * 2, 3.2, 0.2, std(0xffffff, { map: walnut, roughness: 0.6 }), 0, 1.6, -8.1);
 box(12, 3.2, 0.2, std(0xffffff, { map: wy, roughness: 0.7 }), 12, 1.6, -8.1);
-box(0.2, 3.2, 16, std(0x1b2240), -OW - 0.1, 1.6, 0);
-box(0.2, 3.2, 16, std(0x2a1a26), OW + 0.1, 1.6, 0);
+// paredes laterales de cristal de suelo a techo: se ve la ciudad de verdad
+const skyGlass = new THREE.MeshStandardMaterial({ color: 0x9fc4ff, transparent: true, opacity: 0.1, roughness: 0.04, metalness: 0.25, envMapIntensity: 1.4, depthWrite: false });
+function glassWall(x, y0, h, parent = scene) {
+  const pane = box(0.04, h, 16.2, skyGlass, x, y0 + h / 2, 0, parent, false); pane.renderOrder = 3;
+  for (let z = -8; z <= 8.01; z += 2) box(0.07, h, 0.07, champagne0, x, y0 + h / 2, z, parent, false);
+  box(0.09, 0.06, 16.2, champagne0, x, y0 + h - 0.03, 0, parent, false); box(0.09, 0.06, 16.2, champagne0, x, y0 + 0.03, 0, parent, false);
+}
+const champagne0 = std(0x9c8256, { metalness: 0.9, roughness: 0.32, envMapIntensity: 0.7 });
+glassWall(-OW - 0.1, 0, 3.2); glassWall(OW + 0.1, 0, 3.2);
 box(OW * 2, 0.12, 0.05, brass, 0, 0.06, -7.98, scene, false);
 box(0.05, 0.12, 16, brass, -OW + 0.02, 0.06, 0, scene, false);
 box(0.05, 0.12, 16, brass, OW - 0.02, 0.06, 0, scene, false);
@@ -927,8 +934,6 @@ function windowAt(x, z, ry, w = 3.6, y = 1.8, parent = scene) {
   box(w + 0.16, 0.08, 0.08, blackMetal, 0, 0.94, 0.02, g, false); box(w + 0.16, 0.1, 0.18, brass, 0, -0.94, 0.06, g, false);
   box(0.08, 1.9, 0.08, blackMetal, -w / 2, 0, 0.02, g, false); box(0.08, 1.9, 0.08, blackMetal, w / 2, 0, 0.02, g, false); box(0.04, 1.8, 0.04, blackMetal, 0, 0, 0.02, g, false);
 }
-windowAt(-OW + 0.02, -4.2, Math.PI / 2); windowAt(-OW + 0.02, 4.4, Math.PI / 2);
-windowAt(OW - 0.02, -4.4, -Math.PI / 2); windowAt(OW - 0.02, 5.6, -Math.PI / 2);
 
 // --- Carteles y logotipo dorado
 const signs = [
@@ -4440,8 +4445,7 @@ const W2 = 3.3;
 box(13.5, W2, 0.2, std(0xffffff, { map: wc, roughness: 0.7 }), -11.25, L2 + W2 / 2, -8.1, B.g2);
 box(9, W2, 0.2, std(0xffffff, { map: walnut, roughness: 0.6 }), 0, L2 + W2 / 2, -8.1, B.g2);
 box(13.5, W2, 0.2, std(0xffffff, { map: we, roughness: 0.7 }), 11.25, L2 + W2 / 2, -8.1, B.g2);
-box(0.2, W2, 16, std(0x241d12), -OW - 0.1, L2 + W2 / 2, 0, B.g2);
-box(0.2, W2, 16, std(0x12241e), OW + 0.1, L2 + W2 / 2, 0, B.g2);
+glassWall(-OW - 0.1, L2, W2, B.g2); glassWall(OW + 0.1, L2, W2, B.g2);
 box(OW * 2, 0.12, 0.05, brass, 0, L2 + 0.06, -7.98, B.g2, false);
 for (const s of [-1, 1]) box(0.05, 0.12, 16, brass, s * (OW - 0.02), L2 + 0.06, 0, B.g2, false);
 box(13.5, 0.04, 0.06, glow(0xf7b955, 1.2), -11.25, L2 + W2 - 0.02, -7.98, B.g2, false);
@@ -4455,8 +4459,6 @@ for (const x of [-4.5, 4.5]) {
   }
   box(0.12, 2.6, 0.12, brass, x, L2 + 1.3, -1.4, B.g2); box(0.12, 2.6, 0.12, brass, x, L2 + 1.3, 1.4, B.g2); box(0.12, 0.12, 2.92, brass, x, L2 + 2.6, 0, B.g2, false);
 }
-windowAt(-OW + 0.02, -3.6, Math.PI / 2, 3.6, L2 + 1.8, B.g2); windowAt(-OW + 0.02, 4.6, Math.PI / 2, 3.6, L2 + 1.8, B.g2);
-windowAt(OW - 0.02, -3.6, -Math.PI / 2, 3.6, L2 + 1.8, B.g2); windowAt(OW - 0.02, 4.6, -Math.PI / 2, 3.6, L2 + 1.8, B.g2);
 const sign2 = (...a) => { const s = signPlane(...a); B.g2.add(s); signs.push(s); return s; };
 sign2('SALA CRIPTO', 'BOTRADE · mercado en directo', '#f7b955', 3.4, 0.73, -11.25, L2 + 2.86, -7.97);
 sign2('SALA ECOMMERCE', 'tienda online', '#34d399', 3.4, 0.73, 11.25, L2 + 2.86, -7.97);
@@ -4736,11 +4738,92 @@ const towerMats = [];
   box(w + 0.3, 0.4, d + 0.3, std(0x23262e), x, h + 0.2, z, T, false);
   const beacon = box(0.3, 0.3, 0.3, glow(0xff3b3b, 2), x, h + 0.6, z, T, false); beacon.userData.night = true;
 });
+// ---------- ÁTICO: la oficina corona un rascacielos de 40 plantas en pleno skyline ----------
+const DROP = 150;                                   // altura de la torre bajo la oficina (m)
+T.position.y = -DROP;                               // la calle, los coches y las farolas quedan abajo del todo
+const SKY = new THREE.Group(); scene.add(SKY);
+let skySeed = 4242; const srand = () => (skySeed = (skySeed * 16807) % 2147483647) / 2147483647;
+// texturas de fachada compartidas (pocas imágenes, muchas torres)
+const skyTx = [0, 1, 2, 3, 4, 5].map(i => towerTex(5000 + i * 131));
+// muro cortina de lujo: cristal oscuro, montantes dorados y plantas con luz cálida
+function cortinaTex(seed, tint, linea) {
+  let q = seed; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
+  const map = canvasTex(256, 512, (g, W, H) => { const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, tint[0]); gr.addColorStop(.5, tint[1]); gr.addColorStop(1, tint[0]); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = linea; for (let x = 0; x < W; x += 16) g.fillRect(x, 0, 2, H); g.fillStyle = 'rgba(255,255,255,.10)'; for (let y = 0; y < H; y += 32) g.fillRect(0, y, W, 3); });
+  q = seed; const em = canvasTex(256, 512, (g, W, H) => { g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 32) { const piso = r(); if (piso < 0.5) continue; let x = 0; while (x < W) { const run = 16 * (1 + Math.floor(r() * 5)); if (r() < (piso > 0.85 ? 0.8 : 0.32)) { g.fillStyle = r() < 0.75 ? 'rgba(255,214,150,.85)' : 'rgba(170,215,255,.8)'; g.fillRect(x + 2, y + 4, run - 4, 24); } x += run; } } });
+  return { map, em };
+}
+const cortinas = [cortinaTex(901, ['#070b16', '#16213a'], 'rgba(216,180,106,.55)'), cortinaTex(977, ['#0a0d14', '#1c2230'], 'rgba(190,200,215,.35)'), cortinaTex(1033, ['#071318', '#12303a'], 'rgba(92,232,255,.35)')];
+function torreMat(i, w, h, lujo = i % 2 === 0) {
+  const t = lujo ? cortinas[(i >> 1) % cortinas.length] : skyTx[i % skyTx.length], map = t.map.clone(), em = t.em.clone();
+  for (const x of [map, em]) { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(Math.max(1, Math.round(w / (lujo ? 8 : 6))), Math.max(1, Math.round(h / (lujo ? 16 : 10)))); x.needsUpdate = true; }
+  const m = new THREE.MeshStandardMaterial({ map, emissive: 0xffffff, emissiveMap: em, emissiveIntensity: 0.9, roughness: 0.35, metalness: 0.55, color: lujo ? 0xffffff : [0x7d8fb0, 0x8a96a8, 0x6f86a6, 0x9aa4b8][i % 4], roughness: lujo ? 0.12 : 0.35, metalness: lujo ? 0.75 : 0.55, envMapIntensity: lujo ? 1.4 : 1 });
+  towerMats.push(m); return m;
+}
+// la torre de la oficina: muro cortina de cristal, aristas doradas y bandas de luz
+{
+  const tw = 37.4, td = 17.4, m = torreMat(0, tw, DROP, true); m.emissiveIntensity = 0.6;
+  const body = box(tw, DROP - 0.4, td, m, 0, -DROP / 2 - 0.2, 0, SKY, false); body.receiveShadow = false;
+  const gold = glow(0xd8b46a, 1.6);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const e = box(0.16, DROP - 0.4, 0.16, gold, sx * (tw / 2 + 0.05), -DROP / 2 - 0.2, sz * (td / 2 + 0.05), SKY, false); e.userData.night = true; }
+  for (let y = -12; y > -DROP; y -= 18) { box(tw + 0.2, 0.08, 0.08, gold, 0, y, td / 2 + 0.06, SKY, false); box(tw + 0.2, 0.08, 0.08, gold, 0, y, -td / 2 - 0.06, SKY, false); for (const sx of [-1, 1]) box(0.08, 0.08, td + 0.2, gold, sx * (tw / 2 + 0.06), y, 0, SKY, false); }
+  box(tw + 0.6, 0.5, td + 0.6, granite, 0, -0.6, 0, SKY, false);   // cornisa bajo la planta 1
+}
+// balcón volado de cristal delante de la entrada
+{
+  const deck = box(15, 0.28, 3.4, granite, 0, -0.14, FZ + 1.75, S); deck.receiveShadow = true;
+  box(15, 0.04, 0.06, glow(0xd8b46a, 1.4), 0, -0.02, FZ + 3.46, S, false);
+  box(15, 1.0, 0.04, railGlass, 0, 0.55, FZ + 3.42, S, false); box(15.06, 0.05, 0.08, champagne, 0, 1.07, FZ + 3.42, S, false);
+  for (const sx of [-1, 1]) { box(0.04, 1.0, 3.4, railGlass, sx * 7.5, 0.55, FZ + 1.75, S, false); box(0.08, 0.05, 3.45, champagne, sx * 7.5, 1.07, FZ + 1.75, S, false); }
+  for (let x = -7.5; x <= 7.51; x += 2.5) box(0.05, 1.05, 0.05, champagne, x, 0.53, FZ + 3.42, S, false);
+}
+// skyline: torres alrededor, unas más altas que el ático y otras por debajo
+const SKYLINE = [];
+for (let i = 0; i < 46; i++) {
+  const a = srand() * Math.PI * 2, dist = 88 + srand() * 260; const x = Math.cos(a) * dist, z = Math.sin(a) * dist;
+  if (z > 0 && Math.abs(x) < 55 && dist < 150) continue;          // deja abierta la vista del frente
+  const w = 14 + srand() * 16, d = 14 + srand() * 16, h = dist < 150 ? 70 + srand() * 85 : 110 + srand() * 200;
+  const m = torreMat(i, w, h); const b0 = box(w, h, d, m, x, -DROP + h / 2, z, SKY, false); b0.receiveShadow = false;
+  const top = -DROP + h;
+  box(w + 0.5, 0.6, d + 0.5, std(0x1c1f26, { metalness: 0.6, roughness: 0.4 }), x, top + 0.3, z, SKY, false);
+  const crown = [0xd8b46a, 0x5ce8ff, 0xc77dff, 0xffffff][i % 4];
+  if (srand() < 0.55) { const c = box(w + 0.6, 0.12, d + 0.6, glow(crown, 1.8), x, top + 0.66, z, SKY, false); c.userData.night = true; }
+  if (srand() < 0.5) { cyl(0.12, 0.25, 9 + srand() * 10, std(0xb8bcc6, { metalness: 0.8, roughness: 0.3 }), x, top + 5, z, SKY, 8); const bc = box(0.45, 0.45, 0.45, glow(0xff3b3b, 2.4), x, top + 10 + srand() * 8, z, SKY, false); bc.userData.night = true; }
+  SKYLINE.push({ x, z, h: top });
+}
+// dos torres emblemáticas: una aguja altísima y una torre con corona de luz
+{ const x = -95, z = -150, h = 290, m = torreMat(4, 22, h); box(22, h, 22, m, x, -DROP + h / 2, z, SKY, false);
+  cyl(0.4, 2.2, 60, std(0xc9ccd4, { metalness: 0.9, roughness: 0.25 }), x, -DROP + h + 30, z, SKY, 10); const b = box(0.8, 0.8, 0.8, glow(0xff3b3b, 3), x, -DROP + h + 61, z, SKY, false); b.userData.night = true;
+  for (let k = 0; k < 6; k++) { const r = box(22.6, 0.15, 22.6, glow(0x5ce8ff, 1.6), x, -DROP + h - k * 4, z, SKY, false); r.userData.night = true; } }
+{ const x = 120, z = -60, h = 230, m = torreMat(5, 26, h); box(26, h, 26, m, x, -DROP + h / 2, z, SKY, false);
+  for (let k = 0; k < 8; k++) { const s2 = 26 - k * 2.6; const r = box(s2, 3, s2, k % 2 ? std(0x1c1f26, { metalness: 0.7 }) : glow(0xd8b46a, 1.5), x, -DROP + h + 1.5 + k * 3, z, SKY, false); if (k % 2 === 0) r.userData.night = true; } }
+// la ciudad allá abajo: una alfombra de calles y luces
+const ciudadTex = canvasTex(1024, 1024, (g, W, H) => {
+  g.fillStyle = '#05070c'; g.fillRect(0, 0, W, H); let s = 77; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 9000; i++) { const v = r(); g.fillStyle = v < 0.7 ? 'rgba(255,196,110,.55)' : v < 0.9 ? 'rgba(160,210,255,.5)' : 'rgba(255,255,255,.6)'; g.fillRect(r() * W, r() * H, 1.5, 1.5); }
+  g.strokeStyle = 'rgba(255,170,80,.55)'; g.lineWidth = 2.2; for (let k = 0; k <= 16; k++) { const p = k * W / 16 + (r() - .5) * 8; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, H); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(W, p); g.stroke(); }
+  g.strokeStyle = 'rgba(255,220,160,.8)'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, H * .38); g.lineTo(W, H * .62); g.stroke();
+});
+ciudadTex.wrapS = ciudadTex.wrapT = THREE.RepeatWrapping; ciudadTex.repeat.set(5, 5);
+const carpet = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshBasicMaterial({ map: ciudadTex, color: 0xffffff }));
+carpet.rotation.x = -Math.PI / 2; carpet.position.y = -DROP - 0.2; SKY.add(carpet);
+// piscina infinita en la terraza
+{
+  const pool = new THREE.Group(); pool.position.set(-2.0, TERR, 3.6); B.roof.add(pool);
+  box(4.0, 0.5, 5.8, granite, 0, 0.25, 0, pool); box(4.08, 0.04, 5.88, champagne, 0, 0.51, 0, pool, false);
+  const waterTex = canvasTex(256, 256, (g, W, H) => { const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#0fb5d6'); gr.addColorStop(1, '#0a6fa8'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; for (let i = 0; i < 26; i++) { g.beginPath(); const y = Math.random() * H; g.moveTo(0, y); for (let x = 0; x <= W; x += 16) g.lineTo(x, y + Math.sin(x * 0.08 + i) * 4); g.stroke(); } });
+  const water = plane(3.7, 5.5, new THREE.MeshStandardMaterial({ map: waterTex, emissive: 0x1ad1ff, emissiveMap: waterTex, emissiveIntensity: 1.1, roughness: 0.05, metalness: 0.2 }), 0, 0.53, 0, pool, -Math.PI / 2); water.receiveShadow = false;
+  const pl = new THREE.PointLight(0x3ee6ff, 6, 9, 1.8); pl.position.set(0, 1.0, 0); pool.add(pl);
+  for (const sx of [-1.4, 1.4]) { const lg = new THREE.Group(); lg.position.set(sx * 1.0 + (sx > 0 ? 1.2 : -1.2), 0, -3.9); pool.add(lg); box(0.7, 0.12, 1.8, std(0xe9e6df, { roughness: 0.9 }), 0, 0.32, 0, lg); const bk = box(0.7, 0.1, 0.7, std(0xe9e6df, { roughness: 0.9 }), 0, 0.5, -0.75, lg); bk.rotation.x = 0.6; }
+  window.__poolWater = water;
+}
+
 // cielo según la hora
 const skyTexs = {};
 for (const [k, c] of Object.entries({ noche: ['#050914', '#141a36', '#0b0f1c'], tarde: ['#1e2350', '#f08a5d', '#2a2030'], dia: ['#3d7fd0', '#cfe6f7', '#9aa8b8'] })) skyTexs[k] = canvasTex(16, 512, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, c[0]); gr.addColorStop(0.48, c[1]); gr.addColorStop(0.52, c[2]); gr.addColorStop(1, c[2]); g.fillStyle = gr; g.fillRect(0, 0, W, H); });
 const skyMat = new THREE.MeshBasicMaterial({ map: skyTexs.noche, side: THREE.BackSide, fog: false, depthWrite: false });
-const skyDome = new THREE.Mesh(new THREE.SphereGeometry(190, 32, 16), skyMat); skyDome.renderOrder = -1; scene.add(skyDome);
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(1300, 32, 16), skyMat); skyDome.renderOrder = -1; scene.add(skyDome);
 const nightMeshes = []; scene.traverse(o => { if (o.userData?.night) nightMeshes.push(o); });
 function edificioDaylight(kind, day) {
   const night = kind === 'noche' ? 1 : kind === 'tarde' ? 0.6 : 0;
@@ -4751,6 +4834,7 @@ function edificioDaylight(kind, day) {
   bulbMat.emissiveIntensity = 0.5 + night * 2.2; doorGlass.emissiveIntensity = 0.12 + night * 0.4;
   nightMeshes.forEach(m => { if (m.material?.emissiveIntensity !== undefined) m.material.emissiveIntensity = 0.3 + night * 1.8; });
   traffic.forEach(c => c.g.children.forEach(ch => { if (ch.material?.emissive && ch.material.emissiveIntensity) ch.material.emissiveIntensity = 0.4 + night * 1.6; }));
+  carpet.material.color.setScalar(0.25 + night * 0.9);
   edificioDaylight.night = night;
 }
 
@@ -4784,7 +4868,7 @@ function edificioTick(rdt) {
   for (const c of traffic) { c.x += c.dir * c.v * rdt; if (c.x > 90) c.x = -90; if (c.x < -90) c.x = 90; c.g.position.x = c.x; c.g.visible = nivel === 'edificio' || Math.abs(c.x) < 60; }
   // La niebla depende de lo lejos que esté la cámara: en el móvil en vertical la cámara se aleja más y no debe oscurecer la oficina
   const camD = camera.position.distanceTo(controls.target);
-  scene.fog.near = Math.max(nivel === 'edificio' ? 95 : 44, camD + 22); scene.fog.far = Math.max(nivel === 'edificio' ? 240 : 80, camD * 2 + 70);
+  scene.fog.near = Math.max(nivel === 'edificio' ? 150 : 70, camD + 40); scene.fog.far = Math.max(nivel === 'edificio' ? 780 : 460, camD * 2 + 300);
   coin.rotation.z += rdt * 0.8; holoMesaP.rotation.y += rdt * 0.35; holoMesaRing.rotation.z += rdt * 0.6; fanBlade.rotation.y += rdt * 9;
   tkTex.offset.x = (tkTex.offset.x + rdt * 0.018) % 1;
   glassT -= rdt;
@@ -4819,7 +4903,7 @@ function setNivel(n) {
   B.g2.visible = n !== 'p1';
   B.roof.visible = B.shell.visible = n === 'edificio';
   jagerTag.s.visible = n === 'p1';
-  scene.fog.near = n === 'edificio' ? 95 : 44; scene.fog.far = n === 'edificio' ? 240 : 80;
+  scene.fog.near = n === 'edificio' ? 150 : 70; scene.fog.far = n === 'edificio' ? 780 : 460;
   document.body.dataset.nivel = n;
   const piso = n === 'edificio' ? (currentView === 'terraza' ? 'terraza' : 'edificio') : n === 'p2' ? 'planta2' : 'general';
   $$('[data-piso]').forEach(b => b.setAttribute('aria-pressed', b.dataset.piso === piso));
