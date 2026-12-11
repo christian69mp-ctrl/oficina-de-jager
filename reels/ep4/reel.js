@@ -46,7 +46,7 @@
     { t0: C[0], t1: C[1], nivel: 'p1', tags: false, keys: [K(C[0], [-4.8, 2.8, 7.2], [-3.4, 1.0, 2.8], 56), K(C[1], [1.8, 2.7, 6.9], [0, 1.0, 2.8], 54)] },
     { t0: C[1], t1: C[2], nivel: 'p1', tags: false, keys: [K(C[1], [11.9, 2.2, -2.3], NORA, 48), K(C[2], [10.9, 1.9, -3.0], NORA, 44)] },
     { t0: C[2], t1: C[3], nivel: 'p1', tags: false, keys: [K(C[2], [15.6, 2.05, -7.7], GEMA, 54), K(C[3], [15.15, 1.8, -6.85], GEMA, 46)] },
-    { t0: C[3], t1: C[4], nivel: 'p1', tags: false, keys: [K(C[3], ante(2.0, 1.95), SCR, 55), K(C[4], ante(0.55, 1.35), SCR, 50)] },
+    { t0: C[3], t1: C[4], nivel: 'p1', tags: false, keys: [K(C[3], ante(2.1, 2.05), SCR, 55), K(C[4], ante(0.85, 1.78), SCR, 48)] },
     { t0: C[4], t1: T(6) - .05, nivel: 'p2', tags: false, keys: [K(C[4], [-9.6, 6.7, 0.6], [-11.25, 6.0, -7.95], 60), K(T(6) - .05, [-11.0, 6.2, -3.2], [-11.25, 6.1, -7.95], 52)] },
     { t0: T(6) - .05, t1: T(7) - .05, nivel: 'edificio', tags: true, keys: [K(T(6) - .05, orb(.4, 60, 30), [0, 4, 0], 52), K((T(6) + T(7)) / 2, orb(-.9, 52, 18), [0, 4, 0], 52), K(T(7) - .05, orb(-2.0, 46, 12), [0, 4, 0], 52)] },
     { t0: T(7) - .05, t1: T(8) - .05, nivel: 'p1', tags: true, keys: [K(T(7) - .05, [0, 34, 22], [0, 0, 0], 58), K(T(8) - .05, [0, 21, 14], [0, 0, .5], 58)] },
@@ -246,7 +246,7 @@
         txt(x, 'esta oficina? 💰', W / 2, 820, { size: 104, color: '#fff', stroke: '#000', sw: 12, a: lin(t, e0 + .25, e0 + .6), sc: back(lin(t, e0 + .25, e0 + .65)) });
         const pu = 1 + .06 * Math.sin((t - e0) * 7); pill(x, 'SÍGUEME PARA NO PERDÉRTELA', W / 2, 1010, { size: 46, bg: '#ff2e63', color: '#fff', glow: '#ff2e63', a: lin(t, e0 + .5, e0 + .8), sc: back(lin(t, e0 + .5, e0 + .85)) * pu }); } }
       // HUD de dron
-      if (t < E(9) && t > LUZ[0]) { x.save(); x.globalAlpha = .62 * lin(t, LUZ[0], LUZ[1]); x.strokeStyle = '#fff'; x.lineWidth = 4; const m = 52, L = 64;
+      if (t < E(9) && t > LUZ[0] && !(t >= T(4) - .05 && t < T(6) - .05)) { x.save(); x.globalAlpha = .62 * lin(t, LUZ[0], LUZ[1]); x.strokeStyle = '#fff'; x.lineWidth = 4; const m = 52, L = 64;
         [[m, m + 200, 1, 1], [W - m, m + 200, -1, 1], [m, H - m - 260, 1, -1], [W - m, H - m - 260, -1, -1]].forEach(([X, Y, sx, sy]) => { x.beginPath(); x.moveTo(X, Y + sy * L); x.lineTo(X, Y); x.lineTo(X + sx * L, Y); x.stroke(); });
         x.font = `700 30px ${MONO}`; x.textBaseline = 'middle'; x.textAlign = 'left';
         if (Math.floor(t * 2) % 2 === 0) { x.fillStyle = '#ff2e4d'; x.beginPath(); x.arc(m + 34, m + 250, 11, 0, 7); x.fill(); }
