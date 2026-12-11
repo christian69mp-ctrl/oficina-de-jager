@@ -28,7 +28,7 @@
   const SEGS = [
     { t0: 0, t1: T(2) - .05, nivel: 'edificio', tags: true, keys: [K(0, [-70, 26, 100], [0, 4, 0], 48), K(T(2) - .05, [-20, 11, 36], [0, 6, 2], 46)] },
     { t0: T(2) - .05, t1: T(3) - .05, nivel: 'p1', tags: false, keys: [K(T(2) - .05, orb(-.6, 3.2, 2.8, [0, -4.8]), NYX, 48), K(T(3) - .05, orb(-.1, 2.6, 2.7, [0, -4.8]), NYX, 44)] },
-    { t0: T(3) - .05, t1: T(4) - .05, nivel: 'p1', tags: true, keys: [K(T(3) - .05, [6.5, 4.2, 7.5], [12, 0.9, -1.2], 62), K(T(4) - .05, [12.6, 5.4, 6.2], [12, 0.9, -2], 60)] },
+    { t0: T(3) - .05, t1: T(4) - .05, nivel: 'p1', tags: false, keys: [K(T(3) - .05, [6.5, 4.2, 7.5], [12, 0.9, -1.2], 62), K(T(4) - .05, [12.6, 5.4, 6.2], [12, 0.9, -2], 60)] },
     { t0: T(4) - .05, t1: T(5) - .05, nivel: 'p1', tags: false, keys: [K(T(4) - .05, orb(.6, 3.0, 2.8, [0, -4.8]), NYX, 48), K(T(5) - .05, orb(.3, 2.7, 2.75, [0, -4.8]), NYX, 46)] },
     { t0: T(5) - .05, t1: T(6) - .05, nivel: 'p1', tags: false, keys: [K(T(5) - .05, [-4.6, 3.1, 7.4], [-3.2, 1.0, 3.0], 58), K(T(6) - .05, [4.6, 3.1, 7.3], [3.2, 1.0, 2.8], 56)] },
     { t0: T(6) - .05, t1: T(8) - .05, nivel: 'p1', tags: false, keys: [K(T(6) - .05, orb(-.4, 3.1, 2.8, [0, -4.8]), NYX, 48), K(T(8) - .05, orb(.2, 2.3, 2.65, [0, -4.8]), NYX, 42)] },
@@ -202,20 +202,20 @@
           x.beginPath(); x.arc(0, 0, 160, Math.PI, 2 * Math.PI); x.lineWidth = 34; x.strokeStyle = 'rgba(255,255,255,.15)'; x.stroke();
           x.beginPath(); x.arc(0, 0, 160, Math.PI, Math.PI + Math.PI * v / max); x.strokeStyle = col; x.shadowColor = col; x.shadowBlur = 25; x.stroke(); x.shadowBlur = 0;
           x.fillStyle = '#fff'; x.font = `800 74px ${MONO}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt2(v), 0, -40); x.font = F(38, 800); x.fillStyle = col; x.fillText(label, 0, 40); x.restore(); };
-        if (c5 && t >= c5.t0 - .6) gauge(W * .28, 640, 'CTR', 5.4, 10, v => v.toFixed(1).replace('.', ',') + '%', c5.t0 - .6, '#22d3ee');
-        if (r62 && t >= r62.t0 - .3) gauge(W * .72, 640, 'RETENCIÓN', 62, 100, v => Math.round(v) + '%', r62.t0 - .3, '#2fe39a'); }
+        if (c5 && t >= c5.t0 - .6) gauge(330, 600, 'CTR', 5.4, 10, v => v.toFixed(1).replace('.', ',') + '%', c5.t0 - .6, '#22d3ee');
+        if (r62 && t >= r62.t0 - .3) gauge(330, 980, 'RETENCIÓN', 62, 100, v => Math.round(v) + '%', r62.t0 - .3, '#2fe39a'); }
       // ---- 4. los ingresos, mejor no ----
       if (t >= T(7) - .05 && t < T(8) - .05) { const o = 1 - lin(t, T(8) - .35, T(8) - .05), mj = pw(7, 'mejor');
-        x.save(); x.globalAlpha = o * lin(t, T(7), T(7) + .3); x.translate(W / 2, 470); rrect(x, -400, -95, 800, 190, 30); x.fillStyle = 'rgba(8,10,18,.88)'; x.fill(); x.lineWidth = 4; x.strokeStyle = '#ffcc33'; x.stroke();
+        x.save(); x.globalAlpha = o * lin(t, T(7), T(7) + .3); x.translate(W / 2, 1010); rrect(x, -400, -95, 800, 190, 30); x.fillStyle = 'rgba(8,10,18,.88)'; x.fill(); x.lineWidth = 4; x.strokeStyle = '#ffcc33'; x.stroke();
         x.fillStyle = '#ffcc33'; x.font = F(38, 900); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('💰 INGRESOS DE HOY', 0, -45);
         x.fillStyle = '#fff'; x.font = `800 72px ${MONO}`; let s2 = ''; for (let i = 0; i < 6; i++) s2 += mj && t >= mj.t0 ? '█' : String(Math.floor(hash(i + Math.floor(t * 24)) * 10)); x.fillText(s2.slice(0, 1) + '.' + s2.slice(1, 4) + ',' + s2.slice(4) + ' €', 0, 32); x.restore();
-        if (mj && t >= mj.t0) { pill(x, '🤫 CONFIDENCIAL', W / 2, 640, { size: 58, bg: '#ff3355', color: '#fff', glow: '#ff3355', rot: -.06, sc: back(lin(t, mj.t0, mj.t0 + .3)), a: o }); } }
+        if (mj && t >= mj.t0) { pill(x, '🤫 CONFIDENCIAL', W / 2, 860, { size: 58, bg: '#ff3355', color: '#fff', glow: '#ff3355', rot: -.06, sc: back(lin(t, mj.t0, mj.t0 + .3)), a: o }); } }
       // ---- 5. mercado y sala secreta ----
-      if (t >= T(9) - .05 && t < SEC) { const m = pw(9, 'mercado'); if (m && t >= m.t0) pill(x, '📈 EL MERCADO SE MOVIÓ', W / 2, 470, { size: 52, bg: 'rgba(8,10,18,.86)', color: '#f7b955', border: '#f7b955', sc: back(lin(t, m.t0, m.t0 + .3)) }); }
+      if (t >= T(9) - .05 && t < SEC) { const m = pw(9, 'mercado'); if (m && t >= m.t0) pill(x, '📈 EL MERCADO SE MOVIÓ', 400, 470, { size: 52, bg: 'rgba(8,10,18,.86)', color: '#f7b955', border: '#f7b955', sc: back(lin(t, m.t0, m.t0 + .3)) }); }
       if (t >= SEC && t < T(10) - .05) { const o = 1 - lin(t, T(10) - .3, T(10) - .05), k = eout(lin(t, SEC + .2, SEC + 1.6));
-        pill(x, '🔒 SALA SECRETA', W / 2, 470, { size: 58, bg: '#ff3355', color: '#fff', glow: '#ff3355', sc: back(lin(t, SEC, SEC + .3)), a: o });
-        x.save(); x.globalAlpha = o; rrect(x, 190, 600, 700, 44, 22); x.fillStyle = 'rgba(255,255,255,.15)'; x.fill(); rrect(x, 190, 600, 700 * .87 * k, 44, 22); x.fillStyle = '#ff3355'; x.fill();
-        x.fillStyle = '#fff'; x.font = `800 60px ${MONO}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(Math.round(87 * k) + '% LISTA', W / 2, 720); x.restore(); }
+        pill(x, '🔒 SALA SECRETA', 410, 470, { size: 58, bg: '#ff3355', color: '#fff', glow: '#ff3355', sc: back(lin(t, SEC, SEC + .3)), a: o });
+        x.save(); x.globalAlpha = o; rrect(x, 90, 600, 640, 44, 22); x.fillStyle = 'rgba(255,255,255,.15)'; x.fill(); rrect(x, 90, 600, 640 * .87 * k, 44, 22); x.fillStyle = '#ff3355'; x.fill();
+        x.fillStyle = '#fff'; x.font = `800 60px ${MONO}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(Math.round(87 * k) + '% LISTA', 410, 720); x.restore(); }
       // cierre
       { const e0 = E(11); if (t >= e0) { const k = lin(t, e0, e0 + .45);
         x.fillStyle = `rgba(4,6,14,${.6 * k})`; x.fillRect(0, 0, W, H);
