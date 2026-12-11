@@ -8,12 +8,13 @@ def rep(a, b):
     assert s.count(a) == 1, 'No encuentro: ' + a
     s = s.replace(a, b)
 rep("let hq = !isNarrow();", "let hq = true;")
-nombres = ['makeCharacter', 'poseCharacter', 'THREE', 'scene', 'renderer', 'controls', 'agents', 'director', 'B', 'V', 'TERR', 'L2', 'ELEV', 'FAN_POS', 'TABLE_POS', 'TERR_SPOTS', 'camera', 'nivel', 'composer', 'currentView', 'hq']
+nombres = ['blades', 'bladeMat', 'bust', 'bustMat', 'holoLight', 'daisRing', 'swirl', 'makeCharacter', 'poseCharacter', 'THREE', 'scene', 'renderer', 'controls', 'agents', 'director', 'B', 'V', 'TERR', 'L2', 'ELEV', 'FAN_POS', 'TABLE_POS', 'TERR_SPOTS', 'camera', 'nivel', 'composer', 'currentView', 'hq']
 g = ', '.join(f'get {n}() {{ return {n}; }}' for n in nombres)
 rep("const clock = new THREE.Clock();", "window.__r = { " + g + """, set currentView(v) { currentView = v; }, set hq(v) { hq = v; },
   setNivel: n => setNivel(n), setView: v => setView(v), stopCam: () => { camAnim = null; },
   say: (t, m, s) => directorSay(t, m || 'habla', s || 3), goTerraza: a => goTerraza(a), resize: () => resize(), edificioTick: dt => edificioTick(dt) };
 const clock = new THREE.Clock();""")
+rep("  if (hq && composer) composer.render(); else renderer.render(scene, camera);", "  if (window.__antesRender) window.__antesRender();\n  if (hq && composer) composer.render(); else renderer.render(scene, camera);")
 rep("this.tag.s.visible = this.bubble.s.visible = show && (", "this.tag.s.visible = this.bubble.s.visible = !window.__sinTags && show && (")
 
 # --- Para vídeos públicos: nada del bot ni de repositorios en las pantallas de la Sala Cripto ---
