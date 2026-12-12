@@ -159,7 +159,7 @@
       // ---- 1. llamada entrante ----
       if (t < 1.35) { const k = back(lin(t, .25, .55)), o = 1 - lin(t, 1.15, 1.35);
         x.save(); x.globalAlpha = o; x.translate(W / 2, 520); x.scale(k, k); rrect(x, -400, -110, 800, 220, 50); x.fillStyle = 'rgba(20,22,30,.9)'; x.fill();
-        x.beginPath(); x.arc(-300, 0, 64, 0, 7); x.save(); x.clip(); if (fotoOk) x.drawImage(foto, -364, -64, 128, 128); else { x.fillStyle = '#ffcc33'; x.fillRect(-364, -64, 128, 128); x.fillStyle = '#111'; x.font = F(80, 900); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('J', -300, 4); } x.restore();
+        x.beginPath(); x.arc(-300, 0, 64, 0, 7); x.save(); x.clip(); if (fotoOk) { const q = Math.min(foto.width, foto.height); x.drawImage(foto, (foto.width - q) / 2, foto.height * .12, q, q, -364, -64, 128, 128); } else { x.fillStyle = '#ffcc33'; x.fillRect(-364, -64, 128, 128); x.fillStyle = '#111'; x.font = F(80, 900); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('J', -300, 4); } x.restore();
         x.fillStyle = '#fff'; x.font = F(48, 900); x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText('JEFE', -205, -28); x.fillStyle = '#9ca3af'; x.font = F(32, 600); x.fillText('📹 Videollamada…', -205, 28);
         const pu = 1 + .08 * Math.sin(t * 16); x.beginPath(); x.arc(300, 0, 58 * pu, 0, 7); x.fillStyle = '#22c55e'; x.fill(); x.font = '56px "Noto Color Emoji"'; x.textAlign = 'center'; x.fillText('📞', 300, 6); x.restore(); }
       // ---- la ventanita de la videollamada (el jefe) ----
@@ -181,6 +181,7 @@
         if (hj) for (let i = 0; i < 7; i++) { const a2 = 6 + 26 * Math.abs(Math.sin(t * 14 + i * 1.3)) * (.3 + e); x.fillStyle = '#2fe39a'; rrect(x, w0 / 2 - 110 + i * 13, h0 / 2 - 34 - a2 / 2, 7, a2, 3); x.fill(); }
         x.fillStyle = '#ef4444'; x.beginPath(); x.arc(w0 / 2 - 26, -h0 / 2 + 26, 9, 0, 7); x.fill();
         x.restore();
+        if (t >= 1.3 && t < 5.2) pill(x, '📍 desde el jacuzzi 🛁', Math.min(X, W - 240), Y + h0 / 2 * sc + 50, { size: 34, bg: 'rgba(8,10,18,.86)', color: '#fff', border: '#5ce8ff', sc: back(lin(t, 1.5, 1.8)), a: 1 - lin(t, 4.8, 5.2) });
         if (t >= T(8) - .05 && t < T(8) + 1.1) txt(x, '😂', X + 150, Y - 220, { font: '150px "Noto Color Emoji"', sc: back(lin(t, T(8) - .05, T(8) + .25)), a: 1 - lin(t, T(8) + .8, T(8) + 1.1) });
       }
       // brillo de Nyx cuando habla
