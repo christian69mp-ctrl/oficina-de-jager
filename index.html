@@ -1948,9 +1948,10 @@ const fanGroup = new THREE.Group(); fanGroup.position.copy(FAN_POS); scene.add(f
 cyl(1.6, 1.75, 0.2, marbleWhite, 0, 0.1, 0, fanGroup, 48);
 const daisRing = new THREE.Mesh(new THREE.TorusGeometry(1.62, 0.035, 8, 64), new THREE.MeshBasicMaterial({ color: 0x5ce8ff })); daisRing.rotation.x = Math.PI / 2; daisRing.position.y = 0.2; fanGroup.add(daisRing);
 const daisBrass = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.03, 8, 64), brass); daisBrass.rotation.x = Math.PI / 2; daisBrass.position.y = 0.04; fanGroup.add(daisBrass);
-cyl(0.07, 0.12, 1.5, chrome, 0, 0.95, -0.25, fanGroup);
-cyl(0.35, 0.4, 0.06, brass, 0, 0.23, -0.25, fanGroup, 24);
-const fanHead = new THREE.Group(); fanHead.position.set(0, 2.55, -0.2); fanGroup.add(fanHead);
+// El ventilador físico solo existe en la habitación real: en la oficina se queda la plataforma con el holograma
+const fanPoste = [cyl(0.07, 0.12, 1.5, chrome, 0, 0.95, -0.25, fanGroup), cyl(0.35, 0.4, 0.06, brass, 0, 0.23, -0.25, fanGroup, 24)];
+fanPoste.forEach(m => m.visible = false);
+const fanHead = new THREE.Group(); fanHead.position.set(0, 2.55, -0.2); fanHead.visible = false; fanGroup.add(fanHead);
 cyl(0.16, 0.16, 0.12, blackMetal, 0, 0, -0.05, fanHead).rotation.x = Math.PI / 2;
 fanHead.add(new THREE.Mesh(new THREE.TorusGeometry(1.2, 0.03, 8, 64), brass));
 const blades = new THREE.Group(); fanHead.add(blades);
@@ -2024,7 +2025,7 @@ async function cargarNyx3D() {
     });
     const mixer = new THREE.AnimationMixer(root);
     for (const clip of gltf.animations) nyx3d.actions[clip.name] = mixer.clipAction(pjLimpiarClip(clip.clone()));
-    const piv = new THREE.Group(); piv.add(root); piv.position.set(0, 0.2, 0.85); piv.scale.setScalar(1.18); fanGroup.add(piv);
+    const piv = new THREE.Group(); piv.add(root); piv.position.set(0, 0.2, 0.1); piv.scale.setScalar(1.18); fanGroup.add(piv);
     Object.assign(nyx3d, { root, mixer, piv });
     bust.visible = false; nyx3d.aparece = 0.001;
   } catch (e) { console.info('Nyx 3D no disponible, se usa la imagen', e?.message || e); }
