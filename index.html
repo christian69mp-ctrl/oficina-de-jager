@@ -1975,7 +1975,7 @@ avatar.tex.colorSpace = THREE.SRGBColorSpace;
 const bustMat = new THREE.SpriteMaterial({ map: avatar.tex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
 const bust = new THREE.Sprite(bustMat); bust.position.set(FAN_POS.x, 2.55, FAN_POS.z - 0.1); bust.scale.set(2.2, 2.2, 1); bust.userData.base = { x: 2.2, y: 2.2 }; scene.add(bust);
 // ----- Nyx en 3D: holograma de cuerpo entero (si existe salas/personajes/nyx.glb; si no, se queda la imagen) -----
-const NYX_3D = false;   // se activa cuando exista salas/personajes/nyx.glb
+const NYX_3D = true;    // holograma 3D de Nyx (salas/personajes/nyx.glb)
 const nyx3d = { root: null, mixer: null, actions: {}, cur: null, mats: [], aparece: 0 };
 const HOLO_VS = `
 #include <common>
@@ -2024,22 +2024,28 @@ async function cargarNyx3D() {
     });
     const mixer = new THREE.AnimationMixer(root);
     for (const clip of gltf.animations) nyx3d.actions[clip.name] = mixer.clipAction(pjLimpiarClip(clip.clone()));
-    const piv = new THREE.Group(); piv.add(root); piv.position.set(0, 0.2, 0.62); piv.scale.setScalar(1.18); fanGroup.add(piv);
+    const piv = new THREE.Group(); piv.add(root); piv.position.set(0, 0.2, 0.85); piv.scale.setScalar(1.18); fanGroup.add(piv);
     Object.assign(nyx3d, { root, mixer, piv });
     bust.visible = false; nyx3d.aparece = 0.001;
   } catch (e) { console.info('Nyx 3D no disponible, se usa la imagen', e?.message || e); }
 }
 function nyx3dTick(dt, t, talking, escucha) {
   const N = nyx3d; if (!N.root) return;
-  let nombre = talking ? 'habla' : escucha ? 'escucha' : 'idle'; if (!N.actions[nombre]) nombre = 'idle';
-  if (N.cur !== nombre && N.actions[nombre]) { const a = N.actions[nombre], b = N.actions[N.cur]; a.reset().play(); if (b) a.crossFadeFrom(b, 0.4, false); N.cur = nombre; }
+  const A = N.actions, reposo = A.idle3 ? 'idle3' : 'idle';
+  if (N.saludoT == null && A.saludo) { N.saludoT = A.saludo.getClip().duration; }
+  if (N.saludoT > 0) N.saludoT -= dt;
+  if (talking && !N.hablaba) N.hablaClip = A.habla2 && Math.random() < 0.5 ? 'habla2' : 'habla';
+  N.hablaba = talking;
+  let nombre = N.saludoT > 0 ? 'saludo' : talking ? (N.hablaClip || 'habla') : escucha ? 'escucha' : reposo;
+  if (!A[nombre]) nombre = reposo;
+  if (N.cur !== nombre && A[nombre]) { const a = A[nombre], b = A[N.cur]; a.reset().play(); if (b) a.crossFadeFrom(b, 0.45, false); N.cur = nombre; }
   N.mixer.update(dt);
   N.aparece = Math.min(1, N.aparece + dt * 0.6);
   const base = fanGroup.position.y + 0.2;
   for (const m of N.mats) { const u = m.uniforms; u.uT.value = t; u.uBase.value = base; u.uAlto.value = N.aparece * 2.3 - 0.05;
     u.uRuido.value = Math.min(1, holo.burst * 1.2 + (talking ? 0.15 : 0)); u.uOp.value = 0.85 + Math.random() * 0.1 + (talking ? 0.08 : 0);
     u.uCol.value.copy(daisRing.material.color); }
-  N.piv.rotation.y = (N.cur === 'idle' ? 0.6 : 0) + Math.sin(t * 0.3) * 0.1;
+  N.piv.rotation.y = Math.sin(t * 0.3) * 0.08;
   N.piv.position.y = 0.2 + Math.sin(t * 1.1) * 0.015;
 }
 setTimeout(cargarNyx3D, 0);
