@@ -691,7 +691,7 @@ scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture
 import('three/addons/loaders/RGBELoader.js').then(({ RGBELoader }) => new RGBELoader().loadAsync('salas/entorno/ciudad_1k.hdr')).then(hdr => {
   hdr.mapping = THREE.EquirectangularReflectionMapping; const env = pmrem.fromEquirectangular(hdr).texture; hdr.dispose(); scene.environment = env;
 }).catch(e => console.warn('Sin cielo HDRI', e));
-const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1600);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.2, 1600);   // near 0.2: más precisión de profundidad (evita parpadeos)
 camera.position.set(0, 20, 24);
 const controls = new OrbitControls(camera, renderer.domElement);
 window.__oficina = { camera, controls, get agents() { return agents; }, drawEmpleado: (...a) => drawEmpleado(...a), get nyx() { return nyx3d; } };
@@ -5153,7 +5153,7 @@ carpet.rotation.x = -Math.PI / 2; carpet.position.y = -DROP - 0.2; SKY.add(carpe
   const pool = new THREE.Group(); pool.position.set(-2.0, TERR, 3.6); B.roof.add(pool);
   box(4.0, 0.5, 5.8, granite, 0, 0.25, 0, pool); box(4.08, 0.04, 5.88, champagne, 0, 0.51, 0, pool, false);
   const waterTex = canvasTex(256, 256, (g, W, H) => { const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#0fb5d6'); gr.addColorStop(1, '#0a6fa8'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; for (let i = 0; i < 26; i++) { g.beginPath(); const y = Math.random() * H; g.moveTo(0, y); for (let x = 0; x <= W; x += 16) g.lineTo(x, y + Math.sin(x * 0.08 + i) * 4); g.stroke(); } });
-  const water = plane(3.7, 5.5, new THREE.MeshStandardMaterial({ map: waterTex, emissive: 0x1ad1ff, emissiveMap: waterTex, emissiveIntensity: 1.1, roughness: 0.05, metalness: 0.2 }), 0, 0.53, 0, pool, -Math.PI / 2); water.receiveShadow = false;
+  const water = plane(3.7, 5.5, new THREE.MeshStandardMaterial({ map: waterTex, emissive: 0x1ad1ff, emissiveMap: waterTex, emissiveIntensity: 1.1, roughness: 0.05, metalness: 0.2 }), 0, 0.56, 0, pool, -Math.PI / 2); water.receiveShadow = false;   // por encima del borde (0.53) para que no parpadee
   const pl = new THREE.PointLight(0x3ee6ff, 6, 9, 1.8); pl.position.set(0, 1.0, 0); pool.add(pl);
   for (const sx of [-1.4, 1.4]) { const lg = new THREE.Group(); lg.position.set(sx * 1.0 + (sx > 0 ? 1.2 : -1.2), 0, -3.9); pool.add(lg); box(0.7, 0.12, 1.8, std(0xe9e6df, { roughness: 0.9 }), 0, 0.32, 0, lg); const bk = box(0.7, 0.1, 0.7, std(0xe9e6df, { roughness: 0.9 }), 0, 0.5, -0.75, lg); bk.rotation.x = 0.6; }
   window.__poolWater = water;
@@ -5268,8 +5268,41 @@ async function cargarSala(nombre) {
   salasCargadas[nombre] = raiz;
   console.log(`Sala nueva «${nombre}» cargada · ${n} piezas antiguas ocultas`);
 }
-if (SALAS_NUEVAS) setTimeout(async () => { for (const nombre of Object.keys(SALAS)) await cargarSala(nombre).catch(e => { console.warn('No se pudo cargar la sala', nombre, e); salasCargadas[nombre] = null; }); pjAbrir(); }, 600);
-else setTimeout(() => pjAbrir(), 600);
+// ---------- ANTIPARPADEO: superficies coplanares de piezas distintas (z-fighting) ----------
+// Busca caras que comparten plano y se solapan; la superficie grande (suelo, pared, alfombra) se dibuja un poco por detrás.
+function antiParpadeo() {
+  const t0 = performance.now(), grupos = new Map(), v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], n = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
+  const lista = []; scene.updateMatrixWorld(true);
+  scene.traverse(o => { if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !o.geometry?.attributes?.position) return;
+    const m = Array.isArray(o.material) ? null : o.material; if (!m || m.blending === THREE.AdditiveBlending || m.depthTest === false || (m.transparent && !m.depthWrite)) return;
+    const c = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); if (Math.abs(c.x) > 45 || Math.abs(c.z) > 45 || c.y < -5) return;
+    const nt = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; if (nt > 80000) return; lista.push(o); });
+  lista.forEach((o, mi) => {
+    const P = o.geometry.attributes.position, I = o.geometry.index, nt = (I ? I.count : P.count) / 3, doble = o.material.side === THREE.DoubleSide;
+    for (let t = 0; t < nt; t++) {
+      for (let k = 0; k < 3; k++) v[k].fromBufferAttribute(P, I ? I.getX(t * 3 + k) : t * 3 + k).applyMatrix4(o.matrixWorld);
+      e1.subVectors(v[1], v[0]); e2.subVectors(v[2], v[0]); n.crossVectors(e1, e2); const area = n.length() / 2; if (area < 0.004) continue; n.normalize();
+      if (doble && (n.x < -1e-6 || (Math.abs(n.x) < 1e-6 && (n.y < -1e-6 || (Math.abs(n.y) < 1e-6 && n.z < 0))))) n.negate();
+      const d = n.dot(v[0]), b = Math.floor(d / 0.008), nk = `${Math.round(n.x * 40)},${Math.round(n.y * 40)},${Math.round(n.z * 40)}`;
+      for (const bb of [b, b + 1]) { const key = nk + ',' + bb; let G = grupos.get(key); if (!G) grupos.set(key, G = new Map());
+        let r = G.get(mi); if (!r) G.set(mi, r = { min: v[0].clone(), max: v[0].clone(), area: 0 }); for (const q of v) { r.min.min(q); r.max.max(q); } r.area += area; }
+    }
+  });
+  const nivel = new Map();
+  for (const G of grupos.values()) { if (G.size < 2) continue; const arr = [...G].sort((a, b) => b[1].area - a[1].area);
+    for (let i = 0; i < arr.length; i++) for (let j = i + 1; j < arr.length; j++) { const A = arr[i][1], C = arr[j][1];
+      const ov = ['x', 'y', 'z'].map(ax => Math.min(A.max[ax], C.max[ax]) - Math.max(A.min[ax], C.min[ax])); if (ov.some(x => x < -0.002)) continue;
+      const s2 = ov.map(x => Math.max(x, 0)).sort((p, q) => q - p); if (s2[0] * s2[1] < 0.002) continue;
+      // la grande (i) va detrás de la pequeña (j)
+      nivel.set(arr[i][0], Math.max(nivel.get(arr[i][0]) || 0, (nivel.get(arr[j][0]) || 0) + 1)); } }
+  // propagar (una alfombra encima del suelo y debajo de una mesa)
+  for (let pase = 0; pase < 3; pase++) for (const G of grupos.values()) { if (G.size < 2) continue; const arr = [...G].sort((a, b) => b[1].area - a[1].area);
+    for (let i = 0; i < arr.length - 1; i++) { const li = nivel.get(arr[i][0]), lj = nivel.get(arr[i + 1][0]); if (li != null && lj != null && li <= lj) nivel.set(arr[i][0], lj + 1); } }
+  let n2 = 0; for (const [mi, lv] of nivel) { const o = lista[mi]; if (!lv) continue; const m = o.material.clone(); m.polygonOffset = true; m.polygonOffsetFactor = Math.min(lv, 4); m.polygonOffsetUnits = 2 * Math.min(lv, 4); o.material = m; n2++; }
+  console.info(`Antiparpadeo: ${n2} superficies corregidas en ${(performance.now() - t0).toFixed(0)} ms`); window.__antiParpadeo = n2;
+}
+if (SALAS_NUEVAS) setTimeout(async () => { for (const nombre of Object.keys(SALAS)) await cargarSala(nombre).catch(e => { console.warn('No se pudo cargar la sala', nombre, e); salasCargadas[nombre] = null; }); pjAbrir(); setTimeout(antiParpadeo, 1500); }, 600);
+else setTimeout(() => { pjAbrir(); antiParpadeo(); }, 600);
 
 // ---------- SALAS EN MARCHA: la luz de cada sala se enciende cuando trabajan dentro ----------
 function salaActiva(room) {
