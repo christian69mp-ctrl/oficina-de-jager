@@ -41,13 +41,13 @@ for m in bpy.data.materials:
         if n.type == 'TEX_IMAGE' and n.image and any(l.to_socket.name in ('Color',) and l.to_node.type == 'NORMAL_MAP' or l.to_node.type == 'SEPARATE_COLOR' for l in n.outputs['Color'].links):
             detalle.add(n.image.name)
 for img in bpy.data.images:
-    tam = 512 if img.name in detalle else 1024
+    tam = int(os.environ.get('TAM_DET', 512)) if img.name in detalle else int(os.environ.get('TAM_COLOR', 1024))
     if img.size[0] > tam: img.scale(tam, tam)
 print('DETALLE', detalle)
 for m in bpy.data.meshes:
     if m.users == 0: bpy.data.meshes.remove(m)
 print('CLIPS', [p.name for p in pistas], 'tris', sum(len(p.vertices) for p in malla.data.polygons))
-bpy.ops.export_scene.gltf(filepath=salida, export_format='GLB', export_image_format='JPEG', export_jpeg_quality=85,
+bpy.ops.export_scene.gltf(filepath=salida, export_format='GLB', export_image_format='JPEG', export_jpeg_quality=int(os.environ.get('CALIDAD', 85)),
     export_animations=True, export_animation_mode='NLA_TRACKS', export_force_sampling=True, export_anim_single_armature=True,
     export_def_bones=False, export_optimize_animation_size=True, export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6, export_draco_position_quantization=14, export_draco_normal_quantization=10, export_draco_texcoord_quantization=12, export_draco_generic_quantization=12)
 print('OK', salida, os.path.getsize(salida))

@@ -694,7 +694,7 @@ import('three/addons/loaders/RGBELoader.js').then(({ RGBELoader }) => new RGBELo
 const camera = new THREE.PerspectiveCamera(42, 1, 0.2, 1600);   // near 0.2: más precisión de profundidad (evita parpadeos)
 camera.position.set(0, 20, 24);
 const controls = new OrbitControls(camera, renderer.domElement);
-window.__oficina = { camera, controls, get agents() { return agents; }, drawEmpleado: (...a) => drawEmpleado(...a), get nyx() { return nyx3d; } };
+window.__oficina = { camera, controls, get agents() { return agents; }, drawEmpleado: (...a) => drawEmpleado(...a), get nyx() { return nyx3d; }, scene, THREE };
 controls.target.set(0, 0, 0);
 controls.enableDamping = true;
 controls.maxPolarAngle = 1.32;
@@ -2010,6 +2010,7 @@ void main() {
   float a = (0.55 + 0.4 * l + 0.6 * fr) * scan * corte * sube * uOp;
   gl_FragColor = vec4(c * a, a);
 }`;
+const NYX_HOLO = /[?&]holo=1/.test(location.search);   // ?holo=1 vuelve al holograma
 async function cargarNyx3D() {
   const url = window.__nyxGlb || (NYX_3D ? 'salas/personajes/nyx.glb' : null); if (!url) return;
   await pjPuerta;
@@ -2018,6 +2019,13 @@ async function cargarNyx3D() {
     const root = gltf.scene;
     root.traverse(o => {
       if (!o.isMesh) return; o.frustumCulled = false; o.castShadow = false;
+      if (!NYX_HOLO) { // Nyx real: metal plateado con sus líneas azules encendidas
+        const m = o.material; o.castShadow = true; o.receiveShadow = true;
+        m.envMapIntensity = 1.15; m.side = THREE.FrontSide; if (m.map) m.map.anisotropy = 8;
+        m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = 1.4;
+        new THREE.TextureLoader().load('salas/personajes/nyx_brillo.jpg', t => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; m.emissiveMap = t; m.needsUpdate = true; });
+        nyx3d.mats.push(m); return;
+      }
       const mat = new THREE.ShaderMaterial({ vertexShader: HOLO_VS, fragmentShader: HOLO_FS, transparent: true, depthWrite: false, blending: THREE.CustomBlending,
         blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
         uniforms: { map: { value: o.material.map }, uT: { value: 0 }, uOp: { value: 1 }, uRuido: { value: 0 }, uBase: { value: 0 }, uAlto: { value: 9 }, uCol: { value: new THREE.Color(0x5ce8ff) } } });
@@ -2030,7 +2038,8 @@ async function cargarNyx3D() {
       nyx3d.actions[clip.name] = mixer.clipAction(pjLimpiarClip(clip.clone()));
     }
     if (nyx3d.actions.andar) nyx3d.actions.andar.timeScale = 0.62;
-    const piv = new THREE.Group(); piv.add(root); piv.position.set(0, 0.2, 0.1); piv.scale.setScalar(1.18); fanGroup.add(piv);
+    const piv = new THREE.Group(); piv.add(root); piv.position.set(0, 0.2, 0.1); piv.scale.setScalar(NYX_HOLO ? 1.18 : 1.1); fanGroup.add(piv);
+    if (!NYX_HOLO) { const luz = new THREE.SpotLight(0xfff1e0, 14, 9, 0.55, 0.6, 1.4); luz.position.set(0, 4.2, 3.2); luz.target = piv; fanGroup.add(luz); nyx3d.luz = luz; }
     Object.assign(nyx3d, { root, mixer, piv });
     bust.visible = false; nyx3d.aparece = 0.001;
   } catch (e) { console.info('Nyx 3D no disponible, se usa la imagen', e?.message || e); }
@@ -2071,13 +2080,36 @@ function nyx3dTick(dt, t, talking, escucha) {
   N.mixer.update(dt);
   N.aparece = Math.min(1, N.aparece + dt * 0.6);
   const base = fanGroup.position.y + 0.2;
-  for (const m of N.mats) { const u = m.uniforms; u.uT.value = t; u.uBase.value = base; u.uAlto.value = N.aparece * 2.3 - 0.05;
+  if (!NYX_HOLO) { const e = talking ? 1.7 + Math.sin(t * 9) * 0.35 : 1.3; for (const m of N.mats) m.emissiveIntensity += (e - m.emissiveIntensity) * Math.min(1, dt * 6); }
+  else for (const m of N.mats) { const u = m.uniforms; u.uT.value = t; u.uBase.value = base; u.uAlto.value = N.aparece * 2.3 - 0.05;
     u.uRuido.value = Math.min(1, holo.burst * 1.2 + (talking ? 0.15 : 0)); u.uOp.value = 0.85 + Math.random() * 0.1 + (talking ? 0.08 : 0);
     u.uCol.value.copy(daisRing.material.color); }
   const M2 = N.mov || { x: 0, z: 0, yaw: 0 };
   N.piv.rotation.y = M2.yaw; N.piv.position.set(M2.x, 0.2 + Math.sin(t * 1.1) * 0.01, M2.z);
 }
 setTimeout(cargarNyx3D, 0);
+// ---------- CUADRO DE NYX · DIRECTORA (pared del fondo de Dirección) ----------
+{ const cv = document.createElement('canvas'); cv.width = 640; cv.height = 900; const g = cv.getContext('2d');
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+  const pintar = img => { const bg = g.createLinearGradient(0, 0, 0, 900); bg.addColorStop(0, '#1a1d26'); bg.addColorStop(1, '#07080c'); g.fillStyle = bg; g.fillRect(0, 0, 640, 900);
+    if (img) { const sw = img.naturalWidth * 0.62, sh = sw * 1.22, sx = (img.naturalWidth - sw) / 2, sy = img.naturalHeight * 0.03; g.drawImage(img, sx, sy, sw, sh, 0, 0, 640, 780); }
+    const pl = g.createLinearGradient(0, 760, 0, 900); pl.addColorStop(0, '#0b0c10'); pl.addColorStop(1, '#14161d'); g.fillStyle = pl; g.fillRect(0, 760, 640, 140);
+    g.fillStyle = '#c9a75c'; g.fillRect(0, 760, 640, 4);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#e8c977'; g.font = '700 64px "Chakra Petch", sans-serif'; g.fillText('DIRECTORA', 320, 818);
+    g.fillStyle = '#9fe9ff'; g.font = '600 30px Figtree, sans-serif'; g.fillText('N Y X', 320, 868); tx.needsUpdate = true; };
+  pintar(null); const im = new Image(); im.onload = () => { pintar(im); if (document.fonts) document.fonts.ready.then(() => pintar(im)); }; im.src = 'salas/personajes/nyx_referencia.jpg';
+  const cuadro = new THREE.Group(); cuadro.userData.salaNueva = true; cuadro.position.set(-2.25, 1.72, -8.1); scene.add(cuadro); window.__cuadro = cuadro;
+  const oro = new THREE.MeshStandardMaterial({ color: 0xc9a75c, metalness: 0.9, roughness: 0.28, envMapIntensity: 1 });
+  const W = 0.92, H = 1.3, mg = 0.07;
+  const lienzo = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.55, metalness: 0, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.18 }));
+  lienzo.position.z = 0.035; cuadro.add(lienzo);
+  for (const [w, h, x, y] of [[W + 2 * mg, mg, 0, H / 2 + mg / 2], [W + 2 * mg, mg, 0, -H / 2 - mg / 2], [mg, H, -W / 2 - mg / 2, 0], [mg, H, W / 2 + mg / 2, 0]]) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.07), oro); m.position.set(x, y, 0.035); m.castShadow = true; cuadro.add(m); }
+  const fondo = new THREE.Mesh(new THREE.BoxGeometry(W + 0.02, H + 0.02, 0.03), new THREE.MeshStandardMaterial({ color: 0x111111 })); fondo.position.z = 0.016; cuadro.add(fondo);
+  // luz de cuadro
+  const barra = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.5, 12), oro); barra.rotation.z = Math.PI / 2; barra.position.set(0, H / 2 + 0.16, 0.16); cuadro.add(barra);
+  const foco = new THREE.SpotLight(0xffe2b0, 5, 2.6, 0.7, 0.7, 1.5); foco.position.set(0, H / 2 + 0.16, 0.2); foco.target.position.set(0, -0.1, 0); cuadro.add(foco, foco.target);
+}
 const jagerTag = makeSprite(512, 96, 0.55); jagerTag.s.position.set(FAN_POS.x, 4.25, FAN_POS.z); scene.add(jagerTag.s);
 
 let avatarDoc = null;

@@ -49,7 +49,7 @@
       const n = __r.nyx3d, M = (n && n.mov) || { x: 0, z: 0 }, f = window.__nyxF || (window.__nyxF = { x: M.x, z: M.z });
       f.x += (M.x - f.x) * .06; f.z += (M.z - f.z) * .06; const cx = f.x, cz = -4.8 + f.z;
       const a = k[i].p[0] + (k[i + 1].p[0] - k[i].p[0]) * eio(u);
-      return { s, pos: [cx + Math.sin(a) * 5.4, 2.1, cz + Math.cos(a) * 5.4], tg: [cx, 1.55, cz], fov: 40 };
+      return { s, pos: [cx + Math.sin(a) * 4.6, 1.95, cz + Math.cos(a) * 4.6], tg: [cx, 1.42, cz], fov: 40 };
     }
     return { s, pos: cr(g(i - 1).p, g(i).p, g(i + 1).p, g(i + 2).p, u), tg: cr(g(i - 1).g, g(i).g, g(i + 1).g, g(i + 2).g, u), fov: k[i].fov + (k[i + 1].fov - k[i].fov) * eio(u) };
   }
@@ -60,7 +60,7 @@
     for (const id in A) { const a = A[id]; if (STATUS[id] && a.status !== STATUS[id] && a.action) { a.action.status = STATUS[id]; a.setStatus(STATUS[id], '#5ce8ff'); } }
     __P.hablar(habla(t) === 'nyx');
   }
-  window.__antesRender = () => { const t = window.__tReel || 0; { const n = __r.nyx3d; if (n && n.mats) for (const m of n.mats) { m.uniforms.uRuido.value = .02; m.uniforms.uOp.value = .95; } } if (habla(t) === 'nyx') { const e = env(t), r = __r; r.holoLight.intensity += 7 * e;  } };
+  window.__antesRender = () => { const t = window.__tReel || 0; { const n = __r.nyx3d; if (n && n.mats) for (const m of n.mats) if (m.uniforms) { m.uniforms.uRuido.value = .02; m.uniforms.uOp.value = .95; } } if (habla(t) === 'nyx') { const e = env(t), r = __r; r.holoLight.intensity += 7 * e;  } };
   // ---------- dibujo ----------
   const F = (sz, w = 900, fam = '"Inter Display", Inter, sans-serif') => `${w} ${sz}px ${fam}`;
   const MONO = '"JetBrains Mono", monospace';
