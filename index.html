@@ -4916,10 +4916,14 @@ function edificioDaylight(kind, day) {
 // ---------- SALAS DE CALIDAD: modelos 3D reales con luz horneada (se cargan en segundo plano) ----------
 // ?clasica=1 vuelve a la versión antigua. Cada sala nueva sustituye la decoración vieja de su zona.
 const SALAS_NUEVAS = (() => { try { return !/[?&]clasica=1/.test(location.search); } catch (e) { return true; } })();
-const SALAS = { youtube: { x0: 6.2, x1: 17.7, z0: -8.4, z1: 8.2, carpeta: 'salas/youtube/', glb: 'sala_youtube.glb', luz: { suelo: 'luz_suelo.jpg', pared_fondo: 'luz_pared_fondo.jpg', alfombra: 'luz_alfombra.jpg' } } };
+const LUZ_SALA = { suelo: 'luz_suelo.jpg', pared_fondo: 'luz_pared_fondo.jpg', alfombra: 'luz_alfombra.jpg' };
+const SALAS = {
+  youtube: { x0: 6.2, x1: 17.7, z0: -8.4, z1: 8.2, carpeta: 'salas/youtube/', glb: 'sala_youtube.glb', luz: LUZ_SALA },
+  proyectos: { x0: -17.95, x1: -6.2, z0: -8.4, z1: 8.2, carpeta: 'salas/proyectos/', glb: 'sala_proyectos.glb', luz: LUZ_SALA, proteger: () => [board, ruletaScreen] },
+};
 const salasCargadas = {};
 function ocultarZonaVieja(z) {
-  const protegidos = new Set(); for (const id in agents) { const a = agents[id]; protegidos.add(a.c.g); protegidos.add(a.tag.s); protegidos.add(a.bubble.s); }
+  const protegidos = new Set(z.proteger ? z.proteger() : []); for (const id in agents) { const a = agents[id]; protegidos.add(a.c.g); protegidos.add(a.tag.s); protegidos.add(a.bubble.s); }
   const caja = new THREE.Box3(), c = new THREE.Vector3(); let n = 0;
   for (const o of [...scene.children]) {
     if (o.isLight || o.isCamera || protegidos.has(o) || Object.values(B).includes(o) || o === SKY || o.userData.salaNueva) continue;
@@ -4950,7 +4954,7 @@ async function cargarSala(nombre) {
   const n = ocultarZonaVieja(z); salasCargadas[nombre] = raiz;
   console.log(`Sala nueva «${nombre}» cargada · ${n} piezas antiguas ocultas`);
 }
-if (SALAS_NUEVAS) setTimeout(() => cargarSala('youtube').catch(e => { console.warn('No se pudo cargar la sala nueva', e); salasCargadas.youtube = null; }), 600);
+if (SALAS_NUEVAS) setTimeout(async () => { for (const nombre of Object.keys(SALAS)) await cargarSala(nombre).catch(e => { console.warn('No se pudo cargar la sala', nombre, e); salasCargadas[nombre] = null; }); }, 600);
 
 // ---------- SALAS EN MARCHA: la luz de cada sala se enciende cuando trabajan dentro ----------
 function salaActiva(room) {
