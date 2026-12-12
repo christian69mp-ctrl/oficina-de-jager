@@ -687,6 +687,10 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0x080c17, 70, 460);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+// cuando llega el cielo de ciudad (HDRI), los reflejos pasan a ser de una ciudad real
+import('three/addons/loaders/RGBELoader.js').then(({ RGBELoader }) => new RGBELoader().loadAsync('salas/entorno/ciudad_1k.hdr')).then(hdr => {
+  hdr.mapping = THREE.EquirectangularReflectionMapping; const env = pmrem.fromEquirectangular(hdr).texture; hdr.dispose(); scene.environment = env;
+}).catch(e => console.warn('Sin cielo HDRI', e));
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1600);
 camera.position.set(0, 20, 24);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -4500,7 +4504,10 @@ function plankTex(c1, c2) {
 const graniteTex = canvasTex(512, 512, (g, W, H) => { g.fillStyle = '#2a2c32'; g.fillRect(0, 0, W, H); for (let i = 0; i < 9000; i++) { const v = 30 + Math.random() * 60; g.fillStyle = `rgba(${v},${v},${v + 6},.5)`; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); } });
 graniteTex.wrapS = graniteTex.wrapT = THREE.RepeatWrapping; graniteTex.repeat.set(6, 2);
 const granite = std(0xffffff, { map: graniteTex, roughness: 0.45, metalness: 0.1, envMapIntensity: 0.5 });
-const champagne = std(0x9c8256, { metalness: 0.9, roughness: 0.32, envMapIntensity: 0.7 });
+const champagne = std(0x7c6649, { metalness: 0.9, roughness: 0.28, envMapIntensity: 0.8 });
+// granito real (Poly Haven) para la fachada, la coronación y las jardineras
+new THREE.TextureLoader().loadAsync('salas/entorno/granito.jpg').then(t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 2); t.anisotropy = 8;
+  granite.map = t; granite.color.set(0x8a8a90); granite.roughness = 0.32; granite.envMapIntensity = 0.7; granite.needsUpdate = true; }).catch(() => {});
 const teak = std(0x8a5a36, { roughness: 0.6 });
 const cushion = std(0xd9d4c8, { roughness: 0.95 });
 
@@ -4724,7 +4731,7 @@ for (let x = -16; x <= 16; x += 4) { const up = box(0.12, 0.06, 0.12, glow(0xffd
 
 // ---------- FACHADA ----------
 const GL = {};
-function roomGlass(room) { return GL[room] || (GL[room] = new THREE.MeshStandardMaterial({ color: 0x1d2a3d, transparent: true, opacity: 0.55, roughness: 0.06, metalness: 0.85, envMapIntensity: 1.5, emissive: new THREE.Color(ROOM_COL[room]).lerp(new THREE.Color(0xfff0d8), 0.4), emissiveIntensity: 0, depthWrite: false })); }
+function roomGlass(room) { return GL[room] || (GL[room] = new THREE.MeshStandardMaterial({ color: 0x0a1018, transparent: true, opacity: 0.26, roughness: 0.04, metalness: 0.25, envMapIntensity: 0.75, emissive: new THREE.Color(ROOM_COL[room]).lerp(new THREE.Color(0xfff0d8), 0.4), emissiveIntensity: 0, depthWrite: false })); }
 const S = B.shell, FZ = 8.36, FX = 18.36;
 function glassFront(x0, x1, y0, y1, room, z = FZ) { const m = box(x1 - x0, y1 - y0, 0.04, roomGlass(room), (x0 + x1) / 2, (y0 + y1) / 2, z, S, false); m.renderOrder = 2; return m; }
 function glassSide(s, z0, z1, y0, y1, room) { const m = box(0.04, y1 - y0, z1 - z0, roomGlass(room), s * FX, (y0 + y1) / 2, (z0 + z1) / 2, S, false); m.renderOrder = 2; return m; }
@@ -4838,7 +4845,7 @@ function torreMat(i, w, h, lujo = i % 2 === 0) {
 }
 // la torre de la oficina: muro cortina de cristal, aristas doradas y bandas de luz
 {
-  const tw = 37.4, td = 17.4, m = torreMat(0, tw, DROP, true); m.emissiveIntensity = 0.6;
+  const tw = 37.4, td = 17.4, m = torreMat(0, tw, DROP, true); m.emissiveIntensity = 0.42;
   const body = box(tw, DROP - 0.4, td, m, 0, -DROP / 2 - 0.2, 0, SKY, false); body.receiveShadow = false;
   const gold = glow(0xd8b46a, 1.6);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const e = box(0.16, DROP - 0.4, 0.16, gold, sx * (tw / 2 + 0.05), -DROP / 2 - 0.2, sz * (td / 2 + 0.05), SKY, false); e.userData.night = true; }
@@ -5042,7 +5049,7 @@ function edificioTick(rdt) {
   if (glassT <= 0) {
     glassT = 0.1;
     const night = edificioDaylight.night || 0;
-    for (const room in GL) { const on = salaActiva(room); const m = GL[room]; const tgt = on ? 0.95 : room === 'core' ? 0.1 + night * 0.25 : night * 0.05; m.emissiveIntensity += (tgt - m.emissiveIntensity) * 0.25; m.opacity = 0.55 + m.emissiveIntensity * 0.25; }
+    for (const room in GL) { const on = salaActiva(room); const m = GL[room]; const tgt = on ? 0.3 : room === 'core' ? 0.1 + night * 0.25 : night * 0.05; m.emissiveIntensity += (tgt - m.emissiveIntensity) * 0.25; m.opacity = 0.55 + m.emissiveIntensity * 0.25; }
     const c = botradeCalc(); botLamp.material.color.set(!c ? 0x9aa6c4 : c.halted ? 0xf87171 : c.activo ? 0x4ade80 : 0xfbbf24); botLamp.material.emissive.copy(botLamp.material.color);
     botLamp.material.emissiveIntensity = 1.4 + Math.sin(now * 3) * 0.8;
   }
