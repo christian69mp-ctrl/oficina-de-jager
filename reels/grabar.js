@@ -20,7 +20,7 @@ srv.listen(0, async () => {
   await p.goto(`http://localhost:${port}/plato.html`, { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__r, null, { timeout: 120000 });
   // esperar personajes 3D (Nyx y empleados)
-  await p.waitForFunction(() => (!__r.nyx3d || __r.nyx3d.root) && Object.values(__r.agents).every(a => a.c.rig), null, { timeout: 240000, polling: 1000 }).catch(() => console.log('aviso: personajes 3D sin cargar del todo'));
+  await p.waitForFunction(() => (!__r.nyx3d || __r.nyx3d.root) && window.__antiParpadeo != null && Object.values(__r.agents).every(a => a.c.rig), null, { timeout: 240000, polling: 1000 }).catch(() => console.log('aviso: personajes 3D sin cargar del todo'));
   await p.addScriptTag({ path: path.join(PL, 'ctl.js') });
   await p.evaluate(tl => { window.__TL = tl; }, JSON.parse(fs.readFileSync(path.join(D, 'timeline.json'))));
   await p.addScriptTag({ path: path.join(D, 'reel.js') });
