@@ -694,7 +694,7 @@ import('three/addons/loaders/RGBELoader.js').then(({ RGBELoader }) => new RGBELo
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1600);
 camera.position.set(0, 20, 24);
 const controls = new OrbitControls(camera, renderer.domElement);
-window.__oficina = { camera, controls, get agents() { return agents; } };
+window.__oficina = { camera, controls, get agents() { return agents; }, drawEmpleado: (...a) => drawEmpleado(...a) };
 controls.target.set(0, 0, 0);
 controls.enableDamping = true;
 controls.maxPolarAngle = 1.32;
@@ -1402,7 +1402,10 @@ const PJ_MUJER = new Set(['nora', 'gema', 'vera', 'iris', 'lia']);
 const PJ_REAL_ON = (() => { try { return !/[?&](clasica|pjclasico)=1/.test(location.search); } catch (e) { return true; } })();
 let pjLoaderP = null;
 function pjLoader() {
-  if (!pjLoaderP) pjLoaderP = import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => new GLTFLoader());
+  if (!pjLoaderP) pjLoaderP = Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/loaders/DRACOLoader.js')]).then(([{ GLTFLoader }, { DRACOLoader }]) => {
+    const draco = new DRACOLoader(); draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');
+    const l = new GLTFLoader(); l.setDRACOLoader(draco); return l;
+  });
   return pjLoaderP;
 }
 const pjCache = {};
@@ -1972,6 +1975,7 @@ avatar.tex.colorSpace = THREE.SRGBColorSpace;
 const bustMat = new THREE.SpriteMaterial({ map: avatar.tex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
 const bust = new THREE.Sprite(bustMat); bust.position.set(FAN_POS.x, 2.55, FAN_POS.z - 0.1); bust.scale.set(2.2, 2.2, 1); bust.userData.base = { x: 2.2, y: 2.2 }; scene.add(bust);
 // ----- Nyx en 3D: holograma de cuerpo entero (si existe salas/personajes/nyx.glb; si no, se queda la imagen) -----
+const NYX_3D = false;   // se activa cuando exista salas/personajes/nyx.glb
 const nyx3d = { root: null, mixer: null, actions: {}, cur: null, mats: [], aparece: 0 };
 const HOLO_VS = `
 #include <common>
@@ -2006,7 +2010,7 @@ void main() {
   gl_FragColor = vec4(c * a, a);
 }`;
 async function cargarNyx3D() {
-  const url = window.__nyxGlb || 'salas/personajes/nyx.glb';
+  const url = window.__nyxGlb || (NYX_3D ? 'salas/personajes/nyx.glb' : null); if (!url) return;
   await pjPuerta;
   try {
     const loader = await pjLoader(); const gltf = await loader.loadAsync(url);
@@ -3739,7 +3743,19 @@ function puntosMes(k) {
 }
 // Retrato del ganador: su personaje en 3D fotografiado en un estudio aparte
 let portraitR = null;
+// Retrato del cuadro: la foto de referencia del personaje 3D (cabeza a cintura); si aún no ha cargado, el muñeco
+const retratoFotos = {};
 function retrato(id) {
+  const im = retratoFotos[id];
+  if (im && im.complete && im.naturalWidth) {
+    const cv = document.createElement('canvas'); cv.width = 400; cv.height = 440; const g = cv.getContext('2d');
+    const sw = im.naturalWidth * 0.46, sh = sw * 1.1; g.drawImage(im, (im.naturalWidth - sw) / 2, im.naturalHeight * 0.035, sw, sh, 0, 0, 400, 440);
+    return cv;
+  }
+  if (!im && PJ_REAL[id] && PJ_REAL_ON) { const i = new Image(); i.onload = () => { try { updateEmpleadoMes(); } catch (e) {} }; i.src = `salas/personajes/${id}_referencia.jpg`; retratoFotos[id] = i; }
+  return retratoClasico(id);
+}
+function retratoClasico(id) {
   const def = WORKERS.find(w => w.id === id); if (!def) return null;
   try {
     if (!portraitR) { portraitR = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true }); portraitR.setSize(400, 460, false); portraitR.outputColorSpace = THREE.SRGBColorSpace; portraitR.toneMapping = THREE.ACESFilmicToneMapping; }
