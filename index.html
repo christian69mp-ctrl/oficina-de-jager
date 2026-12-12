@@ -1971,6 +1971,74 @@ const avatar = { media: placeholder, tex: new THREE.CanvasTexture(placeholder) }
 avatar.tex.colorSpace = THREE.SRGBColorSpace;
 const bustMat = new THREE.SpriteMaterial({ map: avatar.tex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
 const bust = new THREE.Sprite(bustMat); bust.position.set(FAN_POS.x, 2.55, FAN_POS.z - 0.1); bust.scale.set(2.2, 2.2, 1); bust.userData.base = { x: 2.2, y: 2.2 }; scene.add(bust);
+// ----- Nyx en 3D: holograma de cuerpo entero (si existe salas/personajes/nyx.glb; si no, se queda la imagen) -----
+const nyx3d = { root: null, mixer: null, actions: {}, cur: null, mats: [], aparece: 0 };
+const HOLO_VS = `
+#include <common>
+#include <skinning_pars_vertex>
+varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vW;
+void main() {
+  vUv = uv;
+  #include <skinbase_vertex>
+  #include <beginnormal_vertex>
+  #include <skinnormal_vertex>
+  #include <begin_vertex>
+  #include <skinning_vertex>
+  vec4 wp = modelMatrix * vec4(transformed, 1.0);
+  vW = wp.xyz; vN = normalize(mat3(modelMatrix) * objectNormal); vV = normalize(cameraPosition - wp.xyz);
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}`;
+const HOLO_FS = `
+uniform sampler2D map; uniform float uT, uOp, uRuido, uBase, uAlto; uniform vec3 uCol;
+varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vW;
+float h1(float n) { return fract(sin(n) * 43758.5453); }
+void main() {
+  vec3 tex = texture2D(map, vUv).rgb;
+  float l = dot(tex, vec3(0.3, 0.59, 0.11));
+  float fr = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2);
+  float y = vW.y - uBase;
+  float scan = 0.78 + 0.22 * sin(y * 260.0 - uT * 8.0);
+  float banda = smoothstep(0.06, 0.0, abs(fract(y * 0.45 - uT * 0.35) - 0.5));
+  float corte = step(h1(floor(y * 40.0) + floor(uT * 18.0)), 1.0 - uRuido * 0.35);
+  float sube = smoothstep(uAlto + 0.04, uAlto - 0.04, y);              // aparece de abajo arriba
+  vec3 c = mix(tex * vec3(0.75, 0.95, 1.15), uCol * (0.35 + l * 1.4), 0.55) + uCol * fr * 1.3 + uCol * banda * 0.35;
+  float a = (0.55 + 0.4 * l + 0.6 * fr) * scan * corte * sube * uOp;
+  gl_FragColor = vec4(c * a, a);
+}`;
+async function cargarNyx3D() {
+  const url = window.__nyxGlb || 'salas/personajes/nyx.glb';
+  await pjPuerta;
+  try {
+    const loader = await pjLoader(); const gltf = await loader.loadAsync(url);
+    const root = gltf.scene;
+    root.traverse(o => {
+      if (!o.isMesh) return; o.frustumCulled = false; o.castShadow = false;
+      const mat = new THREE.ShaderMaterial({ vertexShader: HOLO_VS, fragmentShader: HOLO_FS, transparent: true, depthWrite: false, blending: THREE.CustomBlending,
+        blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+        uniforms: { map: { value: o.material.map }, uT: { value: 0 }, uOp: { value: 1 }, uRuido: { value: 0 }, uBase: { value: 0 }, uAlto: { value: 9 }, uCol: { value: new THREE.Color(0x5ce8ff) } } });
+      o.material = mat; nyx3d.mats.push(mat);
+    });
+    const mixer = new THREE.AnimationMixer(root);
+    for (const clip of gltf.animations) nyx3d.actions[clip.name] = mixer.clipAction(pjLimpiarClip(clip.clone()));
+    const piv = new THREE.Group(); piv.add(root); piv.position.set(0, 0.2, 0.62); piv.scale.setScalar(1.18); fanGroup.add(piv);
+    Object.assign(nyx3d, { root, mixer, piv });
+    bust.visible = false; nyx3d.aparece = 0.001;
+  } catch (e) { console.info('Nyx 3D no disponible, se usa la imagen', e?.message || e); }
+}
+function nyx3dTick(dt, t, talking, escucha) {
+  const N = nyx3d; if (!N.root) return;
+  let nombre = talking ? 'habla' : escucha ? 'escucha' : 'idle'; if (!N.actions[nombre]) nombre = 'idle';
+  if (N.cur !== nombre && N.actions[nombre]) { const a = N.actions[nombre], b = N.actions[N.cur]; a.reset().play(); if (b) a.crossFadeFrom(b, 0.4, false); N.cur = nombre; }
+  N.mixer.update(dt);
+  N.aparece = Math.min(1, N.aparece + dt * 0.6);
+  const base = fanGroup.position.y + 0.2;
+  for (const m of N.mats) { const u = m.uniforms; u.uT.value = t; u.uBase.value = base; u.uAlto.value = N.aparece * 2.3 - 0.05;
+    u.uRuido.value = Math.min(1, holo.burst * 1.2 + (talking ? 0.15 : 0)); u.uOp.value = 0.85 + Math.random() * 0.1 + (talking ? 0.08 : 0);
+    u.uCol.value.copy(daisRing.material.color); }
+  N.piv.rotation.y = (N.cur === 'idle' ? 0.6 : 0) + Math.sin(t * 0.3) * 0.1;
+  N.piv.position.y = 0.2 + Math.sin(t * 1.1) * 0.015;
+}
+setTimeout(cargarNyx3D, 0);
 const jagerTag = makeSprite(512, 96, 0.55); jagerTag.s.position.set(FAN_POS.x, 4.25, FAN_POS.z); scene.add(jagerTag.s);
 
 let avatarDoc = null;
@@ -5469,6 +5537,7 @@ function loop() {
   tickHolo(rdt, talking); tickPose(rdt, t, talking || !!director.speaking);
   if (bustTex) { bustPaintT -= rdt; if (bustPaintT <= 0) { bustPaintT = talking || pose.blink >= 0 ? 1 / 30 : 1 / 12; paintBust(t, talking); } }
   bustMat.opacity = 0.82 + Math.random() * 0.12 + (talking ? 0.06 : 0);
+  nyx3dTick(rdt, t, talking || !!director.speaking, director.mode === 'escucha');
   const pulse = 1 + pose.zoom * 0.8;
   bust.position.y = 2.55 + Math.sin(t * 1.3) * 0.05 + Math.sin(t * 0.47) * 0.03 - (pose.y + nodAmt() * 0.014) * 2.2;
   bust.position.x = FAN_POS.x + Math.sin(t * 0.61) * 0.05 + pose.x * 2.2;
