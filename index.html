@@ -4920,6 +4920,23 @@ const LUZ_SALA = { suelo: 'luz_suelo.jpg', pared_fondo: 'luz_pared_fondo.jpg', a
 const SALAS = {
   youtube: { x0: 6.2, x1: 17.7, z0: -8.4, z1: 8.2, carpeta: 'salas/youtube/', glb: 'sala_youtube.glb', luz: LUZ_SALA },
   proyectos: { x0: -17.95, x1: -6.2, z0: -8.4, z1: 8.2, carpeta: 'salas/proyectos/', glb: 'sala_proyectos.glb', luz: LUZ_SALA, proteger: () => [board, ruletaScreen] },
+  // centro: solo lo decorativo; el estrado de Nyx, la mesa de debate, las pantallas gigantes, el ascensor y la cafetera siguen vivos
+  centro: { carpeta: 'salas/centro/', glb: 'sala_centro.glb', luz: LUZ_SALA, ocultar: () => {
+    const fuera = new Set([coffeeMachine, steam, empFrame, debateTable, wallL, wallR]);
+    const zonas = [[-5.95, -4.15, -6.9, -3.9, -1, 1.25], [3.3, 6.0, -6.6, -3.8, -1, 1.5], [-3.8, -2.6, -7.8, -6.6, -1, 4.5], [2.6, 3.8, -7.8, -6.6, -1, 4.5],
+      [-5.8, -4.8, 6.8, 7.8, -1, 3], [4.8, 5.8, 6.8, 7.8, -1, 3], [-4.6, 4.6, 2.9, 4.6, 2.4, 4.3]];
+    const lista = [labEdge, ...['lia', 'rui', 'sam'].map(id => agents[id].desk.g)];
+    const caja = new THREE.Box3(), c = new THREE.Vector3();
+    for (const o of scene.children) {
+      if (o.isLight || fuera.has(o) || o.userData.salaNueva) continue;
+      const p = o.position, gp = o.geometry?.parameters;
+      if (o.isMesh && gp && Math.abs(p.x) < 0.01 && p.y < 0.03 && (Math.abs(p.z + 3.2) < 0.01 || Math.abs(p.z - 4.8) < 0.01)) { lista.push(o); continue; }   // suelos viejos
+      if (o.isMesh && gp && gp.width === HW * 2 && Math.abs(p.x) < 0.01 && (Math.abs(p.z + 8.1) < 0.01 || Math.abs(p.z + 7.98) < 0.01)) { lista.push(o); continue; }   // pared y LED viejos
+      caja.setFromObject(o); if (caja.isEmpty()) continue; caja.getCenter(c);
+      if (zonas.some(([x0, x1, z0, z1, y0, y1]) => c.x > x0 && c.x < x1 && c.z > z0 && c.z < z1 && c.y > y0 && c.y < y1)) lista.push(o);
+    }
+    return lista;
+  } },
 };
 const salasCargadas = {};
 function ocultarZonaVieja(z) {
@@ -4947,11 +4964,12 @@ async function cargarSala(nombre) {
     o.castShadow = !/suelo|pared|alfombra|pantalla/.test(o.name); o.receiveShadow = true;
     const m = o.material; if (m && m.isMeshStandardMaterial) { m.envMapIntensity = 0.45; if (m.map) m.map.anisotropy = 8; }
     const base = Object.keys(luces).find(k => o.name === k || o.name.startsWith(k + '_') || o.name.startsWith(k + '.'));
-    if (base && m) { m.lightMap = luces[base]; m.lightMapIntensity = 2.0; m.needsUpdate = true; }
+    if (base && m && o.geometry.attributes.uv1) { const m2 = m.clone(); m2.lightMap = luces[base]; m2.lightMapIntensity = 2.0; o.material = m2; }
     const pm = o.name.match(/^pantalla__(\w+?)__(\d+)/); if (pm && agents[pm[1]]) { o.material = agents[pm[1]].desk.screenMat; }
   });
   scene.add(raiz);
-  const n = ocultarZonaVieja(z); salasCargadas[nombre] = raiz;
+  let n = 0; if (z.ocultar) { for (const o of z.ocultar()) { o.visible = false; n++; } } else n = ocultarZonaVieja(z);
+  salasCargadas[nombre] = raiz;
   console.log(`Sala nueva «${nombre}» cargada · ${n} piezas antiguas ocultas`);
 }
 if (SALAS_NUEVAS) setTimeout(async () => { for (const nombre of Object.keys(SALAS)) await cargarSala(nombre).catch(e => { console.warn('No se pudo cargar la sala', nombre, e); salasCargadas[nombre] = null; }); }, 600);

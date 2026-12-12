@@ -2,7 +2,7 @@
 
 - `bajar.py`: descarga de Poly Haven (CC0) los modelos, texturas y el cielo HDRI que usa cada sala (a `assets/`, fuera del repositorio).
 - `comun.py`: materiales PBR, muebles modelados (puesto, silla, softbox), luz, horneado y exportación, compartido por todas las salas.
-- `sala_youtube.py`, `sala_proyectos.py`: cada sala; hornean la luz del suelo, la pared y la alfombra y exportan `salas/<sala>/`.
+- `sala_youtube.py`, `sala_proyectos.py`, `sala_centro.py`: cada sala; hornean la luz del suelo, la pared y la alfombra y exportan `salas/<sala>/`.
 
 ```bash
 python3 bajar.py "<modelos,...>" "<texturas,...>" "shanghai_bund"
