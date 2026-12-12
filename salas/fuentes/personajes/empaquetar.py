@@ -4,7 +4,7 @@ import bpy, sys, os
 a = sys.argv[sys.argv.index('--') + 1:]
 carpeta, salida = a[0], a[1]
 CLIPS = {0: 'idle', 1: 'andar', 32: 'sentada', 307: 'sentada_habla', 313: 'habla', 47: 'escucha', 342: 'beber', 312: 'telefono',
-         33: 'sentada', 30: 'andar', 11: 'idle1', 12: 'idle2', 243: 'idle3', 314: 'habla2', 28: 'saludo'}
+         33: 'sentada', 30: 'andar', 11: 'idle1', 12: 'idle2', 243: 'idle3', 314: 'habla2', 28: 'saludo', 121: 'andar_pensando'}
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=os.path.join(carpeta, 'rig.glb'))
 arm = next(o for o in bpy.context.scene.objects if o.type == 'ARMATURE')

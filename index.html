@@ -694,7 +694,7 @@ import('three/addons/loaders/RGBELoader.js').then(({ RGBELoader }) => new RGBELo
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1600);
 camera.position.set(0, 20, 24);
 const controls = new OrbitControls(camera, renderer.domElement);
-window.__oficina = { camera, controls, get agents() { return agents; }, drawEmpleado: (...a) => drawEmpleado(...a) };
+window.__oficina = { camera, controls, get agents() { return agents; }, drawEmpleado: (...a) => drawEmpleado(...a), get nyx() { return nyx3d; } };
 controls.target.set(0, 0, 0);
 controls.enableDamping = true;
 controls.maxPolarAngle = 1.32;
@@ -2024,7 +2024,12 @@ async function cargarNyx3D() {
       o.material = mat; nyx3d.mats.push(mat);
     });
     const mixer = new THREE.AnimationMixer(root);
-    for (const clip of gltf.animations) nyx3d.actions[clip.name] = mixer.clipAction(pjLimpiarClip(clip.clone()));
+    // Andares "en el sitio": velocidad de avance ajustada a la zancada (a escala 1.18) y ritmo algo más pausado
+    nyx3d.vel = { andar: 0.82, andar_pensando: 0.5 };
+    for (const clip of gltf.animations) {
+      nyx3d.actions[clip.name] = mixer.clipAction(pjLimpiarClip(clip.clone()));
+    }
+    if (nyx3d.actions.andar) nyx3d.actions.andar.timeScale = 0.62;
     const piv = new THREE.Group(); piv.add(root); piv.position.set(0, 0.2, 0.1); piv.scale.setScalar(1.18); fanGroup.add(piv);
     Object.assign(nyx3d, { root, mixer, piv });
     bust.visible = false; nyx3d.aparece = 0.001;
@@ -2032,22 +2037,45 @@ async function cargarNyx3D() {
 }
 function nyx3dTick(dt, t, talking, escucha) {
   const N = nyx3d; if (!N.root) return;
-  const A = N.actions, reposo = A.idle3 ? 'idle3' : 'idle';
+  const A = N.actions, reposo = N.reposo || (A.idle3 ? 'idle3' : 'idle');
   if (N.saludoT == null && A.saludo) { N.saludoT = A.saludo.getClip().duration; }
   if (N.saludoT > 0) N.saludoT -= dt;
   if (talking && !N.hablaba) N.hablaClip = A.habla2 && Math.random() < 0.5 ? 'habla2' : 'habla';
   N.hablaba = talking;
-  let nombre = N.saludoT > 0 ? 'saludo' : talking ? (N.hablaClip || 'habla') : escucha ? 'escucha' : reposo;
+  // Paseo por la plataforma: elige un punto dentro del círculo, va andando, se para un rato y vuelve a moverse
+  const M = N.mov || (N.mov = { x: 0, z: 0, yaw: 0, obj: null, espera: 3 });
+  const R = 1.15;   // radio útil (la base mide 1.6; margen para no pisar el borde)
+  let andando = false;
+  if (!(N.saludoT > 0)) {
+    if (!M.obj) { M.espera -= dt;
+      if (M.espera <= 0) { for (let i = 0; i < 12; i++) { const ang = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * R, x = Math.sin(ang) * r, z = Math.cos(ang) * r; if (Math.hypot(x - M.x, z - M.z) > 0.7) { M.obj = { x, z }; break; } } } }
+    if (M.obj) {
+      const dx = M.obj.x - M.x, dz = M.obj.z - M.z, d = Math.hypot(dx, dz);
+      let dy = Math.atan2(dx, dz) - M.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+      M.yaw += Math.sign(dy) * Math.min(Math.abs(dy), dt * 2.6);
+      const clipA = talking && A.andar_pensando ? 'andar_pensando' : 'andar';
+      const v = (N.vel && N.vel[clipA]) || 0.7;
+      if (Math.abs(dy) < 0.6) { const paso = Math.min(d, v * dt); M.x += dx / d * paso; M.z += dz / d * paso; }
+      andando = !!A[clipA];
+      if (d < 0.06 || !A[clipA]) { M.obj = null; M.espera = talking ? 2 + Math.random() * 3 : 3 + Math.random() * 5;
+        const gestos = ['idle3', 'idle3', 'idle1', 'idle2', 'idle'].filter(g => A[g]); N.reposo = gestos[Math.floor(Math.random() * gestos.length)]; }
+    } else {
+      // parada: se gira poco a poco hacia la sala
+      M.yaw += (0 - M.yaw) * Math.min(1, dt * 1.2);
+    }
+    const rr = Math.hypot(M.x, M.z); if (rr > R) { M.x *= R / rr; M.z *= R / rr; }
+  }
+  let nombre = N.saludoT > 0 ? 'saludo' : andando ? (talking && A.andar_pensando ? 'andar_pensando' : 'andar') : talking ? (N.hablaClip || 'habla') : escucha ? 'escucha' : reposo;
   if (!A[nombre]) nombre = reposo;
-  if (N.cur !== nombre && A[nombre]) { const a = A[nombre], b = A[N.cur]; a.reset().play(); if (b) a.crossFadeFrom(b, 0.45, false); N.cur = nombre; }
+  if (N.cur !== nombre && A[nombre]) { const a = A[nombre], b = A[N.cur]; a.reset().play(); if (b) a.crossFadeFrom(b, 0.35, false); N.cur = nombre; }
   N.mixer.update(dt);
   N.aparece = Math.min(1, N.aparece + dt * 0.6);
   const base = fanGroup.position.y + 0.2;
   for (const m of N.mats) { const u = m.uniforms; u.uT.value = t; u.uBase.value = base; u.uAlto.value = N.aparece * 2.3 - 0.05;
     u.uRuido.value = Math.min(1, holo.burst * 1.2 + (talking ? 0.15 : 0)); u.uOp.value = 0.85 + Math.random() * 0.1 + (talking ? 0.08 : 0);
     u.uCol.value.copy(daisRing.material.color); }
-  N.piv.rotation.y = Math.sin(t * 0.3) * 0.08;
-  N.piv.position.y = 0.2 + Math.sin(t * 1.1) * 0.015;
+  const M2 = N.mov || { x: 0, z: 0, yaw: 0 };
+  N.piv.rotation.y = M2.yaw; N.piv.position.set(M2.x, 0.2 + Math.sin(t * 1.1) * 0.01, M2.z);
 }
 setTimeout(cargarNyx3D, 0);
 const jagerTag = makeSprite(512, 96, 0.55); jagerTag.s.position.set(FAN_POS.x, 4.25, FAN_POS.z); scene.add(jagerTag.s);
