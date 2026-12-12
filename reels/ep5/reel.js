@@ -47,8 +47,10 @@
     const g = j => k[Math.max(0, Math.min(k.length - 1, j))];
     if (k[i].p[1] === NYXK) { // plano de Nyx: órbita lenta alrededor de donde esté ella
       const n = __r.nyx3d, M = (n && n.mov) || { x: 0, z: 0 }, f = window.__nyxF || (window.__nyxF = { x: M.x, z: M.z });
-      f.x += (M.x - f.x) * .06; f.z += (M.z - f.z) * .06; const cx = f.x, cz = -4.8 + f.z;
-      const a = k[i].p[0] + (k[i + 1].p[0] - k[i].p[0]) * eio(u);
+      f.x += (M.x - f.x) * .15; f.z += (M.z - f.z) * .15; const cx = f.x, cz = -4.8 + f.z;
+      // la cámara se queda delante de ella (sigue hacia dónde mira, con suavidad)
+      let dy = (M.yaw || 0) - (f.yaw ?? (f.yaw = M.yaw || 0)); dy = Math.atan2(Math.sin(dy), Math.cos(dy)); f.yaw += dy * .05;
+      const a = f.yaw + k[i].p[0] + (k[i + 1].p[0] - k[i].p[0]) * eio(u);
       return { s, pos: [cx + Math.sin(a) * 4.6, 1.95, cz + Math.cos(a) * 4.6], tg: [cx, 1.42, cz], fov: 40 };
     }
     return { s, pos: cr(g(i - 1).p, g(i).p, g(i + 1).p, g(i + 2).p, u), tg: cr(g(i - 1).g, g(i).g, g(i + 1).g, g(i + 2).g, u), fov: k[i].fov + (k[i + 1].fov - k[i].fov) * eio(u) };
@@ -173,7 +175,7 @@
         const hj = habla(t) === 'jefe', e = hj ? env(t) : 0, grande = (t >= T(6) - .1 && t < T(7)) || (t >= T(8) - .1 && t < T(8) + .9);
         window.__vc = (window.__vc || 0) + ((grande ? 1 : 0) - (window.__vc || 0)) * .2; const g2 = window.__vc;
         const ap = back(lin(t, 1.1, 1.4)), o = 1 - lin(t, E(10), E(10) + .4);
-        const w0 = 280, h0 = 380, X0 = W - 70 - w0 / 2, Y0 = 560, X1 = W / 2, Y1 = 760, sc = (1 + 1.3 * g2) * ap, X = X0 + (X1 - X0) * g2, Y = Y0 + (Y1 - Y0) * g2;
+        const w0 = 280, h0 = 380, X0 = W - 70 - w0 / 2, Y0 = 560, X1 = X0 - 30, Y1 = 640, sc = (1 + 0.45 * g2) * ap, X = X0 + (X1 - X0) * g2, Y = Y0 + (Y1 - Y0) * g2;
         const shake = 0;
         x.save(); x.globalAlpha = o; x.translate(X + shake, Y); x.scale(sc, sc);
         x.shadowColor = hj ? '#2fe39a' : 'rgba(0,0,0,.6)'; x.shadowBlur = hj ? 30 + 40 * e : 20; rrect(x, -w0 / 2, -h0 / 2, w0, h0, 30); x.fillStyle = '#0b0d12'; x.fill(); x.shadowBlur = 0;
@@ -213,10 +215,10 @@
         if (r62 && t >= r62.t0 - .3) gauge(330, 980, 'RETENCIÓN', 62, 100, v => Math.round(v) + '%', r62.t0 - .3, '#2fe39a'); }
       // ---- 4. los ingresos, mejor no ----
       if (t >= T(7) - .05 && t < T(8) - .05) { const o = 1 - lin(t, T(8) - .35, T(8) - .05), mj = pw(7, 'mejor');
-        x.save(); x.globalAlpha = o * lin(t, T(7), T(7) + .3); x.translate(W / 2, 1010); rrect(x, -400, -95, 800, 190, 30); x.fillStyle = 'rgba(8,10,18,.88)'; x.fill(); x.lineWidth = 4; x.strokeStyle = '#ffcc33'; x.stroke();
+        x.save(); x.globalAlpha = o * lin(t, T(7), T(7) + .3); x.translate(W / 2, 1300); rrect(x, -400, -95, 800, 190, 30); x.fillStyle = 'rgba(8,10,18,.88)'; x.fill(); x.lineWidth = 4; x.strokeStyle = '#ffcc33'; x.stroke();
         x.fillStyle = '#ffcc33'; x.font = F(38, 900); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('💰 INGRESOS DE HOY', 0, -45);
         x.fillStyle = '#fff'; x.font = `800 72px ${MONO}`; let s2 = ''; for (let i = 0; i < 6; i++) s2 += '█'; x.fillText(s2.slice(0, 1) + '.' + s2.slice(1, 4) + ',' + s2.slice(4) + ' €', 0, 32); x.restore();
-        if (mj && t >= mj.t0) { pill(x, '🤫 CONFIDENCIAL', W / 2, 860, { size: 58, bg: '#ff3355', color: '#fff', glow: '#ff3355', rot: -.06, sc: back(lin(t, mj.t0, mj.t0 + .3)), a: o }); } }
+        if (mj && t >= mj.t0) { pill(x, '🤫 CONFIDENCIAL', W / 2, 1150, { size: 58, bg: '#ff3355', color: '#fff', glow: '#ff3355', rot: -.06, sc: back(lin(t, mj.t0, mj.t0 + .3)), a: o }); } }
       // ---- 5. mercado y sala secreta ----
       if (t >= T(9) - .05 && t < SEC) { const m = pw(9, 'mercado'); if (m && t >= m.t0) pill(x, '📈 EL MERCADO SE MOVIÓ', 400, 470, { size: 52, bg: 'rgba(8,10,18,.86)', color: '#f7b955', border: '#f7b955', sc: back(lin(t, m.t0, m.t0 + .3)) }); }
       if (t >= SEC && t < T(10) - .05) { const o = 1 - lin(t, T(10) - .3, T(10) - .05), k = eout(lin(t, SEC + .2, SEC + 1.6));
