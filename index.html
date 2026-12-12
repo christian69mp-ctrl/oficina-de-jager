@@ -694,6 +694,7 @@ import('three/addons/loaders/RGBELoader.js').then(({ RGBELoader }) => new RGBELo
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1600);
 camera.position.set(0, 20, 24);
 const controls = new OrbitControls(camera, renderer.domElement);
+window.__oficina = { camera, controls, get agents() { return agents; } };
 controls.target.set(0, 0, 0);
 controls.enableDamping = true;
 controls.maxPolarAngle = 1.32;
@@ -1393,7 +1394,144 @@ function makeCharacterClasico(L, accent) {
   return { g, body, head, eyes, legL, legR, armL, armR, mouth, doc, docMark, cup, cig, torso };
 }
 
+// ===== PERSONAJES REALES (modelos 3D de Meshy con esqueleto y animaciones) =====
+// Mientras carga el modelo se ve el muñeco clásico; al llegar, se cambia por el real.
+const PJ_REAL = Object.fromEntries(['nora', 'gema', 'ciro', 'leo', 'vera', 'max', 'iris', 'tito', 'paco', 'lia', 'rui', 'sam'].map(n => [n, `salas/personajes/${n}.glb`]));
+let pjAbrir; const pjPuerta = new Promise(r => { pjAbrir = r; setTimeout(r, 25000); });  // se abre al terminar de cargar las salas
+const PJ_MUJER = new Set(['nora', 'gema', 'vera', 'iris', 'lia']);
+const PJ_REAL_ON = (() => { try { return !/[?&](clasica|pjclasico)=1/.test(location.search); } catch (e) { return true; } })();
+let pjLoaderP = null;
+function pjLoader() {
+  if (!pjLoaderP) pjLoaderP = import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => new GLTFLoader());
+  return pjLoaderP;
+}
+const pjCache = {};
+function pjLimpiarClip(clip) {
+  // Quita el avance de la cadera (los pasos no deben mover al personaje: lo mueve la oficina)
+  for (const tr of clip.tracks) {
+    if (!/Hips\.position$/.test(tr.name)) continue;
+    const v = tr.values, n = tr.times.length; if (n < 2) continue;
+    const T = tr.times[n - 1] - tr.times[0] || 1;
+    for (const k of [0, 2]) { const d = v[(n - 1) * 3 + k] - v[k]; for (let i = 0; i < n; i++) v[i * 3 + k] -= d * (tr.times[i] - tr.times[0]) / T; }
+  }
+  return clip;
+}
+async function cargarPersonajeReal(c, id) {
+  const url = PJ_REAL[id]; if (!url || !PJ_REAL_ON) return;
+  await pjPuerta;
+  try {
+    const loader = await pjLoader();
+    if (!pjCache[url]) pjCache[url] = loader.loadAsync(url);
+    const gltf = await pjCache[url];
+    const { clone } = await import('three/addons/utils/SkeletonUtils.js');
+    const root = clone(gltf.scene);
+    root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) { o.material.envMapIntensity = 0.55; o.material.side = THREE.FrontSide; } } });
+    const mixer = new THREE.AnimationMixer(root);
+    const actions = {};
+    for (const clip of gltf.animations) {
+      let cl = pjLimpiarClip(clip.clone());
+      // De la animación de silla solo se usa el tramo erguido (el resto se echa sobre la mesa)
+      if (!window.__pjSinRecorte && cl.name === 'sentada' && cl.duration > 9.6) {
+        const [a0, a1] = PJ_MUJER.has(id) ? [0.1, 4.4] : [9.2, cl.duration - 0.05];
+        cl = THREE.AnimationUtils.subclip(cl, 'sentada', Math.round(a0 * 30), Math.round(a1 * 30), 30);
+      }
+      actions[cl.name] = mixer.clipAction(cl);
+    }
+    for (const k of Object.keys(c)) if (c[k]?.isObject3D && k !== 'g') c[k].visible = false;
+    const piv = new THREE.Group(); piv.rotation.y = window.__pjGiro ?? 0; piv.add(root); c.g.add(piv);
+    c.rig = { root, piv, mixer, actions, cur: null, lastT: null, bones: {}, sentado: 0 };
+    root.traverse(o => { if (o.isBone) c.rig.bones[o.name] = o; });
+    pjProps(c);
+  } catch (e) { console.warn('Personaje real no cargado', id, e); }
+}
+function pjProps(c) {
+  // Taza, documento y móvil en la mano derecha
+  const mano = c.rig.bones.RightHand; if (!mano) return;
+  const s = 1 / (mano.getWorldScale(new THREE.Vector3()).x || 1);
+  const g = new THREE.Group(); g.scale.setScalar(s); mano.add(g);
+  const taza = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.034, 0.1, 16), new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.35 }));
+  taza.position.set(0, -0.08, 0.04); g.add(taza);
+  const doc = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.006, 0.29), new THREE.MeshStandardMaterial({ color: 0xf7f7f2, roughness: 0.8 }));
+  doc.position.set(0, -0.06, 0.1); g.add(doc);
+  c.rig.props = { taza, doc };
+}
+const PJ_SIT = { z: 0.09 };
+const PJ_CLIP = (mode, extra) => {
+  const sit = !!extra.sitting;
+  switch (mode) {
+    case 'walk': return 'andar';
+    case 'work': return 'sentada';
+    case 'talk': case 'give': case 'celebrate': return sit ? 'sentada_habla' : 'habla';
+    case 'listen': return sit ? (extra.chat ? 'sentada_habla' : 'sentada') : 'escucha';
+    case 'drink': return 'beber';
+    case 'smoke': case 'air': return 'idle';
+    default: return sit ? 'sentada' : 'idle';
+  }
+};
+function poseRig(c, mode, t, phase, extra) {
+  const r = c.rig;
+  const dt = r.lastT == null ? 0 : Math.min(0.2, Math.max(0, t - r.lastT)); r.lastT = t;
+  let nombre = PJ_CLIP(mode, extra); if (!r.actions[nombre]) nombre = extra.sitting ? 'sentada' : 'idle';
+  if (r.cur !== nombre) {
+    const nueva = r.actions[nombre], vieja = r.actions[r.cur];
+    if (nueva) { nueva.reset(); nueva.time = (phase * 1.7) % nueva.getClip().duration; nueva.play(); if (vieja) nueva.crossFadeFrom(vieja, 0.35, false); }
+    r.cur = nombre;
+  }
+  // Trabajando: postura erguida fija (primer fotograma de la silla) y los brazos se colocan encima
+  const sa = r.actions.sentada;
+  if (sa) { const w = mode === 'work'; if (w && sa.timeScale !== 0) { sa.time = 0.4; sa.timeScale = 0; } else if (!w && sa.timeScale === 0) sa.timeScale = 1; }
+  r.mixer.update(dt);
+  // Sentado: la cadera de la animación no cae justo sobre la silla; se encaja sola en el asiento
+  const hip = r.bones.Hips;
+  if (hip) {
+    let tx = 0, tz = 0;
+    if (extra.sitting) {
+      c.g.updateMatrixWorld(true); _v.copy(hip.getWorldPosition(_v)); c.g.worldToLocal(_v);
+      tx = -(_v.x - r.piv.position.x); tz = (window.__pjSit || PJ_SIT).z - (_v.z - r.piv.position.z);
+    }
+    const k = r.recolocar ? 1 : Math.min(1, dt * 3); r.recolocar = false;
+    r.piv.position.x += (tx - r.piv.position.x) * k; r.piv.position.z += (tz - r.piv.position.z) * k;
+  }
+  if (r.props) { r.props.taza.visible = mode === 'drink'; r.props.doc.visible = !!extra.carry || mode === 'give'; }
+  // Trabajando: manos sobre el teclado (cinemática inversa de dos huesos) con tecleo suave
+  if (mode === 'work') {
+    const T = window.__pjTeclado || PJ_TEC;
+    for (const lado of ['Left', 'Right']) {
+      const k = Math.max(0, Math.sin(t * (lado === 'Left' ? 17 : 19) + phase + (lado === 'Left' ? 0 : 1.7)));
+      pjBrazoIK(c, r, lado, T, k * 0.018);
+    }
+  }
+}
+const PJ_TEC = { y: 0.8, z: 0.4, x: 0.75, codo: [0.6, -1, -0.5] };
+const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _p = new THREE.Vector3();
+function pjApuntar(hueso, hijo, objetivo) {
+  // Gira el hueso (en el mundo) para que su hijo apunte hacia el objetivo
+  hueso.getWorldPosition(_a); hijo.getWorldPosition(_b);
+  _c.subVectors(_b, _a).normalize(); _d.subVectors(objetivo, _a).normalize();
+  _q.setFromUnitVectors(_c, _d);
+  hueso.getWorldQuaternion(_q2); _q2.premultiply(_q);
+  hueso.parent.getWorldQuaternion(_q).invert(); hueso.quaternion.copy(_q.multiply(_q2));
+  hueso.updateMatrixWorld(true);
+}
+function pjBrazoIK(c, r, lado, T, sube) {
+  const B = r.bones, hombro = B[lado + 'Arm'], codo = B[lado + 'ForeArm'], mano = B[lado + 'Hand'];
+  if (!hombro || !codo || !mano) return;
+  c.g.updateMatrixWorld(true);
+  const S = hombro.getWorldPosition(new THREE.Vector3()), E0 = codo.getWorldPosition(new THREE.Vector3()), H0 = mano.getWorldPosition(new THREE.Vector3());
+  const la = S.distanceTo(E0), lb = E0.distanceTo(H0);
+  const sl = c.g.worldToLocal(S.clone()), sx = Math.sign(sl.x) || 1;
+  const objetivo = c.g.localToWorld(new THREE.Vector3(sl.x * T.x, T.y + sube - (c.g.position.y - c.g.position.y), T.z));
+  objetivo.y = c.g.getWorldPosition(_p).y + T.y + sube;
+  const dir = objetivo.clone().sub(S); let d = dir.length(); d = Math.min(d, (la + lb) * 0.995); dir.normalize();
+  const pole = c.g.localToWorld(new THREE.Vector3(T.codo[0] * sx, T.codo[1], T.codo[2])).sub(c.g.getWorldPosition(_p));
+  pole.sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
+  const along = (la * la - lb * lb + d * d) / (2 * d), h = Math.sqrt(Math.max(0, la * la - along * along));
+  const E = S.clone().add(dir.clone().multiplyScalar(along)).add(pole.multiplyScalar(h));
+  const H = S.clone().add(dir.multiplyScalar(d));
+  pjApuntar(hombro, codo, E); pjApuntar(codo, mano, H);
+}
 function poseCharacter(c, mode, t, phase, extra = {}) {
+  if (c.rig) return poseRig(c, mode, t, phase, extra);
   const s = Math.sin, w = t * 9 + phase;
   c.body.position.y = 0; c.body.rotation.set(0, 0, 0);
   c.head.rotation.set(0, 0, 0);
@@ -1636,6 +1774,7 @@ class Agent {
     this.seatYaw = def.rot + Math.PI;
     this.c = makeCharacter(def.look, AI[def.ai].color);
     scene.add(this.c.g);
+    if (PJ_REAL[def.id]) cargarPersonajeReal(this.c, def.id);
     this.pos = this.seat.clone(); this.yaw = this.seatYaw; this.targetYaw = this.seatYaw;
     this.sitting = true; this.mode = 'idle'; this.carry = false;
     this.agenda = []; this.inbox = []; this.action = null;
@@ -5010,7 +5149,8 @@ async function cargarSala(nombre) {
   salasCargadas[nombre] = raiz;
   console.log(`Sala nueva «${nombre}» cargada · ${n} piezas antiguas ocultas`);
 }
-if (SALAS_NUEVAS) setTimeout(async () => { for (const nombre of Object.keys(SALAS)) await cargarSala(nombre).catch(e => { console.warn('No se pudo cargar la sala', nombre, e); salasCargadas[nombre] = null; }); }, 600);
+if (SALAS_NUEVAS) setTimeout(async () => { for (const nombre of Object.keys(SALAS)) await cargarSala(nombre).catch(e => { console.warn('No se pudo cargar la sala', nombre, e); salasCargadas[nombre] = null; }); pjAbrir(); }, 600);
+else setTimeout(() => pjAbrir(), 600);
 
 // ---------- SALAS EN MARCHA: la luz de cada sala se enciende cuando trabajan dentro ----------
 function salaActiva(room) {
