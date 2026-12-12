@@ -148,8 +148,8 @@ def silla(nombre, padre):
         caja(f'{nombre}_apoyo{sx}', 0.07, 0.03, 0.25, M['plastico'], sx * 0.27, 0.72, 0.02, s, bisel=0.012)
     return s
 
-def puesto(id_, x, z, ry, dual, sala, lampara=False):
-    p = vacio(f'puesto_{id_}', x, 0, z, ry, sala)
+def puesto(id_, x, z, ry, dual, sala, lampara=False, y=0.0):
+    p = vacio(f'puesto_{id_}', x, y, z, ry, sala)
     caja(f'{id_}_tablero', 1.7, 0.035, 0.85, M['roble'], 0, 0.76, 0, p, bisel=0.008, uvesc=0.8)
     for sx in (-1, 1):
         caja(f'{id_}_pata{sx}', 0.05, 0.74, 0.05, M['negro_mate'], sx * 0.8, 0.37, -0.36, p, bisel=0.008)

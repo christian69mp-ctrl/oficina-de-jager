@@ -4920,6 +4920,23 @@ const LUZ_SALA = { suelo: 'luz_suelo.jpg', pared_fondo: 'luz_pared_fondo.jpg', a
 const SALAS = {
   youtube: { x0: 6.2, x1: 17.7, z0: -8.4, z1: 8.2, carpeta: 'salas/youtube/', glb: 'sala_youtube.glb', luz: LUZ_SALA },
   proyectos: { x0: -17.95, x1: -6.2, z0: -8.4, z1: 8.2, carpeta: 'salas/proyectos/', glb: 'sala_proyectos.glb', luz: LUZ_SALA, proteger: () => [board, ruletaScreen] },
+  // planta 2: el modelo va dentro del grupo de la planta (se ve y se oculta con ella); siguen vivos el mercado, el ticker, el rack, la moneda, la mesa holográfica, la tienda y la tablet
+  planta2: { carpeta: 'salas/planta2/', glb: 'sala_planta2.glb', luz: LUZ_SALA, padre: () => B.g2, ocultar: () => {
+    const cerca = (o, x, z, t = 0.35) => Math.abs(o.position.x - x) < t && Math.abs(o.position.z - z) < t;
+    const sitios = [[-OW + 0.8, -7.3], [-5.3, 7.3], [OW - 0.8, -7.3], [5.3, 7.3], [-OW + 0.8, 7.2], [OW - 0.8, 7.2], [-15.6, 4.2], [-15.6, 6.0], [-14.6, 5.1], [-15, 5.1], [6.4, -7.55], [16.1, -7.55], [17.55, -3.6], [11.0, 3.0], [16.2, 5.6]];
+    const lista = [agents.ciro.desk.g];
+    for (const o of B.g2.children) {
+      if (o.userData.salaNueva || o.isLight) continue;
+      const p = o.position, gp = o.geometry?.parameters;
+      if (o.isMesh && gp && gp.width && gp.height && !gp.depth && Math.abs(p.y - (L2 + 0.002)) < 0.005) { lista.push(o); continue; }   // suelos viejos
+      if (o.isMesh && gp && gp.depth && Math.abs(p.z + 8.1) < 0.01 && Math.abs(p.y - (L2 + 3.3 / 2)) < 0.01) { lista.push(o); continue; }   // paredes viejas
+      if (o.isMesh && gp && gp.depth && Math.abs(p.z + 7.98) < 0.01 && p.y > L2 + 3) { lista.push(o); continue; }   // tiras LED viejas
+      if (sitios.some(([x, z]) => cerca(o, x, z)) && p.y < L2 + 1.2) lista.push(o);
+    }
+    const caja = new THREE.Box3(), c = new THREE.Vector3();
+    for (const o of scene.children) { if (!o.isMesh) continue; caja.setFromObject(o); caja.getCenter(c); if (c.x > -12.3 && c.x < -10.2 && c.z > -5.5 && c.z < -3.0 && c.y > L2 + 2.3 && c.y < L2 + 4.2) lista.push(o); }
+    return lista;
+  } },
   // centro: solo lo decorativo; el estrado de Nyx, la mesa de debate, las pantallas gigantes, el ascensor y la cafetera siguen vivos
   centro: { carpeta: 'salas/centro/', glb: 'sala_centro.glb', luz: LUZ_SALA, ocultar: () => {
     const fuera = new Set([coffeeMachine, steam, empFrame, debateTable, wallL, wallR]);
@@ -4967,7 +4984,7 @@ async function cargarSala(nombre) {
     if (base && m && o.geometry.attributes.uv1) { const m2 = m.clone(); m2.lightMap = luces[base]; m2.lightMapIntensity = 2.0; o.material = m2; }
     const pm = o.name.match(/^pantalla__(\w+?)__(\d+)/); if (pm && agents[pm[1]]) { o.material = agents[pm[1]].desk.screenMat; }
   });
-  scene.add(raiz);
+  (z.padre ? z.padre() : scene).add(raiz);
   let n = 0; if (z.ocultar) { for (const o of z.ocultar()) { o.visible = false; n++; } } else n = ocultarZonaVieja(z);
   salasCargadas[nombre] = raiz;
   console.log(`Sala nueva «${nombre}» cargada · ${n} piezas antiguas ocultas`);
