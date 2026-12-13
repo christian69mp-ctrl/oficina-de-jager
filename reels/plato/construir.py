@@ -15,6 +15,7 @@ rep("const clock = new THREE.Clock();", "window.__r = { " + g + """, set current
   say: (t, m, s) => directorSay(t, m || 'habla', s || 3), goTerraza: a => goTerraza(a), resize: () => resize(), edificioTick: dt => edificioTick(dt) };
 const clock = new THREE.Clock();""")
 rep("  if (hq && composer) composer.render(); else renderer.render(scene, camera);", "  if (window.__antesRender) window.__antesRender();\n  if (hq && composer) composer.render(); else renderer.render(scene, camera);")
+rep("  if (window.__antesRender) window.__antesRender();", "  if (window.__sinTags) jagerTag.s.visible = false;\n  if (window.__antesRender) window.__antesRender();")
 rep("this.tag.s.visible = this.bubble.s.visible = show && (", "this.tag.s.visible = this.bubble.s.visible = !window.__sinTags && show && (")
 
 # --- Para vídeos públicos: nada del bot ni de repositorios en las pantallas de la Sala Cripto ---
