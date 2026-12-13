@@ -5332,7 +5332,10 @@ async function cargarSala(nombre) {
     const m = o.material; if (m && m.isMeshStandardMaterial) { m.envMapIntensity = 0.45; if (m.map) m.map.anisotropy = 8; }
     const base = Object.keys(luces).find(k => o.name === k || o.name.startsWith(k + '_') || o.name.startsWith(k + '.'));
     if (base && m && o.geometry.attributes.uv1) { const m2 = m.clone(); m2.lightMap = luces[base]; m2.lightMapIntensity = 2.0; o.material = m2; }
-    const pm = o.name.match(/^pantalla__(\w+?)__(\d+)/); if (pm && agents[pm[1]]) { o.material = agents[pm[1]].desk.screenMat; }
+    const pm = o.name.match(/^pantalla__(\w+?)__(\d+)/); if (pm && agents[pm[1]]) { o.material = agents[pm[1]].desk.screenMat;
+      // las pantallas de las salas nuevas vienen sin coordenadas de textura: se las damos (cuadro plano en XY)
+      const ge = o.geometry; if (!ge.attributes.uv) { ge.computeBoundingBox(); const bb = ge.boundingBox, ps = ge.attributes.position, w = Math.max(1e-6, bb.max.x - bb.min.x), h = Math.max(1e-6, bb.max.y - bb.min.y), uv = new Float32Array(ps.count * 2);
+        for (let k = 0; k < ps.count; k++) { uv[k * 2] = (ps.getX(k) - bb.min.x) / w; uv[k * 2 + 1] = (ps.getY(k) - bb.min.y) / h; } ge.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); } }
   });
   (z.padre ? z.padre() : scene).add(raiz);
   let n = 0; if (z.ocultar) { for (const o of z.ocultar()) { o.visible = false; n++; } } else n = ocultarZonaVieja(z);
