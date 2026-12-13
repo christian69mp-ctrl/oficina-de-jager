@@ -5939,31 +5939,9 @@ const trafico = (() => {
   };
 })();
 
-// --- Bandadas de pájaros de día
-const pajaros = (() => {
-  const g = new THREE.Group(); SKY.add(g); const aves = [];
-  const mat = new THREE.MeshBasicMaterial({ color: 0x2a2f38, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
-  const ala = new THREE.BufferGeometry(); ala.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, -1.4, 0, 0.5, 0, 0, 0.9]), 3));
-  for (let b = 0; b < 2; b++) for (let i = 0; i < 9; i++) {
-    const p = new THREE.Group(), l = new THREE.Mesh(ala, mat), r = new THREE.Mesh(ala, mat); r.scale.x = -1; p.add(l, r); g.add(p);
-    const fila = Math.ceil(i / 2), lado = i % 2 ? 1 : -1;
-    aves.push({ p, l, r, b, off: [fila * 3.2, (Math.random() - 0.5) * 1.5, lado * fila * 2.6], fase: Math.random() * 6 });
-  }
-  const band = [{ ang: 0.3, r: 160, h: 60, v: 0.035 }, { ang: 3.4, r: 230, h: 85, v: -0.028 }];
-  return (dt, t) => {
-    const noche = Math.min(1, (estrellas.material.opacity || 0) / 0.8); g.visible = noche < 0.5;
-    if (!g.visible) return;
-    for (const B of band) B.ang += B.v * dt;
-    for (const a of aves) { const B = band[a.b], c = Math.cos(B.ang), s = Math.sin(B.ang), yaw = -B.ang + (B.v > 0 ? 0 : Math.PI);
-      const fx = -s * Math.sign(B.v), fz = c * Math.sign(B.v);   // dirección de vuelo
-      a.p.position.set(c * B.r - fx * a.off[0] + fz * a.off[2], B.h + a.off[1] + Math.sin(t * 0.8 + a.fase) * 0.6, s * B.r - fz * a.off[0] - fx * a.off[2]);
-      a.p.rotation.y = Math.atan2(fx, fz) - Math.PI / 2;
-      const f = Math.sin(t * 9 + a.fase) * 0.7; a.l.rotation.x = f; a.r.rotation.x = f; }
-  };
-})();
 { let t0 = performance.now();
   (function mejoras2() { const now = performance.now(), dt = Math.min(0.1, (now - t0) / 1000); t0 = now;
-    try { trafico(dt); pajaros(dt, now / 1000); } catch (e) { console.warn('mejoras2', e); }
+    try { trafico(dt); } catch (e) { console.warn('mejoras2', e); }
     requestAnimationFrame(mejoras2); })(); }
 
 // La oficina arranca vacía: solo trabaja con encargos reales del jefe
