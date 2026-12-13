@@ -1,4 +1,6 @@
-import json, subprocess
+import json, subprocess, sys
+sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/..')
+from pausas import auto
 import os
 R=os.path.dirname(os.path.abspath(__file__))+'/'
 def dur(f): return float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f]))
@@ -17,7 +19,7 @@ GAP = {1: 0.45, 2: 0.45, 3: 0.4, 4: 0.45, 5: 0.45, 6: 0.55, 7: 0.45}
 t = 0.3; frases = []; palabras = []
 for i in range(1, len(CH) + 1):
     d = dur(R + f'voz/t{i}.wav'); f = {'i': i, 't0': round(t, 3), 't1': round(t + d, 3), 'texto': ' '.join(c[0] for c in CH[i])}
-    for txt, a, b in CH[i]:
+    for txt, a, b in auto(CH[i], R + f'voz/t{i}.wav', d):
         b = d if b is None else b
         ws = txt.split(); peso = [len(w) + 2.5 for w in ws]; tot = sum(peso); acc = a
         for w, p in zip(ws, peso):

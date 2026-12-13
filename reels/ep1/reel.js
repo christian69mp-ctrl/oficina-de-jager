@@ -24,16 +24,16 @@
   const SCR = [-14.15, 1.15, -4.385], NRM = [-0.218, -0.976];
   const ante = (d, y) => [SCR[0] + NRM[0] * d, y, SCR[2] + NRM[1] * d];
   const K = (t, p, g, fov = 62) => ({ t, p, g, fov });
-  const NYX = [0, 2.5, -4.8], NORA = [9.42, 1.25, -5.4], TITO = [9.8, 1.3, 3.38], GEMA = [14.6, 1.25, -4.4];
+  const NYXK = 'nyx', NYX = [0, 1.45, -4.8], NORA = [9.42, 1.25, -5.4], TITO = [9.8, 1.3, 3.38], GEMA = [14.6, 1.25, -4.4];
   const t2 = FR[2].t0 - .02, t3 = FR[3].t0 - .05, t4 = FR[4].t0 - .06, t5 = FR[5].t0 - .02, t6 = FR[6].t0 - .1, t7 = FR[7].t0 - .1;
   const SEGS = [
-    { t0: 0, t1: t2, nivel: 'edificio', tags: true, keys: [
+    { t0: 0, t1: t2, nivel: 'edificio', tags: false, keys: [
       K(0, [0, 26, 52], [0, 5, 8], 66), K(1.3, [-3, 12, 30], [0, 3, 8], 64), K(2.6, [1.5, 3.4, 17], [0, 2.2, 6], 64), K(t2, [0, 1.85, 10.9], [0, 1.7, 3], 70)] },
     { t0: t2, t1: t3, nivel: 'p1', tags: false, keys: [
       K(t2, [0, 1.85, 10.0], [0, 1.7, 3], 70), K(t2 + 1.4, [0, 2.3, 6.8], [0, 2.0, -4.8], 64), K(t2 + 3.1, [3.2, 2.5, 1.6], [11, 1.4, -2.5], 62), K(t2 + 4.8, [7.2, 2.2, 0.2], [9.4, 1.1, -5.4], 60), K(t3, [9.5, 1.85, -0.3], [9.42, 1.0, -5.4], 58)] },
     { t0: t3, t1: t4, nivel: 'p1', tags: false, dolly: true, keys: [
       K(t3, [9.5, 1.75, -0.3], [9.42, 1.0, -5.4], 24), K(IMP, [9.45, 1.45, -3.55], [9.42, 1.0, -5.4], 66), K(t4, [9.45, 1.42, -3.75], [9.42, 1.0, -5.4], 69)] },
-    { t0: t4, t1: t5, nivel: 'p1', tags: true, keys: [
+    { t0: t4, t1: t5, nivel: 'p1', tags: false, keys: [
       K(t4, [9.4, 1.6, -3.4], [9.42, 1.0, -5.4], 66), K(t4 + .7, [7.5, 9.5, 3], [4, 0, -1.5], 62), K(t4 + 1.9, orb(.95, 15, 24), [0, 0, 0], 58),
       K(t4 + 3.3, orb(-.25, 14, 21), [0, 0, .3], 58), K(C_CODIGO - .55, [-11, 7.5, 1], [-14.1, 1.2, -4.4], 58), K(C_CODIGO + .1, ante(2.1, 1.95), SCR, 55),
       K(C_PANT - .35, ante(0.85, 1.52), SCR, 52), K(C_PANT + .25, ante(0.1, 1.17), SCR, 50), K(t5, ante(0.04, 1.15), SCR, 46)] },
@@ -44,9 +44,9 @@
     { t0: C_CHAT, t1: t6, nivel: 'p1', tags: false, keys: [
       K(C_CHAT, [12.4, 1.9, 5.9], TITO, 48), K((C_CHAT + t6) / 2, [10.2, 2.35, 6.9], TITO, 46), K(t6, [8.0, 2.0, 6.0], TITO, 44)] },
     { t0: t6, t1: t7, nivel: 'p1', tags: false, keys: [
-      K(t6, orb(-.85, 3.2, 2.8, [0, -4.8]), NYX, 50), K((t6 + t7) / 2, orb(-.15, 2.55, 2.65, [0, -4.8]), NYX, 46), K(t7, orb(.4, 2.3, 2.6, [0, -4.8]), NYX, 44)] },
-    { t0: t7, t1: FIN + 1, nivel: 'auto', tags: true, keys: [
-      K(t7, orb(.45, 2.6, 2.7, [0, -4.8]), NYX, 46), K(t7 + .8, [0, 4.5, 1.5], [0, 1.5, -4.8], 56), K(C_FUERA - .2, [2, 13, 10], [0, 1, -2], 58),
+      K(t6, [-.85, NYXK, 0], NYX, 40), K((t6 + t7) / 2, [-.15, NYXK, 0], NYX, 40), K(t7, [.4, NYXK, 0], NYX, 40)] },
+    { t0: t7, t1: FIN + 1, nivel: 'auto', tags: false, keys: [
+      K(t7, [.45, NYXK, 0], NYX, 40), K(t7 + .8, [0, 4.5, 1.5], [0, 1.5, -4.8], 56), K(C_FUERA - .2, [2, 13, 10], [0, 1, -2], 58),
       K(C_FUERA + .9, [16, 15, 22], [10, 7.5, 2], 56), K(C_FUERA + 2.4, [23, 12.8, 12.5], [13, 8.6, 2.5], 55), K(FIN + 1, [16, 16, 30], [5, 6.5, 3], 55)] },
   ];
   const CUTS = SEGS.slice(1).map(s => s.t0);
@@ -58,6 +58,18 @@
     let u = cl((t - k[i].t) / Math.max(1e-3, k[i + 1].t - k[i].t));
     if (s.dolly) u = i === 0 ? u * u * u : eout(u); else if (i === 0 && s.t0 > 0) u = u; 
     const g = j => k[Math.max(0, Math.min(k.length - 1, j))];
+    if (k[i].p[1] === NYXK || (k[i + 1] && k[i + 1].p[1] === NYXK)) { // plano de Nyx: delante de ella y siguiéndola
+      const n = __r.nyx3d, M = (n && n.mov) || { x: 0, z: 0, yaw: 0 }, f = window.__nyxF || (window.__nyxF = { x: M.x, z: M.z });
+      f.x += (M.x - f.x) * .15; f.z += (M.z - f.z) * .15; const cx = f.x, cz = -4.8 + f.z;
+      let dy = (M.yaw || 0) - (f.yaw ?? (f.yaw = M.yaw || 0)); dy = Math.atan2(Math.sin(dy), Math.cos(dy)); f.yaw += dy * .05;
+      const a0 = k[i].p[1] === NYXK ? k[i].p[0] : 0, a1 = k[i + 1] && k[i + 1].p[1] === NYXK ? k[i + 1].p[0] : a0;
+      const nyxPos = [cx + Math.sin(f.yaw + a0 + (a1 - a0) * eio(u)) * 4.6, 1.95, cz + Math.cos(f.yaw + a0 + (a1 - a0) * eio(u)) * 4.6];
+      if (k[i].p[1] === NYXK && (!k[i + 1] || k[i + 1].p[1] === NYXK)) return { s, pos: nyxPos, tg: [cx, 1.42, cz], fov: 40 };
+      // transición entre un plano normal y uno de Nyx
+      const P = j => (k[j] && k[j].p[1] === NYXK) ? nyxPos : (k[j] || k[i]).p;
+      const G = j => (k[j] && k[j].p[1] === NYXK) ? [cx, 1.42, cz] : (k[j] || k[i]).g;
+      const ee = eio(u); return { s, pos: P(i).map((v, q) => v + (P(i + 1)[q] - v) * ee), tg: G(i).map((v, q) => v + (G(i + 1)[q] - v) * ee), fov: k[i].fov + (k[i + 1].fov - k[i].fov) * ee };
+    }
     const pos = cr(g(i - 1).p, g(i).p, g(i + 1).p, g(i + 2).p, u), tg = cr(g(i - 1).g, g(i).g, g(i + 1).g, g(i + 2).g, u);
     const fov = k[i].fov + (k[i + 1].fov - k[i].fov) * (s.dolly ? u : eio(u));
     return { s, pos, tg, fov };
@@ -112,7 +124,7 @@
   function subs(x, t) {
     const gi = GR.findIndex((g, i) => t >= g[0].t0 - .04 && t < (GR[i + 1] && GR[i + 1][0].f === g[0].f ? GR[i + 1][0].t0 - .04 : g[g.length - 1].t1 + .25));
     if (gi < 0) return; const g = GR[gi];
-    const Y = 1300, size = 92; x.save(); x.font = F(size);
+    const Y = 1560, size = 70; x.save(); x.font = F(size);
     const pal = g.map(w => w.w.toUpperCase()); const ws = pal.map(p => x.measureText(p).width); const gap = 26;
     let total = ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1); let esc = Math.min(1, 940 / total);
     const ap = eout(lin(t, g[0].t0 - .04, g[0].t0 + .1)); let X = W / 2 - total * esc / 2;
@@ -121,7 +133,7 @@
       const k = w.w.toLowerCase().replace(/[¡!¿?.,:…]/g, ''); const act = t >= w.t0 - .02 && t < w.t1 + .05; const dicha = t >= w.t0 - .02;
       const pop = act ? 1 + .14 * Math.sin(Math.PI * lin(t, w.t0 - .02, w.t0 + .16)) : 1;
       const col = COLORES[k] || (act ? '#ffe14d' : '#ffffff');
-      txt(x, pal[i], X + ws[i] * esc / 2, Y, { size, sc: esc * pop * (.6 + .4 * back(ap)), stroke: '#000', sw: 16, color: col, a: dicha ? 1 : .55 });
+      txt(x, pal[i], X + ws[i] * esc / 2, Y, { size, sc: esc * (1 + (pop - 1) * .4) * (.85 + .15 * eout(ap)), stroke: 'rgba(0,0,0,.85)', sw: 12, color: col, a: dicha ? 1 : .55 });
       X += (ws[i] + gap) * esc;
     });
   }
@@ -169,11 +181,11 @@
     render(t, dt) {
       // cámara de dron: curva suave + vibración + alabeo en las curvas
       const c = camara(t), s = c.s;
-      const vib = s.dolly ? 0 : 1; const wob = [Math.sin(t * 2.3) * .03 + Math.sin(t * 5.1) * .012, Math.sin(t * 1.7) * .025 + Math.sin(t * 4.3) * .01, Math.cos(t * 2.1) * .03];
+      const vib = s.dolly ? 0 : 1; const wob = [0, 0, 0];
       const pos = c.pos.map((v, i) => v + wob[i] * vib);
       const prev = window.__prevCam || pos; const vel = pos.map((v, i) => (v - prev[i]) / dt); window.__prevCam = pos;
       const fw = c.tg.map((v, i) => v - pos[i]); const lat = (vel[0] * fw[2] - vel[2] * fw[0]) / Math.max(.5, Math.hypot(fw[0], fw[2]));
-      window.__roll = (window.__roll || 0) * .85 + cl(-lat * .012, -.22, .22) * .15;
+      window.__roll = 0;
       const nivel = s.nivel === 'auto' ? (pos[1] > 10.2 ? 'edificio' : 'p1') : s.nivel;
       __P.nivel(nivel); window.__sinTags = !s.tags;
       __P.cam(pos, c.tg, c.fov, window.__roll * vib);
@@ -182,21 +194,21 @@
       const x = __P.frame(dt * 1000);
       // remezcla de la imagen 3D: temblor, zoom de corte, recuerdo en gris, desenfoque de movimiento
       const g = document.querySelector('#viewport canvas');
-      const ci = CUTS.filter(c => c <= t).pop() || -9; const punch = 1 + .09 * (1 - eout(lin(t, ci, ci + .3)));
+      const ci = CUTS.filter(c => c <= t).pop() || -9; const punch = 1;
       const sh = Math.max(0, 1 - (t - IMP) / .9) * (t >= IMP ? 1 : 0); const shx = sh * 34 * Math.sin(t * 91), shy = sh * 26 * Math.cos(t * 77);
       const flash = t >= FR[2].t0 - .02 && t < IMP;
-      const beat = t >= FR[4].t0 ? .018 * Math.pow(1 - ((t - FR[4].t0) % (60 / 124)) / (60 / 124), 4) : 0;
+      const beat = 0;
       const sc = punch * (1 + beat + (t >= IMP && t < IMP + .6 ? .05 * (1 - lin(t, IMP, IMP + .6)) : 0));
       const buf = window.__buf || (window.__buf = Object.assign(document.createElement('canvas'), { width: W, height: H })); const bx = buf.getContext('2d');
       bx.save(); bx.fillStyle = '#000'; bx.fillRect(0, 0, W, H);
       if (flash) bx.filter = `grayscale(.85) sepia(.25) brightness(${.82 - .12 * lin(t, FR[3].t0, IMP)}) contrast(1.1)`;
       bx.translate(W / 2 + shx, H / 2 + shy); bx.scale(sc, sc); bx.drawImage(g, -W / 2, -H / 2, W, H); bx.restore();
       // zoom radial en los cortes y en los vuelos rápidos
-      const zb = Math.max(1 - lin(t, ci, ci + .22), cl((rapidez - 9) / 25)) * (s.dolly ? 0 : 1);
+      const zb = 0;
       x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.drawImage(buf, 0, 0);
       if (zb > .02) { x.save(); for (let j = 1; j <= 4; j++) { const z = 1 + j * .022 * zb; x.globalAlpha = .22 * zb; x.drawImage(buf, W / 2 - W * z / 2, H / 2 - H * z / 2, W * z, H * z); } x.restore(); }
       // estela del fotograma anterior cuando el dron va rápido
-      const prevF = window.__prevF; const mb = cl((rapidez - 6) / 30) * .5;
+      const prevF = window.__prevF; const mb = 0;
       if (prevF && mb > .02 && !CUTS.some(c => Math.abs(t - c) < dt * 1.5)) { x.save(); x.globalAlpha = mb; x.drawImage(prevF, 0, 0); x.restore(); }
       const pf = window.__prevF || (window.__prevF = Object.assign(document.createElement('canvas'), { width: W, height: H })); pf.getContext('2d').drawImage(buf, 0, 0);
       // el dron entra en la pantalla: fallo digital y destello cian
@@ -266,7 +278,7 @@
           const pu = 1 + .06 * Math.sin((t - e0) * 7); pill(x, 'SÍGUEME PARA NO PERDÉRTELA', W / 2, 1110, { size: 46, bg: '#ff2e63', color: '#fff', glow: '#ff2e63', a: lin(t, e0 + .5, e0 + .8), sc: back(lin(t, e0 + .5, e0 + .85)) * pu }); }
       }
       // HUD de dron
-      if (t < FR[7].t1) { x.save(); x.globalAlpha = .62 * lin(t, .3, .8); x.strokeStyle = '#fff'; x.lineWidth = 4; const m = 52, L = 64;
+      if (false && t < FR[7].t1) { x.save(); x.globalAlpha = .62 * lin(t, .3, .8); x.strokeStyle = '#fff'; x.lineWidth = 4; const m = 52, L = 64;
         [[m, m + 200, 1, 1], [W - m, m + 200, -1, 1], [m, H - m - 260, 1, -1], [W - m, H - m - 260, -1, -1]].forEach(([X, Y, sx, sy]) => { x.beginPath(); x.moveTo(X, Y + sy * L); x.lineTo(X, Y); x.lineTo(X + sx * L, Y); x.stroke(); });
         x.font = `700 30px ${MONO}`; x.textBaseline = 'middle'; x.textAlign = 'left';
         if (Math.floor(t * 2) % 2 === 0) { x.fillStyle = '#ff2e4d'; x.beginPath(); x.arc(m + 34, m + 250, 11, 0, 7); x.fill(); }
@@ -293,8 +305,7 @@
   EV.push({ k: 'ding', t: TL.palabras.find(p => p.f === 2 && p.w === 'tres').t0 });
   EV.push({ k: 'teclas', t: FR[4].t0 + .15, d: 3.6 });
   P1.forEach((id, i) => EV.push({ k: 'pop', t: APAR[id], f: 500 + i * 60 }));
-  EV.push({ k: 'glitch', t: C_PANT }); EV.push({ k: 'whoosh', t: C_CODIGO - .4, d: .7 }); EV.push({ k: 'whoosh', t: FR[4].t0 + .35, d: .9 }); EV.push({ k: 'whoosh', t: C_FUERA - .2, d: .8 }); EV.push({ k: 'dron', t: 0, d: FIN });
-  [FR[5].t0, C_GEMINI, C_CHAT].forEach(t => EV.push({ k: 'ding', t: t + .25 }));
+  EV.push({ k: 'glitch', t: C_PANT }); EV.push({ k: 'whoosh', t: C_CODIGO - .4, d: .7 }); EV.push({ k: 'whoosh', t: FR[4].t0 + .35, d: .9 }); EV.push({ k: 'whoosh', t: C_FUERA - .2, d: .8 });   [FR[5].t0, C_GEMINI, C_CHAT].forEach(t => EV.push({ k: 'ding', t: t + .25 }));
   EV.push({ k: 'pop', t: WD['nyx'].t0, f: 300 }); EV.push({ k: 'ding', t: WD['nyx'].t0 + .3 });
   EV.push({ k: 'whoosh', t: FR[7].t1 + .05, d: .5 }); EV.push({ k: 'ding', t: FR[7].t1 + .55 });
   window.__REEL.EV = EV;

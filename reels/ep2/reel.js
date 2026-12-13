@@ -17,16 +17,16 @@
   // ---------- VUELO DEL DRON ----------
   const K = (t, p, g, fov = 62) => ({ t, p, g, fov });
   const orb = (a, r, h, c = [0, 0]) => [c[0] + Math.sin(a) * r, h, c[1] + Math.cos(a) * r];
-  const L2 = 4.6, NYX = [0, 2.5, -4.8], LEO = [-14.38, 1.3, -5.4];
+  const L2 = 4.6, NYXK = 'nyx', NYX = [0, 1.45, -4.8], LEO = [-14.38, 1.3, -5.4];
   const T = i => FR[i].t0, E = i => FR[i].t1;
   const t2 = T(2) - .03, t3 = T(3) - .05, t4 = T(4) - .05, t5 = T(5) - .25, t6 = T(6) - .05, t7 = T(7) - .05, t8 = T(8) - .05;
   const SEC = WD['secreto'].t0, TERRAZA = WD['terraza'].t0, SABES = WD['sabes'].t0, IDEA = WD['ganadora'].t0;
   const SEGS = [
-    { t0: 0, t1: t2, nivel: p => p[2] > 8.7 ? 'edificio' : 'p1', tags: true, keys: [
+    { t0: 0, t1: t2, nivel: p => p[2] > 8.7 ? 'edificio' : 'p1', tags: false, keys: [
       K(0, [-9, 1.6, 30], [0, 2.4, 8.4], 64), K(1.6, [-3.5, 1.7, 19], [0, 2.0, 8.4], 64), K(3.1, [0, 1.8, 12.5], [0, 1.7, 4], 68), K(t2, [0, 1.95, 8.0], [0, 1.6, 0], 72)] },
     { t0: t2, t1: t3, nivel: 'p1', tags: false, keys: [
       K(t2, [0, 2.2, 7.6], [0, 1.5, 0], 70), K(t2 + 1.3, [-4.6, 3.1, 7.4], [-3.2, 1.0, 3.0], 58), K(t2 + 3.4, [0.3, 3.3, 7.6], [0, 1.0, 2.8], 56), K(t3, [4.6, 3.1, 7.3], [3.2, 1.0, 2.8], 56)] },
-    { t0: t3, t1: t4, nivel: 'p1', tags: true, keys: [
+    { t0: t3, t1: t4, nivel: 'p1', tags: false, keys: [
       K(t3, [5.8, 3.4, 6.2], [12, 1.0, 0], 64), K(t3 + 1.6, [9.5, 5.2, 7.2], [12, 0.8, -1.2], 62), K(t3 + 3.4, [12.6, 5.0, 4.6], [12, 0.9, -3.2], 60), K(t4, [13.2, 4.2, 2.4], [12, 0.9, -4.2], 58)] },
     { t0: t4, t1: t5, nivel: 'p1', tags: false, keys: [
       K(t4, [7.5, 2.8, -1.2], [0, 2.2, -4.8], 64), K(t4 + .9, [0, 3.1, -1.6], [-6, 1.8, -3], 64), K(t4 + 2.0, [-8.4, 2.7, 1.6], [-12.5, 1.0, -3.5], 60), K(t5 - .6, [-12.6, 2.1, -2.0], LEO, 52), K(t5, [-12.9, 2.6, -2.4], [-12.5, 3.5, -4.5], 56)] },
@@ -37,7 +37,7 @@
     { t0: t7, t1: t8, nivel: p => p[1] > 7.2 ? 'edificio' : 'p2', tags: false, keys: [
       K(t7, [9.6, 6.8, -0.4], [11, 9.5, 1], 60), K(t7 + .8, [11.6, 10.9, 7.6], [16.2, 9.3, 3.2], 58), K(t8, [13.4, 10.35, 6.5], [16.4, 9.25, 3.2], 52)] },
     { t0: t8, t1: FIN + 1, nivel: 'p1', tags: false, keys: [
-      K(t8, orb(-.9, 3.3, 2.9, [0, -4.8]), NYX, 50), K(SABES + .3, orb(-.2, 2.6, 2.7, [0, -4.8]), NYX, 46), K(E(9), orb(.35, 2.25, 2.62, [0, -4.8]), NYX, 44), K(FIN + 1, orb(.6, 2.05, 2.6, [0, -4.8]), NYX, 42)] },
+      K(t8, [-.9, NYXK, 0], NYX, 40), K(SABES + .3, [-.2, NYXK, 0], NYX, 40), K(E(9), [.35, NYXK, 0], NYX, 40), K(FIN + 1, [.6, NYXK, 0], NYX, 40)] },
   ];
   const CUTS = SEGS.slice(1).map(s => s.t0);
   const cr = (p0, p1, p2, p3, u) => p1.map((_, i) => .5 * ((2 * p1[i]) + (-p0[i] + p2[i]) * u + (2 * p0[i] - 5 * p1[i] + 4 * p2[i] - p3[i]) * u * u + (-p0[i] + 3 * p1[i] - 3 * p2[i] + p3[i]) * u * u * u));
@@ -46,6 +46,18 @@
     let i = 0; while (i < k.length - 2 && t >= k[i + 1].t) i++;
     const u = cl((t - k[i].t) / Math.max(1e-3, k[i + 1].t - k[i].t));
     const g = j => k[Math.max(0, Math.min(k.length - 1, j))];
+    if (k[i].p[1] === NYXK || (k[i + 1] && k[i + 1].p[1] === NYXK)) { // plano de Nyx: delante de ella y siguiéndola
+      const n = __r.nyx3d, M = (n && n.mov) || { x: 0, z: 0, yaw: 0 }, f = window.__nyxF || (window.__nyxF = { x: M.x, z: M.z });
+      f.x += (M.x - f.x) * .15; f.z += (M.z - f.z) * .15; const cx = f.x, cz = -4.8 + f.z;
+      let dy = (M.yaw || 0) - (f.yaw ?? (f.yaw = M.yaw || 0)); dy = Math.atan2(Math.sin(dy), Math.cos(dy)); f.yaw += dy * .05;
+      const a0 = k[i].p[1] === NYXK ? k[i].p[0] : 0, a1 = k[i + 1] && k[i + 1].p[1] === NYXK ? k[i + 1].p[0] : a0;
+      const nyxPos = [cx + Math.sin(f.yaw + a0 + (a1 - a0) * eio(u)) * 4.6, 1.95, cz + Math.cos(f.yaw + a0 + (a1 - a0) * eio(u)) * 4.6];
+      if (k[i].p[1] === NYXK && (!k[i + 1] || k[i + 1].p[1] === NYXK)) return { s, pos: nyxPos, tg: [cx, 1.42, cz], fov: 40 };
+      // transición entre un plano normal y uno de Nyx
+      const P = j => (k[j] && k[j].p[1] === NYXK) ? nyxPos : (k[j] || k[i]).p;
+      const G = j => (k[j] && k[j].p[1] === NYXK) ? [cx, 1.42, cz] : (k[j] || k[i]).g;
+      const ee = eio(u); return { s, pos: P(i).map((v, q) => v + (P(i + 1)[q] - v) * ee), tg: G(i).map((v, q) => v + (G(i + 1)[q] - v) * ee), fov: k[i].fov + (k[i + 1].fov - k[i].fov) * ee };
+    }
     return { s, pos: cr(g(i - 1).p, g(i).p, g(i + 1).p, g(i + 2).p, u), tg: cr(g(i - 1).g, g(i).g, g(i + 1).g, g(i + 2).g, u), fov: k[i].fov + (k[i + 1].fov - k[i].fov) * eio(u) };
   }
   // ---------- EMPLEADOS ----------
@@ -89,7 +101,7 @@
   function subs(x, t) {
     const gi = GR.findIndex((g, i) => t >= g[0].t0 - .04 && t < (GR[i + 1] && GR[i + 1][0].f === g[0].f ? GR[i + 1][0].t0 - .04 : g[g.length - 1].t1 + .25));
     if (gi < 0) return; const g = GR[gi];
-    const Y = 1300, size = 92; x.save(); x.font = F(size);
+    const Y = 1560, size = 70; x.save(); x.font = F(size);
     const pal = g.map(w => w.w.toUpperCase()); const ws = pal.map(p => x.measureText(p).width); const gap = 26;
     let total = ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1); let esc = Math.min(1, 940 / total);
     const ap = eout(lin(t, g[0].t0 - .04, g[0].t0 + .1)); let X = W / 2 - total * esc / 2;
@@ -98,7 +110,7 @@
       const k = w.w.toLowerCase().replace(/[¡!¿?.,:…]/g, ''); const act = t >= w.t0 - .02 && t < w.t1 + .05; const dicha = t >= w.t0 - .02;
       const pop = act ? 1 + .14 * Math.sin(Math.PI * lin(t, w.t0 - .02, w.t0 + .16)) : 1;
       const col = COLORES[k] || (act ? '#ffe14d' : '#ffffff');
-      txt(x, pal[i], X + ws[i] * esc / 2, Y, { size, sc: esc * pop * (.6 + .4 * back(ap)), stroke: '#000', sw: 16, color: col, a: dicha ? 1 : .55 });
+      txt(x, pal[i], X + ws[i] * esc / 2, Y, { size, sc: esc * (1 + (pop - 1) * .4) * (.85 + .15 * eout(ap)), stroke: 'rgba(0,0,0,.85)', sw: 12, color: col, a: dicha ? 1 : .55 });
       X += (ws[i] + gap) * esc;
     });
   }
@@ -130,35 +142,35 @@
     FIN, CUTS, SEGS,
     render(t, dt) {
       const c = camara(t), s = c.s;
-      const wob = [Math.sin(t * 2.3) * .03 + Math.sin(t * 5.1) * .012, Math.sin(t * 1.7) * .025 + Math.sin(t * 4.3) * .01, Math.cos(t * 2.1) * .03];
+      const wob = [0, 0, 0];
       const pos = c.pos.map((v, i) => v + wob[i]);
       const prev = window.__prevCam || pos; const vel = pos.map((v, i) => (v - prev[i]) / dt); window.__prevCam = pos;
       const fw = c.tg.map((v, i) => v - pos[i]); const lat = (vel[0] * fw[2] - vel[2] * fw[0]) / Math.max(.5, Math.hypot(fw[0], fw[2]));
-      window.__roll = (window.__roll || 0) * .85 + cl(-lat * .012, -.22, .22) * .15;
+      window.__roll = 0;
       __P.nivel(typeof s.nivel === 'function' ? s.nivel(pos) : s.nivel); window.__sinTags = !s.tags;
       __P.cam(pos, c.tg, c.fov, window.__roll);
       const rapidez = Math.hypot(...vel); window.__rapidez = rapidez; window.__alt = pos[1];
       agentes(t);
       const x = __P.frame(dt * 1000);
       const g = document.querySelector('#viewport canvas');
-      const ci = CUTS.filter(c => c <= t).pop() || -9; const punch = 1 + .09 * (1 - eout(lin(t, ci, ci + .3)));
-      const beat = .016 * Math.pow(1 - (t % (60 / 124)) / (60 / 124), 4);
+      const ci = CUTS.filter(c => c <= t).pop() || -9; const punch = 1;
+      const beat = 0;
       const buf = window.__buf || (window.__buf = Object.assign(document.createElement('canvas'), { width: W, height: H })); const bx = buf.getContext('2d');
       bx.save(); bx.fillStyle = '#000'; bx.fillRect(0, 0, W, H); bx.translate(W / 2, H / 2); bx.scale(punch * (1 + beat), punch * (1 + beat)); bx.drawImage(g, -W / 2, -H / 2, W, H); bx.restore();
-      const zb = Math.max(1 - lin(t, ci, ci + .22), cl((rapidez - 9) / 25));
+      const zb = 0;
       x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
       // sala secreta: la imagen se pixela
-      const pix = t >= SEC - .15 && t < t7 ? eout(lin(t, SEC - .15, SEC + .25)) : 0;
+      const pix = 0;
       if (pix > 0) { const q = Math.max(8, Math.round(60 * pix)); const sm = window.__sm || (window.__sm = document.createElement('canvas')); sm.width = Math.ceil(W / q); sm.height = Math.ceil(H / q); const sx = sm.getContext('2d'); sx.drawImage(buf, 0, 0, sm.width, sm.height); x.save(); x.imageSmoothingEnabled = false; x.drawImage(sm, 0, 0, W, H); x.restore(); }
       else x.drawImage(buf, 0, 0);
       if (zb > .02 && !pix) { x.save(); for (let j = 1; j <= 4; j++) { const z = 1 + j * .022 * zb; x.globalAlpha = .22 * zb; x.drawImage(buf, W / 2 - W * z / 2, H / 2 - H * z / 2, W * z, H * z); } x.restore(); }
-      const prevF = window.__prevF; const mb = cl((rapidez - 6) / 30) * .5;
+      const prevF = window.__prevF; const mb = 0;
       if (prevF && mb > .02 && !pix && !CUTS.some(c => Math.abs(t - c) < dt * 1.5)) { x.save(); x.globalAlpha = mb; x.drawImage(prevF, 0, 0); x.restore(); }
       const pf = window.__prevF || (window.__prevF = Object.assign(document.createElement('canvas'), { width: W, height: H })); pf.getContext('2d').drawImage(buf, 0, 0);
       // destellos al cambiar de planta
       for (const tc of [t5 + .55, t7 + .45]) if (Math.abs(t - tc) < .3) { x.fillStyle = `rgba(255,240,215,${.45 * (1 - Math.abs(t - tc) / .3)})`; x.fillRect(0, 0, W, H); }
       // viñeta y degradados
-      const vig = x.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .72); vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,.45)'); x.fillStyle = vig; x.fillRect(0, 0, W, H);
+      const vig = x.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .72); vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,.22)'); x.fillStyle = vig; x.fillRect(0, 0, W, H);
       const gt = x.createLinearGradient(0, 0, 0, 600); gt.addColorStop(0, 'rgba(0,0,0,.55)'); gt.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gt; x.fillRect(0, 0, W, 600);
       const gb = x.createLinearGradient(0, 1100, 0, H); gb.addColorStop(0, 'rgba(0,0,0,0)'); gb.addColorStop(1, 'rgba(0,0,0,.6)'); x.fillStyle = gb; x.fillRect(0, 1100, W, H - 1100);
       // ---- escenas ----
@@ -211,7 +223,7 @@
         txt(x, 'órdenes 🎙️', W / 2, 820, { size: 104, color: '#fff', stroke: '#000', sw: 12, a: lin(t, e0 + .25, e0 + .6), sc: back(lin(t, e0 + .25, e0 + .65)) });
         const pu = 1 + .06 * Math.sin((t - e0) * 7); pill(x, 'SÍGUEME PARA NO PERDÉRTELA', W / 2, 1010, { size: 46, bg: '#ff2e63', color: '#fff', glow: '#ff2e63', a: lin(t, e0 + .5, e0 + .8), sc: back(lin(t, e0 + .5, e0 + .85)) * pu }); } }
       // HUD de dron
-      if (t < E(9)) { x.save(); x.globalAlpha = .62 * lin(t, .3, .8); x.strokeStyle = '#fff'; x.lineWidth = 4; const m = 52, L = 64;
+      if (false && t < E(9)) { x.save(); x.globalAlpha = .62 * lin(t, .3, .8); x.strokeStyle = '#fff'; x.lineWidth = 4; const m = 52, L = 64;
         [[m, m + 200, 1, 1], [W - m, m + 200, -1, 1], [m, H - m - 260, 1, -1], [W - m, H - m - 260, -1, -1]].forEach(([X, Y, sx, sy]) => { x.beginPath(); x.moveTo(X, Y + sy * L); x.lineTo(X, Y); x.lineTo(X + sx * L, Y); x.stroke(); });
         x.font = `700 30px ${MONO}`; x.textBaseline = 'middle'; x.textAlign = 'left';
         if (Math.floor(t * 2) % 2 === 0) { x.fillStyle = '#ff2e4d'; x.beginPath(); x.arc(m + 34, m + 250, 11, 0, 7); x.fill(); }
@@ -231,8 +243,7 @@
   };
   const EV = [];
   CUTS.forEach(c => EV.push({ k: 'whoosh', t: c, d: .45 }));
-  EV.push({ k: 'dron', t: 0, d: FIN });
-  EV.push({ k: 'pop', t: .3, f: 420 }); EV.push({ k: 'ding', t: WD['sígueme'].t0 });
+    EV.push({ k: 'pop', t: .3, f: 420 }); EV.push({ k: 'ding', t: WD['sígueme'].t0 });
   ['lia', 'rui', 'sam'].forEach((_, i) => EV.push({ k: 'pop', t: WD['cerebros'].t0 + i * .45, f: 600 + i * 120 }));
   EV.push({ k: 'ding', t: IDEA }); EV.push({ k: 'impact', t: IDEA, suave: true });
   ['guiones', 'miniaturas', 'títulos'].forEach(w => EV.push({ k: 'pop', t: TL.palabras.find(p => p.f === 3 && p.w.toLowerCase().startsWith(w)).t0, f: 520 }));

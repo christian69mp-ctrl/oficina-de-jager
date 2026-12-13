@@ -7,3 +7,5 @@ reels/**/timeline.json
 reels/**/*.log
 reels/**/*.jpg
 reels/**/*.png
+reels/__pycache__/
+reels/*/reel.orig.js

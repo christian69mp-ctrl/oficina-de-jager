@@ -26,32 +26,32 @@
     const t = window.__tReel || 0, r = __r, h = holo(t), e = env(t);
     ang += 34 * giro(t) * Math.max(0, t - tPrev); tPrev = t; r.blades.rotation.z = -ang;
     r.bladeMat.opacity = .015 + .12 * giro(t) + .05 * e;
-    r.bust.visible = h > .05; r.bustMat.opacity *= h; const s = 1 + .035 * e; r.bust.scale.set(r.bust.userData.base.x * s, r.bust.userData.base.y * s, 1);
+    r.bust.visible = false; r.bustMat.opacity *= h; const s = 1 + .035 * e; r.bust.scale.set(r.bust.userData.base.x * s, r.bust.userData.base.y * s, 1);
     r.holoLight.intensity = (r.holoLight.intensity + 7 * e) * Math.max(h, .05);
     r.swirl.visible = t > LUZ[0];
   };
   // ---------- VUELO DEL DRON ----------
   const K = (t, p, g, fov = 62) => ({ t, p, g, fov });
   const orb = (a, r, h, c = [0, 0]) => [c[0] + Math.sin(a) * r, h, c[1] + Math.cos(a) * r];
-  const NYX = [0, 2.5, -4.8], NORA = [9.42, 1.25, -5.4], GEMA = [14.6, 1.25, -4.4];
+  const NYXK = 'nyx', NYX = [0, 1.45, -4.8], NORA = [9.42, 1.25, -5.4], GEMA = [14.6, 1.25, -4.4];
   const SCR = [-14.15, 1.15, -4.385], NRM = [-0.218, -0.976], ante = (d, y) => [SCR[0] + NRM[0] * d, y, SCR[2] + NRM[1] * d];
   const fuera = p => (p[1] > 10 || p[2] > 8.6 || Math.abs(p[0]) > 18.4) ? 'edificio' : 'p1';
   const M = ['tendencias', 'guiones', 'miniaturas', 'herramientas', 'mercado'].map(w => (TL.palabras.find(p => p.f === 5 && p.w.toLowerCase().startsWith(w)) || {}).t0);
   const C = M.map(m => m - .55);                          // un poco antes de cada palabra: clic de Nyx y corte
   const SEGS = [
     { t0: 0, t1: T(2) + 1.0, nivel: 'p1', tags: false, keys: [K(0, [0, 2.62, -1.3], NYX, 46), K(T(2), [0, 2.58, -2.15], NYX, 44), K(T(2) + 1.0, [0, 2.6, -2.0], NYX, 44)] },
-    { t0: T(2) + 1.0, t1: T(3) - .05, nivel: fuera, tags: true, keys: [K(T(2) + 1.0, [0, 2.6, -2.0], NYX, 46), K(T(2) + 2.0, [0, 3.4, 5.5], [0, 2, -4], 60), K(T(2) + 3.1, [6, 9, 32], [0, 2, 0], 58), K(T(3) - .05, [-44, 26, 76], [0, -30, 0], 56)] },
-    { t0: T(3) - .05, t1: T(4) - .05, nivel: fuera, tags: true, keys: [K(T(3) - .05, [52, 22, 52], [0, 3, 0], 56), K(T(3) + 1.9, [24, 4.2, 8], [8, 1.5, 0], 60), K(T(3) + 3.6, [9, 2.6, 4.5], [12, 1.0, -3], 60), K(T(4) - .05, [2.5, 2.8, -0.8], NYX, 52)] },
-    { t0: T(4) - .05, t1: C[0], nivel: 'p1', tags: false, keys: [K(T(4) - .05, orb(-.5, 3.0, 2.75, [0, -4.8]), NYX, 46), K(C[0], orb(.15, 2.35, 2.62, [0, -4.8]), NYX, 42)] },
+    { t0: T(2) + 1.0, t1: T(3) - .05, nivel: fuera, tags: false, keys: [K(T(2) + 1.0, [0, 2.6, -2.0], NYX, 46), K(T(2) + 2.0, [0, 3.4, 5.5], [0, 2, -4], 60), K(T(2) + 3.1, [6, 9, 32], [0, 2, 0], 58), K(T(3) - .05, [-44, 26, 76], [0, -30, 0], 56)] },
+    { t0: T(3) - .05, t1: T(4) - .05, nivel: fuera, tags: false, keys: [K(T(3) - .05, [52, 22, 52], [0, 3, 0], 56), K(T(3) + 1.9, [24, 4.2, 8], [8, 1.5, 0], 60), K(T(3) + 3.6, [9, 2.6, 4.5], [12, 1.0, -3], 60), K(T(4) - .05, [2.5, 2.8, -0.8], NYX, 52)] },
+    { t0: T(4) - .05, t1: C[0], nivel: 'p1', tags: false, keys: [K(T(4) - .05, [-.5, NYXK, 0], NYX, 40), K(C[0], [.15, NYXK, 0], NYX, 40)] },
     { t0: C[0], t1: C[1], nivel: 'p1', tags: false, keys: [K(C[0], [-4.8, 2.8, 7.2], [-3.4, 1.0, 2.8], 56), K(C[1], [1.8, 2.7, 6.9], [0, 1.0, 2.8], 54)] },
     { t0: C[1], t1: C[2], nivel: 'p1', tags: false, keys: [K(C[1], [11.9, 2.2, -2.3], NORA, 48), K(C[2], [10.9, 1.9, -3.0], NORA, 44)] },
     { t0: C[2], t1: C[3], nivel: 'p1', tags: false, keys: [K(C[2], [15.6, 2.05, -7.7], GEMA, 54), K(C[3], [15.15, 1.8, -6.85], GEMA, 46)] },
     { t0: C[3], t1: C[4], nivel: 'p1', tags: false, keys: [K(C[3], ante(2.1, 2.05), SCR, 55), K(C[4], ante(0.85, 1.78), SCR, 48)] },
     { t0: C[4], t1: T(6) - .05, nivel: 'p2', tags: false, keys: [K(C[4], [-9.6, 6.7, 0.6], [-11.25, 6.0, -7.95], 60), K(T(6) - .05, [-11.0, 6.2, -3.2], [-11.25, 6.1, -7.95], 52)] },
-    { t0: T(6) - .05, t1: T(7) - .05, nivel: 'edificio', tags: true, keys: [K(T(6) - .05, orb(.4, 60, 30), [0, 4, 0], 52), K((T(6) + T(7)) / 2, orb(-.9, 52, 18), [0, 4, 0], 52), K(T(7) - .05, orb(-2.0, 46, 12), [0, 4, 0], 52)] },
-    { t0: T(7) - .05, t1: T(8) - .05, nivel: 'p1', tags: true, keys: [K(T(7) - .05, [0, 34, 22], [0, 0, 0], 58), K(T(8) - .05, [0, 21, 14], [0, 0, .5], 58)] },
-    { t0: T(8) - .05, t1: T(9) - .05, nivel: 'edificio', tags: true, keys: [K(T(8) - .05, [-30, 14, 70], [0, 6, 0], 46), K(T(9) - .05, [-14, 11, 34], [0, 7, 4], 40)] },
-    { t0: T(9) - .05, t1: FIN + 1, nivel: 'p1', tags: false, keys: [K(T(9) - .05, orb(-.4, 2.8, 2.7, [0, -4.8]), NYX, 46), K(E(9), orb(.05, 2.2, 2.6, [0, -4.8]), NYX, 42), K(FIN + 1, orb(.2, 2.05, 2.6, [0, -4.8]), NYX, 40)] },
+    { t0: T(6) - .05, t1: T(7) - .05, nivel: 'edificio', tags: false, keys: [K(T(6) - .05, orb(.4, 60, 30), [0, 4, 0], 52), K((T(6) + T(7)) / 2, orb(-.9, 52, 18), [0, 4, 0], 52), K(T(7) - .05, orb(-2.0, 46, 12), [0, 4, 0], 52)] },
+    { t0: T(7) - .05, t1: T(8) - .05, nivel: 'p1', tags: false, keys: [K(T(7) - .05, [0, 34, 22], [0, 0, 0], 58), K(T(8) - .05, [0, 21, 14], [0, 0, .5], 58)] },
+    { t0: T(8) - .05, t1: T(9) - .05, nivel: 'edificio', tags: false, keys: [K(T(8) - .05, [-30, 14, 70], [0, 6, 0], 46), K(T(9) - .05, [-14, 11, 34], [0, 7, 4], 40)] },
+    { t0: T(9) - .05, t1: FIN + 1, nivel: 'p1', tags: false, keys: [K(T(9) - .05, [-.4, NYXK, 0], NYX, 40), K(E(9), [.05, NYXK, 0], NYX, 40), K(FIN + 1, [.2, NYXK, 0], NYX, 40)] },
   ];
   const CUTS = SEGS.slice(1).map(s => s.t0).filter(c => Math.abs(c - (T(2) + 1.0)) > .01);
   const cr = (p0, p1, p2, p3, u) => p1.map((_, i) => .5 * ((2 * p1[i]) + (-p0[i] + p2[i]) * u + (2 * p0[i] - 5 * p1[i] + 4 * p2[i] - p3[i]) * u * u + (-p0[i] + 3 * p1[i] - 3 * p2[i] + p3[i]) * u * u * u));
@@ -60,6 +60,18 @@
     const k = s.keys; let i = 0; while (i < k.length - 2 && t >= k[i + 1].t) i++;
     const u = cl((t - k[i].t) / Math.max(1e-3, k[i + 1].t - k[i].t));
     const g = j => k[Math.max(0, Math.min(k.length - 1, j))];
+    if (k[i].p[1] === NYXK || (k[i + 1] && k[i + 1].p[1] === NYXK)) { // plano de Nyx: delante de ella y siguiéndola
+      const n = __r.nyx3d, M = (n && n.mov) || { x: 0, z: 0, yaw: 0 }, f = window.__nyxF || (window.__nyxF = { x: M.x, z: M.z });
+      f.x += (M.x - f.x) * .15; f.z += (M.z - f.z) * .15; const cx = f.x, cz = -4.8 + f.z;
+      let dy = (M.yaw || 0) - (f.yaw ?? (f.yaw = M.yaw || 0)); dy = Math.atan2(Math.sin(dy), Math.cos(dy)); f.yaw += dy * .05;
+      const a0 = k[i].p[1] === NYXK ? k[i].p[0] : 0, a1 = k[i + 1] && k[i + 1].p[1] === NYXK ? k[i + 1].p[0] : a0;
+      const nyxPos = [cx + Math.sin(f.yaw + a0 + (a1 - a0) * eio(u)) * 4.6, 1.95, cz + Math.cos(f.yaw + a0 + (a1 - a0) * eio(u)) * 4.6];
+      if (k[i].p[1] === NYXK && (!k[i + 1] || k[i + 1].p[1] === NYXK)) return { s, pos: nyxPos, tg: [cx, 1.42, cz], fov: 40 };
+      // transición entre un plano normal y uno de Nyx
+      const P = j => (k[j] && k[j].p[1] === NYXK) ? nyxPos : (k[j] || k[i]).p;
+      const G = j => (k[j] && k[j].p[1] === NYXK) ? [cx, 1.42, cz] : (k[j] || k[i]).g;
+      const ee = eio(u); return { s, pos: P(i).map((v, q) => v + (P(i + 1)[q] - v) * ee), tg: G(i).map((v, q) => v + (G(i + 1)[q] - v) * ee), fov: k[i].fov + (k[i + 1].fov - k[i].fov) * ee };
+    }
     return { s, pos: cr(g(i - 1).p, g(i).p, g(i + 1).p, g(i + 2).p, u), tg: cr(g(i - 1).g, g(i).g, g(i + 1).g, g(i + 2).g, u), fov: k[i].fov + (k[i + 1].fov - k[i].fov) * eio(u) };
   }
   // ---------- EMPLEADOS ----------
@@ -97,7 +109,7 @@
   function subs(x, t) {
     const gi = GR.findIndex((g, i) => t >= g[0].t0 - .04 && t < (GR[i + 1] && GR[i + 1][0].f === g[0].f ? GR[i + 1][0].t0 - .04 : g[g.length - 1].t1 + .25));
     if (gi < 0) return; const g = GR[gi];
-    const Y = 1300, size = 92; x.save(); x.font = F(size);
+    const Y = 1560, size = 70; x.save(); x.font = F(size);
     const pal = g.map(w => w.w.toUpperCase()); const ws = pal.map(p => x.measureText(p).width); const gap = 26;
     let total = ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1); let esc = Math.min(1, 940 / total);
     const ap = eout(lin(t, g[0].t0 - .04, g[0].t0 + .1)); let X = W / 2 - total * esc / 2;
@@ -106,7 +118,7 @@
       const k = w.w.toLowerCase().replace(/[¡!¿?.,:…]/g, ''); const act = t >= w.t0 - .02 && t < w.t1 + .05; const dicha = t >= w.t0 - .02;
       const pop = act ? 1 + .14 * Math.sin(Math.PI * lin(t, w.t0 - .02, w.t0 + .16)) : 1;
       const col = COLORES[k] || (act ? '#ffe14d' : '#ffffff');
-      txt(x, pal[i], X + ws[i] * esc / 2, Y, { size, sc: esc * pop * (.6 + .4 * back(ap)), stroke: '#000', sw: 16, color: col, a: dicha ? 1 : .55 });
+      txt(x, pal[i], X + ws[i] * esc / 2, Y, { size, sc: esc * (1 + (pop - 1) * .4) * (.85 + .15 * eout(ap)), stroke: 'rgba(0,0,0,.85)', sw: 12, color: col, a: dicha ? 1 : .55 });
       X += (ws[i] + gap) * esc;
     });
   }
@@ -138,35 +150,35 @@
     FIN, CUTS, SEGS,
     render(t, dt) {
       const c = camara(t), s = c.s;
-      const wob = [Math.sin(t * 2.3) * .03 + Math.sin(t * 5.1) * .012, Math.sin(t * 1.7) * .025 + Math.sin(t * 4.3) * .01, Math.cos(t * 2.1) * .03];
+      const wob = [0, 0, 0];
       const pos = c.pos.map((v, i) => v + wob[i]);
       const prev = window.__prevCam || pos; const vel = pos.map((v, i) => (v - prev[i]) / dt); window.__prevCam = pos;
       const fw = c.tg.map((v, i) => v - pos[i]); const lat = (vel[0] * fw[2] - vel[2] * fw[0]) / Math.max(.5, Math.hypot(fw[0], fw[2]));
-      window.__roll = (window.__roll || 0) * .85 + cl(-lat * .012, -.22, .22) * .15;
+      window.__roll = 0;
       __P.nivel(typeof s.nivel === 'function' ? s.nivel(pos) : s.nivel); window.__sinTags = !s.tags;
       __P.cam(pos, c.tg, c.fov, window.__roll);
       const rapidez = Math.hypot(...vel); window.__rapidez = rapidez; window.__alt = pos[1] + 150;
       agentes(t);
       window.__tReel = t; const x = __P.frame(dt * 1000);
       const g = document.querySelector('#viewport canvas');
-      const ci = CUTS.filter(c => c <= t).pop() || -9; const punch = 1 + .09 * (1 - eout(lin(t, ci, ci + .3)));
-      const beat = .016 * Math.pow(1 - (t % (60 / 124)) / (60 / 124), 4);
+      const ci = CUTS.filter(c => c <= t).pop() || -9; const punch = 1;
+      const beat = 0;
       const buf = window.__buf || (window.__buf = Object.assign(document.createElement('canvas'), { width: W, height: H })); const bx = buf.getContext('2d');
       bx.save(); bx.fillStyle = '#000'; bx.fillRect(0, 0, W, H); bx.translate(W / 2, H / 2); bx.scale(punch * (1 + beat), punch * (1 + beat)); bx.drawImage(g, -W / 2, -H / 2, W, H); bx.restore();
-      const zb = Math.max(1 - lin(t, ci, ci + .22), cl((rapidez - 9) / 25));
+      const zb = 0;
       x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
       // sala secreta: la imagen se pixela
       const pix = 0;
       if (pix > 0) { const q = Math.max(8, Math.round(60 * pix)); const sm = window.__sm || (window.__sm = document.createElement('canvas')); sm.width = Math.ceil(W / q); sm.height = Math.ceil(H / q); const sx = sm.getContext('2d'); sx.drawImage(buf, 0, 0, sm.width, sm.height); x.save(); x.imageSmoothingEnabled = false; x.drawImage(sm, 0, 0, W, H); x.restore(); }
       else x.drawImage(buf, 0, 0);
       if (zb > .02 && !pix) { x.save(); for (let j = 1; j <= 4; j++) { const z = 1 + j * .022 * zb; x.globalAlpha = .22 * zb; x.drawImage(buf, W / 2 - W * z / 2, H / 2 - H * z / 2, W * z, H * z); } x.restore(); }
-      const prevF = window.__prevF; const mb = cl((rapidez - 6) / 30) * .5;
+      const prevF = window.__prevF; const mb = 0;
       if (prevF && mb > .02 && !pix && !CUTS.some(c => Math.abs(t - c) < dt * 1.5)) { x.save(); x.globalAlpha = mb; x.drawImage(prevF, 0, 0); x.restore(); }
       const pf = window.__prevF || (window.__prevF = Object.assign(document.createElement('canvas'), { width: W, height: H })); pf.getContext('2d').drawImage(buf, 0, 0);
       // destellos al cambiar de planta
       for (const tc of [T(2) + 1.75]) if (Math.abs(t - tc) < .3) { x.fillStyle = `rgba(255,240,215,${.45 * (1 - Math.abs(t - tc) / .3)})`; x.fillRect(0, 0, W, H); }
       // viñeta y degradados
-      const vig = x.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .72); vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,.45)'); x.fillStyle = vig; x.fillRect(0, 0, W, H);
+      const vig = x.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .72); vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,.22)'); x.fillStyle = vig; x.fillRect(0, 0, W, H);
       const gt = x.createLinearGradient(0, 0, 0, 600); gt.addColorStop(0, 'rgba(0,0,0,.55)'); gt.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gt; x.fillRect(0, 0, W, 600);
       const gb = x.createLinearGradient(0, 1100, 0, H); gb.addColorStop(0, 'rgba(0,0,0,0)'); gb.addColorStop(1, 'rgba(0,0,0,.6)'); x.fillStyle = gb; x.fillRect(0, 1100, W, H - 1100);
       // ---- 0. oscuridad hasta que se enciende el ventilador ----
@@ -246,7 +258,7 @@
         txt(x, 'esta oficina? 💰', W / 2, 820, { size: 104, color: '#fff', stroke: '#000', sw: 12, a: lin(t, e0 + .25, e0 + .6), sc: back(lin(t, e0 + .25, e0 + .65)) });
         const pu = 1 + .06 * Math.sin((t - e0) * 7); pill(x, 'SÍGUEME PARA NO PERDÉRTELA', W / 2, 1010, { size: 46, bg: '#ff2e63', color: '#fff', glow: '#ff2e63', a: lin(t, e0 + .5, e0 + .8), sc: back(lin(t, e0 + .5, e0 + .85)) * pu }); } }
       // HUD de dron
-      if (t < E(9) && t > LUZ[0] && !(t >= T(4) - .05 && t < T(6) - .05)) { x.save(); x.globalAlpha = .62 * lin(t, LUZ[0], LUZ[1]); x.strokeStyle = '#fff'; x.lineWidth = 4; const m = 52, L = 64;
+      if (false && t < E(9) && t > LUZ[0] && !(t >= T(4) - .05 && t < T(6) - .05)) { x.save(); x.globalAlpha = .62 * lin(t, LUZ[0], LUZ[1]); x.strokeStyle = '#fff'; x.lineWidth = 4; const m = 52, L = 64;
         [[m, m + 200, 1, 1], [W - m, m + 200, -1, 1], [m, H - m - 260, 1, -1], [W - m, H - m - 260, -1, -1]].forEach(([X, Y, sx, sy]) => { x.beginPath(); x.moveTo(X, Y + sy * L); x.lineTo(X, Y); x.lineTo(X + sx * L, Y); x.stroke(); });
         x.font = `700 30px ${MONO}`; x.textBaseline = 'middle'; x.textAlign = 'left';
         if (Math.floor(t * 2) % 2 === 0) { x.fillStyle = '#ff2e4d'; x.beginPath(); x.arc(m + 34, m + 250, 11, 0, 7); x.fill(); }
