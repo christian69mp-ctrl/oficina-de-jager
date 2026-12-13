@@ -5908,6 +5908,64 @@ const aviones = (() => {
     try { ambiente.tick(dt, t); aguaViva(dt, t); reloj(); aviones(dt, t); } catch (e) { console.warn('mejoras', e); }
     requestAnimationFrame(mejorasLoop); })(); }
 
+// --- Saludo de Nyx según la hora a la que entras
+{ const h = horaActual(), el = $('#sayText');
+  const saludo = h < 6 ? 'Trasnochando, jefe. Aquí sigo, la oficina no duerme.' : h < 13 ? 'Buenos días, jefe. El equipo ya está en su sitio. ¿Qué hacemos hoy?' : h < 20.5 ? 'Buenas tardes, jefe. Todo en marcha por aquí. Dime qué necesitas.' : 'Buenas noches, jefe. La ciudad duerme, nosotros no. ¿Qué preparamos?';
+  if (el && /^Aquí estoy, jefe/.test(el.textContent)) el.textContent = saludo; }
+
+// --- Tráfico en las calles de la ciudad (luces de coches que circulan)
+const trafico = (() => {
+  const N = 900, P = new Float32Array(N * 3), C = new Float32Array(N * 3), car = [];
+  const calle = () => (Math.floor(Math.random() * 40) - 20) * 30;
+  for (let i = 0; i < N; i++) {
+    const avenida = i < 36, ejeX = avenida || Math.random() < 0.5, dir = Math.random() < 0.5 ? 1 : -1;
+    // en la avenida de delante del edificio: faros blancos hacia un lado, pilotos rojos hacia el otro
+    const faro = avenida ? dir > 0 : Math.random() < 0.55;
+    car.push({ ejeX, dir, avenida, fijo: avenida ? 21.6 + (dir > 0 ? 2.2 : -2.2) : calle() + (dir > 0 ? 1.2 : -1.2), pos: avenida ? (Math.random() - 0.5) * 260 : (Math.random() - 0.5) * 1200, v: avenida ? 9 + Math.random() * 6 : 8 + Math.random() * 10 });
+    const c = faro ? [1, 0.92, 0.75] : [1, 0.18, 0.12]; C.set(c, i * 3);
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.BufferAttribute(C, 3));
+  const mat = new THREE.PointsMaterial({ size: 2.6, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending });
+  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; SKY.add(pts);
+  const Y = -DROP - 0.1;
+  return dt => {
+    const noche = Math.min(1, (estrellas.material.opacity || 0) / 0.8);
+    mat.opacity = 0.35 + noche * 0.6;
+    for (let i = 0; i < N; i++) { const c = car[i], L = c.avenida ? 130 : 600; c.pos += c.dir * c.v * dt; if (c.pos > L) c.pos -= 2 * L; else if (c.pos < -L) c.pos += 2 * L;
+      let y = c.avenida ? -DROP + 0.45 : Y;
+      if (!c.avenida && Math.abs(c.pos) < 136 && Math.abs(c.fijo) < 136) y = -DROP - 80;   // bajo la plaza no se ve la ciudad
+      if (c.ejeX) P.set([c.pos, y, c.fijo], i * 3); else P.set([c.fijo, y, c.pos], i * 3); }
+    geo.attributes.position.needsUpdate = true;
+  };
+})();
+
+// --- Bandadas de pájaros de día
+const pajaros = (() => {
+  const g = new THREE.Group(); SKY.add(g); const aves = [];
+  const mat = new THREE.MeshBasicMaterial({ color: 0x2a2f38, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+  const ala = new THREE.BufferGeometry(); ala.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, -1.4, 0, 0.5, 0, 0, 0.9]), 3));
+  for (let b = 0; b < 2; b++) for (let i = 0; i < 9; i++) {
+    const p = new THREE.Group(), l = new THREE.Mesh(ala, mat), r = new THREE.Mesh(ala, mat); r.scale.x = -1; p.add(l, r); g.add(p);
+    const fila = Math.ceil(i / 2), lado = i % 2 ? 1 : -1;
+    aves.push({ p, l, r, b, off: [fila * 3.2, (Math.random() - 0.5) * 1.5, lado * fila * 2.6], fase: Math.random() * 6 });
+  }
+  const band = [{ ang: 0.3, r: 160, h: 60, v: 0.035 }, { ang: 3.4, r: 230, h: 85, v: -0.028 }];
+  return (dt, t) => {
+    const noche = Math.min(1, (estrellas.material.opacity || 0) / 0.8); g.visible = noche < 0.5;
+    if (!g.visible) return;
+    for (const B of band) B.ang += B.v * dt;
+    for (const a of aves) { const B = band[a.b], c = Math.cos(B.ang), s = Math.sin(B.ang), yaw = -B.ang + (B.v > 0 ? 0 : Math.PI);
+      const fx = -s * Math.sign(B.v), fz = c * Math.sign(B.v);   // dirección de vuelo
+      a.p.position.set(c * B.r - fx * a.off[0] + fz * a.off[2], B.h + a.off[1] + Math.sin(t * 0.8 + a.fase) * 0.6, s * B.r - fz * a.off[0] - fx * a.off[2]);
+      a.p.rotation.y = Math.atan2(fx, fz) - Math.PI / 2;
+      const f = Math.sin(t * 9 + a.fase) * 0.7; a.l.rotation.x = f; a.r.rotation.x = f; }
+  };
+})();
+{ let t0 = performance.now();
+  (function mejoras2() { const now = performance.now(), dt = Math.min(0.1, (now - t0) / 1000); t0 = now;
+    try { trafico(dt); pajaros(dt, now / 1000); } catch (e) { console.warn('mejoras2', e); }
+    requestAnimationFrame(mejoras2); })(); }
+
 // La oficina arranca vacía: solo trabaja con encargos reales del jefe
 </script>
 </body>
