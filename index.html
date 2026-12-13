@@ -334,6 +334,7 @@ body[data-nivel="p1"] [data-vn="p2"], body[data-nivel="p2"] [data-vn="p1"], body
       <div class="brand"><h1>La oficina de <span>Jager</span></h1></div>
       <div class="top-right">
         <span class="sim-badge" id="modeBadge">Sin IA conectada</span>
+        <button type="button" class="big-btn" id="sonBtn" aria-pressed="false" title="Sonido ambiente de la oficina">Sonido</button>
         <button type="button" class="big-btn" id="bigBtn" aria-pressed="false">Ver en grande</button>
       </div>
     </div>
@@ -5767,6 +5768,142 @@ log('La oficina de Jager abre sus puertas. El equipo está en su sitio.');
 store.init();
 resize();
 loop();
+
+/* ============================================================
+   MEJORAS: sonido ambiente, agua viva, reloj de pared y aviones
+   ============================================================ */
+// --- Sonido ambiente (generado en el navegador, sin archivos): murmullo, teclados, agua y ciudad
+const ambiente = (() => {
+  let on = false, ctx = null, nodos = null, tecT = 0;
+  try { on = localStorage.getItem('oficina.sonido') === '1'; } catch (e) {}
+  function ruido(c, tipo) {
+    const n = c.sampleRate * 4, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); let last = 0;
+    for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; if (tipo === 'marron') { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
+    const src = c.createBufferSource(); src.buffer = b; src.loop = true; return src;
+  }
+  function capa(c, master, tipo, filtro, f, q) {
+    const src = ruido(c, tipo), fl = c.createBiquadFilter(); fl.type = filtro; fl.frequency.value = f; fl.Q.value = q || 0.7;
+    const g = c.createGain(); g.gain.value = 0; src.connect(fl); fl.connect(g); g.connect(master); src.start(); return { g, fl };
+  }
+  function montar() {
+    ctx = ensureAudioCtx(); if (!ctx) return false;
+    const master = ctx.createGain(); master.gain.value = 0.0; master.connect(ctx.destination);
+    const clickBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.03), ctx.sampleRate), cd = clickBuf.getChannelData(0);
+    for (let i = 0; i < cd.length; i++) cd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.004));
+    const clickBus = ctx.createBiquadFilter(); clickBus.type = 'highpass'; clickBus.frequency.value = 1800; const clickG = ctx.createGain(); clickG.gain.value = 0; clickBus.connect(clickG); clickG.connect(master);
+    nodos = { master, clickBuf, clickBus, clickG,
+      murmullo: capa(ctx, master, 'marron', 'lowpass', 420), aire: capa(ctx, master, 'blanco', 'lowpass', 900),
+      agua: capa(ctx, master, 'blanco', 'bandpass', 1400, 0.6), ciudad: capa(ctx, master, 'marron', 'lowpass', 180) };
+    return true;
+  }
+  function pintar() { const b = $('#sonBtn'); if (b) { b.setAttribute('aria-pressed', on); b.textContent = on ? 'Sonido: sí' : 'Sonido'; } }
+  function poner(v) {
+    on = v; try { localStorage.setItem('oficina.sonido', v ? '1' : '0'); } catch (e) {}
+    if (v && !nodos && !montar()) on = false;
+    if (nodos) nodos.master.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.4);
+    pintar();
+  }
+  $('#sonBtn')?.addEventListener('click', () => poner(!on));
+  // si estaba activado, arranca con el primer toque (los navegadores no dejan sonar sin él)
+  if (on) { on = false; const uno = () => { poner(true); document.removeEventListener('pointerdown', uno); }; document.addEventListener('pointerdown', uno, { passive: true }); }
+  pintar();
+  function tick(dt, t) {
+    if (!nodos || !on) return;
+    const now = ctx.currentTime, y = controls.target.y, terraza = y > TERR - 1.2, dentro = !terraza;
+    const noche = Math.min(1, (estrellas.material.opacity || 0) / 0.8);
+    let trabajando = 0; for (const id in agents) if (agents[id].mode === 'work') trabajando++;
+    const set = (n, v) => n.g.gain.setTargetAtTime(v, now, 0.6);
+    set(nodos.murmullo, dentro ? 0.05 + Math.min(trabajando, 8) * 0.006 : 0.012);
+    set(nodos.aire, dentro ? 0.006 : 0.018);
+    set(nodos.agua, terraza ? 0.02 + Math.sin(t * 0.7) * 0.006 : 0);
+    nodos.agua.fl.frequency.setTargetAtTime(1200 + Math.sin(t * 0.43) * 300, now, 0.5);
+    set(nodos.ciudad, terraza ? 0.05 + noche * 0.02 : 0.015);
+    nodos.clickG.gain.setTargetAtTime(dentro ? 0.05 : 0, now, 0.3);
+    // teclados: ráfagas cortas, más cuantos más empleados estén trabajando
+    tecT -= dt;
+    if (dentro && trabajando > 0 && tecT <= 0) {
+      const n = 2 + Math.floor(Math.random() * 5);
+      for (let i = 0; i < n; i++) { const s = ctx.createBufferSource(); s.buffer = nodos.clickBuf; s.playbackRate.value = 0.8 + Math.random() * 0.5; const g = ctx.createGain(); g.gain.value = 0.25 + Math.random() * 0.5; s.connect(g); g.connect(nodos.clickBus); s.start(now + i * (0.07 + Math.random() * 0.08)); }
+      tecT = (0.5 + Math.random() * 2.2) / Math.min(3, 0.6 + trabajando * 0.25);
+    }
+  }
+  return { tick, poner };
+})();
+
+// --- Agua de la piscina en movimiento y reflejos que tiemblan
+const aguaViva = (() => {
+  const w = window.__poolWater; if (!w) return () => {};
+  const m = w.material, base = m.map; base.wrapS = base.wrapT = THREE.RepeatWrapping;
+  const luz = w.parent.children.find(o => o.isPointLight);
+  // segunda capa de ondas que se cruza con la primera
+  const ondas = canvasTex(256, 256, (g, W, H) => { g.clearRect(0, 0, W, H); g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 2;
+    for (let k = 0; k < 26; k++) { g.beginPath(); const y0 = Math.random() * H; for (let x = 0; x <= W; x += 8) g.lineTo(x, y0 + Math.sin(x / 19 + k) * 5); g.stroke(); } });
+  ondas.wrapS = ondas.wrapT = THREE.RepeatWrapping;
+  const capa2 = new THREE.Mesh(w.geometry, new THREE.MeshBasicMaterial({ map: ondas, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }));
+  capa2.position.copy(w.position); capa2.position.y += 0.004; capa2.rotation.copy(w.rotation); capa2.renderOrder = 2; w.parent.add(capa2);
+  return (dt, t) => {
+    base.offset.set((t * 0.012) % 1, (t * 0.02) % 1);
+    ondas.offset.set((-t * 0.017) % 1, (t * 0.009 + Math.sin(t * 0.3) * 0.02) % 1);
+    m.emissiveIntensity = 1.05 + Math.sin(t * 1.7) * 0.08 + Math.sin(t * 2.9) * 0.05;
+    if (luz) luz.intensity = 6 + Math.sin(t * 2.3) * 0.8 + Math.sin(t * 3.7) * 0.5;
+  };
+})();
+
+// --- Reloj de pared con la hora real, al otro lado del cuadro de Nyx
+const reloj = (() => {
+  const g = new THREE.Group(); g.userData.salaNueva = true; g.position.set(1.3, 2.0, -8.08); g.scale.setScalar(0.85); scene.add(g);
+  const cv = document.createElement('canvas'); cv.width = cv.height = 512; const x = cv.getContext('2d');
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const aro = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 64), new THREE.MeshStandardMaterial({ color: 0xc9a45c, metalness: 0.9, roughness: 0.28 }));
+  aro.rotation.x = Math.PI / 2; aro.position.z = 0.02; g.add(aro);
+  const cara = new THREE.Mesh(new THREE.CircleGeometry(0.38, 64), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.35 }));
+  cara.position.z = 0.047; g.add(cara);
+  let ultimo = -1;
+  function pintar(h) {
+    const W = 512, C = W / 2; x.fillStyle = '#0d1118'; x.fillRect(0, 0, W, W);
+    for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2, r1 = i % 5 ? 222 : 200; x.strokeStyle = i % 5 ? 'rgba(232,201,119,.45)' : '#e8c977'; x.lineWidth = i % 5 ? 3 : 8;
+      x.beginPath(); x.moveTo(C + Math.sin(a) * r1, C - Math.cos(a) * r1); x.lineTo(C + Math.sin(a) * 236, C - Math.cos(a) * 236); x.stroke(); }
+    x.fillStyle = '#5ce8ff'; x.font = '600 30px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('J A G E R', C, C - 70);
+    const hh = Math.floor(h) % 24, mm = Math.floor((h % 1) * 60);
+    x.fillStyle = 'rgba(232,237,245,.75)'; x.font = '500 34px system-ui, sans-serif'; x.fillText(String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0'), C, C + 100);
+    const mano = (ang, len, wid, col) => { x.save(); x.translate(C, C); x.rotate(ang); x.strokeStyle = col; x.lineWidth = wid; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, 22); x.lineTo(0, -len); x.stroke(); x.restore(); };
+    mano(((h % 12) / 12) * Math.PI * 2, 120, 14, '#f4f1ea');
+    mano(((h % 1)) * Math.PI * 2, 180, 8, '#f4f1ea');
+    mano(((h * 60) % 1) * Math.PI * 2, 200, 3, '#e8c977');
+    x.fillStyle = '#e8c977'; x.beginPath(); x.arc(C, C, 14, 0, Math.PI * 2); x.fill();
+    tex.needsUpdate = true;
+  }
+  return () => { const h = horaActual(), s = Math.floor(h * 3600); if (s !== ultimo) { ultimo = s; pintar(h); } };
+})();
+
+// --- Aviones que cruzan el cielo con sus luces parpadeando
+const aviones = (() => {
+  const lista = [];
+  for (let i = 0; i < 3; i++) {
+    const g = new THREE.Group(); SKY.add(g);
+    const cuerpo = new THREE.Mesh(new THREE.BoxGeometry(6, 1.2, 1.2), new THREE.MeshBasicMaterial({ color: 0x9aa3b2 })); g.add(cuerpo);
+    const alas = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.2, 9), cuerpo.material); g.add(alas);
+    const roja = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff3b3b })); roja.position.z = -4.6; g.add(roja);
+    const verde = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 8), new THREE.MeshBasicMaterial({ color: 0x3bff7a })); verde.position.z = 4.6; g.add(verde);
+    const flash = new THREE.Mesh(new THREE.SphereGeometry(0.7, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff })); flash.position.x = -3; g.add(flash);
+    lista.push({ g, flash, roja, verde, cuerpo, alas, ang: Math.random() * Math.PI * 2, r: 380 + i * 120, h: 140 + i * 45, v: (0.012 + Math.random() * 0.008) * (i % 2 ? -1 : 1), fase: Math.random() * 3 });
+  }
+  return (dt, t) => {
+    const noche = Math.min(1, (estrellas.material.opacity || 0) / 0.8);
+    for (const a of lista) {
+      a.ang += a.v * dt;
+      a.g.position.set(Math.cos(a.ang) * a.r, a.h, Math.sin(a.ang) * a.r);
+      a.g.rotation.y = -a.ang + (a.v > 0 ? -Math.PI / 2 : Math.PI / 2);
+      const p = (t + a.fase) % 1.4; a.flash.visible = p < 0.08 || (p > 0.2 && p < 0.26);
+      a.cuerpo.visible = a.alas.visible = noche < 0.6;   // de día se ve la silueta; de noche solo las luces
+    }
+  };
+})();
+
+{ let t0 = performance.now();
+  (function mejorasLoop() { const now = performance.now(), dt = Math.min(0.1, (now - t0) / 1000), t = now / 1000; t0 = now;
+    try { ambiente.tick(dt, t); aguaViva(dt, t); reloj(); aviones(dt, t); } catch (e) { console.warn('mejoras', e); }
+    requestAnimationFrame(mejorasLoop); })(); }
 
 // La oficina arranca vacía: solo trabaja con encargos reales del jefe
 </script>
