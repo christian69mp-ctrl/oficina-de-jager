@@ -12,7 +12,7 @@ nombres = ['nyx3d', 'blades', 'bladeMat', 'bust', 'bustMat', 'holoLight', 'daisR
 g = ', '.join(f'get {n}() {{ return {n}; }}' for n in nombres)
 rep("const clock = new THREE.Clock();", "window.__r = { " + g + """, set currentView(v) { currentView = v; }, set hq(v) { hq = v; },
   setNivel: n => setNivel(n), setView: v => setView(v), stopCam: () => { camAnim = null; },
-  say: (t, m, s) => directorSay(t, m || 'habla', s || 3), goTerraza: a => goTerraza(a), resize: () => resize(), edificioTick: dt => edificioTick(dt) };
+  say: (t, m, s) => directorSay(t, m || 'habla', s || 3), goTerraza: a => goTerraza(a), resize: () => resize(), edificioTick: dt => edificioTick(dt), luzDia: () => applyDaylight() };
 const clock = new THREE.Clock();""")
 rep("  if (hq && composer) composer.render(); else renderer.render(scene, camera);", "  if (window.__antesRender) window.__antesRender();\n  if (hq && composer) composer.render(); else renderer.render(scene, camera);")
 rep("  if (window.__antesRender) window.__antesRender();", "  if (window.__sinTags) jagerTag.s.visible = false;\n  if (window.__antesRender) window.__antesRender();")
