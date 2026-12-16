@@ -1010,8 +1010,9 @@ function tree(x, z) {
   cyl(0.42, 0.36, 0.6, potMat, 0, 0.3, 0, g); cyl(0.43, 0.43, 0.04, brass, 0, 0.61, 0, g);
   cyl(0.05, 0.08, 1.9, std(0x5a4030), 0, 1.5, 0, g);
   for (let i = 0; i < 16; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(rand(0.22, 0.38), 14, 10), i % 3 ? leafMat : leafMat2); f.position.set(rand(-0.5, 0.5), rand(2.15, 3.05), rand(-0.45, 0.45)); f.scale.set(1, rand(0.75, 0.95), 1); f.castShadow = true; g.add(f); }
+  return g;
 }
-tree(-3.2, -7.2); tree(3.2, -7.2);
+const arbolesInterior = [tree(-3.2, -7.2), tree(3.2, -7.2)];
 function frame(x, y, z, w, h, colors) {
   const g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
   box(w + 0.08, h + 0.08, 0.04, brass, 0, 0, 0, g, false);
@@ -5695,6 +5696,162 @@ $('#criptoEncargo').onclick = () => { const t0 = $('#orderText'); t0.value = 'Cr
 drawCripto(); drawTicker(); drawEco();
 { let v0 = null; try { v0 = localStorage.getItem('oficina.vista'); } catch (e) {} currentView = ['edificio', 'general', 'planta2'].includes(v0) ? v0 : 'edificio'; setNivel(VIEW_NIVEL[currentView]); }
 
+// ===== NAVIDAD (del 1 de diciembre al 6 de enero, o ?navidad=1): árbol con luces, guirnaldas, regalos, gorros y nieve
+const NAVIDAD = (() => { try { if (/[?&]navidad=0/.test(location.search)) return false; if (window.__NAVIDAD || /[?&]navidad=1/.test(location.search)) return true; } catch (e) {} const d = new Date(), m = d.getMonth(), dia = d.getDate(); return m === 11 || (m === 0 && dia <= 6); })();
+const navi = { luces: [], estrellas: [], gorros: new Set(), nieve: null };
+if (NAVIDAD) {
+  const R = (a, b) => a + Math.random() * (b - a);
+  const COL_LUZ = [0xffc46b, 0xffc46b, 0xffd99a, 0xff3b3b, 0xffb020, 0x4aa8ff, 0xffc46b, 0xff5a8a];
+  // Ristra de bombillas: una sola malla instanciada que parpadea con suavidad
+  function ristra(puntos, r = 0.035, cols = COL_LUZ, parent = scene) {
+    const geo = new THREE.SphereGeometry(r, 10, 8), mat = new THREE.MeshBasicMaterial({ toneMapped: false });
+    const im = new THREE.InstancedMesh(geo, mat, puntos.length), m = new THREE.Matrix4(), base = [];
+    puntos.forEach((p, i) => { m.makeTranslation(p.x, p.y, p.z); im.setMatrixAt(i, m); const c = new THREE.Color(cols[i % cols.length]); base.push(c); im.setColorAt(i, c); });
+    im.frustumCulled = false; parent.add(im);
+    navi.luces.push({ im, base, fase: puntos.map(() => R(0, 6.28)), vel: puntos.map(() => R(0.6, 2.2)), tmp: new THREE.Color() });
+    return im;
+  }
+  // Guirnalda de abeto con luces colgando entre dos puntos (catenaria)
+  const abetoMat = std(0x1d4a2c, { roughness: 0.85 }), abetoMat2 = std(0x2a6a3a, { roughness: 0.85 });
+  function guirnalda(x0, x1, y, z, caida = 0.32, tramos = 4, nx = 0, parent = scene) {
+    const pts = [], hojas = [];
+    for (let k = 0; k < tramos; k++) {
+      const a = x0 + (x1 - x0) * k / tramos, b = x0 + (x1 - x0) * (k + 1) / tramos;
+      for (let i = 0; i <= 40; i++) { const u = i / 40, x = a + (b - a) * u, yy = y - caida * 4 * u * (1 - u); hojas.push(new THREE.Vector3(x, yy, z)); if (i % 3 === 0) pts.push(new THREE.Vector3(x, yy - 0.05, z + nx)); }
+      // lazo rojo en cada punto de cuelgue
+      const lazo = new THREE.Group(); lazo.position.set(a, y + 0.02, z + nx * 1.2); parent.add(lazo);
+      for (const s of [-1, 1]) { const o = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.022, 8, 16), std(0xc8102e, { roughness: 0.5 })); o.scale.set(1, 0.6, 0.5); o.position.x = s * 0.07; lazo.add(o); }
+      cyl(0.03, 0.03, 0.05, std(0xc8102e), 0, 0, 0, lazo);
+    }
+    const g = new THREE.IcosahedronGeometry(0.075, 0), im = new THREE.InstancedMesh(g, abetoMat, hojas.length * 3), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3();
+    let n = 0; for (const p of hojas) for (let j = 0; j < 3; j++) { e.set(R(0, 6), R(0, 6), R(0, 6)); q.setFromEuler(e); sc.setScalar(R(0.7, 1.25)); m.compose(new THREE.Vector3(p.x + R(-0.04, 0.04), p.y + R(-0.05, 0.05), p.z + R(-0.03, 0.03)), q, sc); im.setMatrixAt(n++, m); }
+    parent.add(im); ristra(pts, 0.03, COL_LUZ, parent);
+  }
+  // ---- Árbol de Navidad (hecho a mano en 3D) ----
+  function arbolNavidad(x, z, alto = 3.1, parent = scene, y0 = 0) {
+    const g = new THREE.Group(); g.position.set(x, y0, z); parent.add(g);
+    const radio = alto * 0.36, base = 0.42;
+    // macetero de latón y faldón rojo
+    cyl(0.36, 0.3, 0.42, std(0x8a1020, { roughness: 0.4, metalness: 0.3 }), 0, 0.21, 0, g, 28); cyl(0.37, 0.37, 0.04, brass, 0, 0.43, 0, g, 28);
+    const falda = new THREE.Mesh(new THREE.CircleGeometry(radio * 1.15, 40), std(0x9e1426, { roughness: 0.95 })); falda.rotation.x = -Math.PI / 2; falda.position.y = 0.012; falda.receiveShadow = true; g.add(falda);
+    const borde = new THREE.Mesh(new THREE.RingGeometry(radio * 1.05, radio * 1.18, 48), std(0xf4f1ea, { roughness: 1 })); borde.rotation.x = -Math.PI / 2; borde.position.y = 0.014; g.add(borde);
+    cyl(0.07, 0.09, 0.5, std(0x5a4030), 0, 0.6, 0, g);
+    // capas de ramas: conos con el borde irregular
+    const capas = 7, verdes = [0x173f26, 0x1d4a2c, 0x1f5532, 0x245f38];
+    for (let i = 0; i < capas; i++) {
+      const u = i / capas, r = radio * (1 - u * 0.86), h = alto * 0.3 * (1 - u * 0.35), y = base + 0.2 + u * (alto - 0.75);
+      const geo = new THREE.ConeGeometry(r, h, 30, 3, true); const p = geo.attributes.position;
+      for (let k = 0; k < p.count; k++) { const vy = p.getY(k); if (vy < -h / 2 + 0.01) { const ang = Math.atan2(p.getZ(k), p.getX(k)); const f = 1 + 0.1 * Math.sin(ang * 9 + i) + R(-0.05, 0.05); p.setX(k, p.getX(k) * f); p.setZ(k, p.getZ(k) * f); p.setY(k, vy - R(0, 0.08) - 0.06 * Math.abs(Math.sin(ang * 4.5))); } }
+      geo.computeVertexNormals();
+      const cono = new THREE.Mesh(geo, std(verdes[i % 4], { roughness: 0.9, side: THREE.DoubleSide })); cono.position.y = y + h / 2; cono.rotation.y = i * 0.7; cono.castShadow = true; g.add(cono);
+    }
+    // puntas de rama (textura de abeto)
+    { const n = 900, geo = new THREE.ConeGeometry(0.035, 0.22, 5), im = new THREE.InstancedMesh(geo, std(0x2a6a3a, { roughness: 0.85 }), n), m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+      for (let i = 0; i < n; i++) { const u = Math.pow(Math.random(), 0.8), y = base + 0.25 + u * (alto - 0.85), rr = radio * (1 - u * 0.86) * R(0.55, 1.02), a = R(0, 6.283);
+        const dir = new THREE.Vector3(Math.cos(a), -0.45, Math.sin(a)).normalize(); q.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+        m.compose(new THREE.Vector3(Math.cos(a) * rr, y - (rr / radio) * 0.25, Math.sin(a) * rr), q, new THREE.Vector3(1, R(0.8, 1.3), 1)); im.setMatrixAt(i, m); c.setHSL(R(0.36, 0.4), R(0.45, 0.6), R(0.16, 0.26)); im.setColorAt(i, c); }
+      im.castShadow = true; g.add(im); }
+    const sup = (u, a, f = 1) => { const rr = radio * (1 - u * 0.86) * f; return new THREE.Vector3(Math.cos(a) * rr, base + 0.22 + u * (alto - 0.8) + 0.02, Math.sin(a) * rr); };
+    // luces en espiral
+    { const pts = []; const vueltas = 7.5, n = Math.round(alto * 70); for (let i = 0; i < n; i++) { const u = i / n; pts.push(sup(u * 0.97, u * vueltas * 6.283 + R(-0.08, 0.08), R(0.86, 0.97))); } ristra(pts, 0.03, COL_LUZ, g); }
+    // bolas brillantes
+    { const cols = [0xc8102e, 0xd4a640, 0xc8102e, 0xe8e8ee, 0x8a0c1e, 0xd4a640]; for (let i = 0; i < Math.round(alto * 17); i++) {
+      const u = R(0.03, 0.9), p = sup(u, R(0, 6.283), R(0.78, 0.92)), r = R(0.05, 0.085) * (1.15 - u * 0.4);
+      const b = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), new THREE.MeshPhysicalMaterial({ color: cols[i % cols.length], metalness: 0.85, roughness: 0.16, clearcoat: 1, envMapIntensity: 1.3 }));
+      b.position.copy(p); b.position.y -= r * 0.6; g.add(b); cyl(r * 0.25, r * 0.25, r * 0.3, brass, p.x, p.y - r * 0.6 + r, p.z, g, 8); } }
+    // espumillón dorado (una cinta en espiral)
+    { const pts = []; for (let i = 0; i <= 160; i++) { const u = i / 160; pts.push(sup(u * 0.92, -u * 4 * 6.283 + 1.3, 0.99)); }
+      const tubo = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 400, 0.018, 6), std(0xe6c072, { metalness: 1, roughness: 0.25, emissive: 0x6b4a10, emissiveIntensity: 0.4 })); g.add(tubo); }
+    // estrella
+    { const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.08 : 0.2; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+      const est = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.015, bevelSegments: 2 }), new THREE.MeshStandardMaterial({ color: 0xffd76a, emissive: 0xffb830, emissiveIntensity: 2.2, metalness: 0.6, roughness: 0.3 }));
+      est.geometry.center(); est.position.y = base + alto - 0.42; g.add(est);
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(128, 128, (c) => { const r = c.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,220,140,.9)'); r.addColorStop(0.25, 'rgba(255,190,80,.35)'); r.addColorStop(1, 'rgba(255,180,60,0)'); c.fillStyle = r; c.fillRect(0, 0, 128, 128); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      halo.scale.setScalar(1.1); halo.position.copy(est.position); g.add(halo); navi.estrellas.push({ est, halo }); }
+    // luz cálida que sale del árbol
+    const luz = new THREE.PointLight(0xffb45a, 7, 6.5, 1.6); luz.position.set(0, alto * 0.45, 0.4); g.add(luz); navi.estrellas.push({ luz });
+    return g;
+  }
+  // ---- Regalos ----
+  function regalo(x, y, z, w, h, d, col, cinta, parent = scene, ry = 0) {
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g);
+    const caja = box(w, h, d, std(col, { roughness: 0.55 }), 0, h / 2, 0, g); caja.castShadow = true;
+    const cm = std(cinta, { roughness: 0.3, metalness: 0.5 });
+    box(w + 0.006, h + 0.006, d * 0.16, cm, 0, h / 2, 0, g, false); box(w * 0.16, h + 0.006, d + 0.006, cm, 0, h / 2, 0, g, false);
+    const s = Math.min(w, d) * 0.22; for (const k of [-1, 1]) { const o = new THREE.Mesh(new THREE.TorusGeometry(s, s * 0.3, 8, 16), cm); o.position.set(k * s * 0.9, h + s * 0.55, 0); o.rotation.set(0, 0, k * 0.5); o.scale.set(1, 0.75, 0.6); g.add(o); }
+    return g;
+  }
+  // ---- Planta 1: árbol en el vestíbulo (en lugar del árbol de interior) ----
+  arbolesInterior[0].visible = false;
+  const ARB = { x: -3.0, z: -6.55 };
+  navi.arbol = arbolNavidad(ARB.x, ARB.z, 3.15);
+  [[-0.55, 0.55, 0.42, 0.34, 0.4, 0xc8102e, 0xe6c072, 0.3], [0.1, 0.85, 0.5, 0.26, 0.36, 0x1a5c3a, 0xf4f1ea, -0.2], [0.65, 0.45, 0.3, 0.42, 0.3, 0x24325e, 0xe6c072, 0.5], [-0.95, 0.05, 0.28, 0.22, 0.28, 0xf4f1ea, 0xc8102e, 0.1], [0.45, 1.0, 0.24, 0.2, 0.24, 0xd4a640, 0x8a1020, -0.4], [-0.2, 1.15, 0.34, 0.18, 0.3, 0x8a1020, 0xf4f1ea, 0.8], [0.95, -0.05, 0.26, 0.3, 0.26, 0xc8102e, 0xf4f1ea, -0.3]]
+    .forEach(([dx, dz, w, h, d, c, ci, ry]) => regalo(ARB.x + dx, 0, ARB.z + dz, w, h, d, c, ci, scene, ry));
+  // ---- Guirnaldas en la pared del fondo (las tres salas) ----
+  guirnalda(-17.8, -6.2, 3.02, -7.93, 0.3, 4, 0.05); guirnalda(-5.8, 5.8, 3.02, -7.93, 0.36, 4, 0.05); guirnalda(6.2, 17.8, 3.02, -7.93, 0.3, 4, 0.05);
+  // sobre los cristales de las salas (lado del pasillo)
+  for (const sx of [-HW, HW]) for (const zc of [-4.7, 4.7]) { const pts = []; for (let i = 0; i <= 44; i++) { const u = i / 44; pts.push(new THREE.Vector3(sx, 2.56 - 0.1 * Math.sin(u * Math.PI * 3) ** 2, zc - 3.3 + u * 6.6)); } ristra(pts, 0.03); }
+  // ---- Regalos en las mesas ----
+  const COL_REG = [[0xc8102e, 0xe6c072], [0x1a5c3a, 0xe6c072], [0x24325e, 0xf4f1ea], [0xd4a640, 0x8a1020], [0xf4f1ea, 0xc8102e]];
+  WORKERS.forEach((w, i) => { if (!w.desk) return; const g = new THREE.Group(); g.position.set(w.desk[0], w.y || 0, w.desk[1]); g.rotation.y = w.rot; scene.add(g);
+    const [c, ci] = COL_REG[i % COL_REG.length]; regalo(0.6, 0.8, -0.3, 0.17, 0.13, 0.17, c, ci, g, 0.3); });
+  // ---- Gorro de Papá Noel ----
+  const terciopelo = new THREE.MeshPhysicalMaterial({ color: 0xb30f24, roughness: 0.75, sheen: 1, sheenColor: new THREE.Color(0xff6070), sheenRoughness: 0.5 });
+  const pelo = std(0xf7f4ee, { roughness: 1 });
+  function gorro() {
+    const g = new THREE.Group();
+    const geo = new THREE.ConeGeometry(0.105, 0.3, 24, 10); geo.translate(0, 0.15, 0); const p = geo.attributes.position;
+    for (let k = 0; k < p.count; k++) { const u = p.getY(k) / 0.3; p.setX(k, p.getX(k) - 0.12 * u * u * u); p.setY(k, p.getY(k) - 0.06 * u * u); }
+    geo.computeVertexNormals(); g.add(new THREE.Mesh(geo, terciopelo));
+    const brim = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.032, 12, 32), pelo); brim.rotation.x = Math.PI / 2; g.add(brim);
+    const pom = new THREE.Mesh(new THREE.IcosahedronGeometry(0.04, 2), pelo); pom.position.set(-0.12, 0.24, 0); g.add(pom);
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    return g;
+  }
+  // se pone en el hueso de la cabeza; la altura y el tamaño dependen de cada modelo
+  navi.ponerGorro = (head, ajuste = {}) => {
+    if (!head || navi.gorros.has(head)) return; navi.gorros.add(head);
+    const ws = head.getWorldScale(new THREE.Vector3()).x || 1, g = gorro();
+    const k = (ajuste.k || 1) / ws; g.scale.setScalar(k); g.position.set(0, (ajuste.y ?? 0.17) / ws, (ajuste.z ?? -0.01) / ws); g.rotation.set(ajuste.rx ?? -0.12, ajuste.ry ?? Math.PI / 2, 0);
+    head.add(g); return g;
+  };
+  // ---- Exterior: luces en la fachada, coronas en la puerta y un árbol gigante en la terraza ----
+  { const pts = []; for (let x = -18.2; x <= 18.2; x += 0.22) pts.push(new THREE.Vector3(x, TERR + 1.45 - 0.12 * Math.sin((x + 18.2) / 36.4 * Math.PI * 12) ** 2, 8.33));
+    for (let x = -18.2; x <= 18.2; x += 0.22) pts.push(new THREE.Vector3(x, 4.62 - 0.1 * Math.sin((x + 18.2) / 36.4 * Math.PI * 12) ** 2, FZ + 0.3));
+    for (const s of [-1, 1]) for (let y = 0.4; y < TERR + 1.3; y += 0.22) pts.push(new THREE.Vector3(s * (FX + 0.45), y, FZ + 0.42));
+    ristra(pts, 0.05, [0xffc46b, 0xffd99a, 0xff3b3b, 0xffc46b, 0x4aa8ff], B.shell); }
+  for (const s of [-1, 1]) { const c = new THREE.Group(); c.position.set(s * 0.88, 2.0, FZ + 0.1); B.shell.add(c);
+    const t = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.11, 10, 28), abetoMat2); c.add(t);
+    const pts = []; for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283; pts.push(new THREE.Vector3(Math.cos(a) * 0.34, Math.sin(a) * 0.34, 0.1)); } ristra(pts, 0.025, COL_LUZ, c);
+    for (const k of [-1, 1]) { const o = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.025, 8, 16), std(0xc8102e, { roughness: 0.5 })); o.scale.set(1, 0.6, 0.5); o.position.set(k * 0.07, -0.34, 0.12); c.add(o); } }
+  arbolNavidad(-10.5, 2.5, 5.2, B.roof, TERR);
+  // ---- Nieve: cae fuera del edificio (nunca dentro de la oficina) ----
+  { const n = 9000, pos = new Float32Array(n * 3), fase = new Float32Array(n);
+    for (let i = 0; i < n; i++) { pos[i * 3] = R(-90, 90); pos[i * 3 + 1] = R(0, 48); pos[i * 3 + 2] = R(-70, 90); fase[i] = R(0, 100); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('fase', new THREE.BufferAttribute(fase, 1));
+    const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
+      uniforms: { uT: { value: 0 }, uVH: { value: 900 }, uTecho: { value: 1e4 }, uLuz: { value: 1 } },
+      vertexShader: `attribute float fase; uniform float uT, uVH, uTecho; varying float vA;
+        void main() { vec3 p = position; float v = 0.9 + fract(fase * 0.37) * 0.8;
+          p.y = mod(p.y - uT * v, 48.0); p.x += sin(uT * 0.6 + fase) * 0.9 + uT * 0.25; p.x = mod(p.x + 90.0, 180.0) - 90.0; p.z += cos(uT * 0.5 + fase * 1.3) * 0.6;
+          bool dentro = abs(p.x) < 18.9 && abs(p.z) < 8.9 && p.y < uTecho;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv;
+          float sz = (0.06 + fract(fase * 0.71) * 0.06) * projectionMatrix[1][1] * uVH * 0.5 / -mv.z;
+          vA = dentro ? 0.0 : clamp(sz / 2.0, 0.25, 1.0) * smoothstep(0.0, 3.0, p.y); gl_PointSize = dentro ? 0.0 : max(sz, 1.5); }`,
+      fragmentShader: `uniform float uLuz; varying float vA; void main() { float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_FragColor = vec4(vec3(0.92, 0.95, 1.0) * uLuz, vA * smoothstep(0.5, 0.15, d) * 0.9); }` });
+    const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 4; scene.add(pts); navi.nieve = pts; }
+}
+function navidadTick(rdt, t) {
+  if (!NAVIDAD) return;
+  for (const L of navi.luces) { if (!L.im.visible) continue; for (let i = 0; i < L.base.length; i++) { const k = 0.55 + 0.45 * Math.sin(t * L.vel[i] + L.fase[i]); L.tmp.copy(L.base[i]).multiplyScalar(0.5 + k * 1.6); L.im.setColorAt(i, L.tmp); } L.im.instanceColor.needsUpdate = true; }
+  for (const e of navi.estrellas) { if (e.est) { e.est.rotation.y = Math.sin(t * 0.6) * 0.5; e.halo.material.opacity = 0.75 + Math.sin(t * 2.2) * 0.2; } if (e.luz) e.luz.intensity = 6.5 + Math.sin(t * 3.1) * 0.6 + Math.sin(t * 7.3) * 0.3; }
+  // gorros: en cuanto carga cada personaje
+  for (const id in agents) { const r = agents[id].c.rig; if (r && !r.gorro && r.bones.Head) r.gorro = navi.ponerGorro(r.bones.Head, window.__gorroAjuste || { k: 0.86, y: 0.125, z: -0.015, rx: -0.15 }) || 1; }
+  if (nyx3d.root && !nyx3d.gorro) { let h = null; nyx3d.root.traverse(o => { if (o.isBone && o.name === 'Head') h = o; }); nyx3d.gorro = (h && navi.ponerGorro(h, window.__gorroNyx || { k: 0.95, y: 0.23, z: -0.02, rx: 0 })) || 1; }
+  if (navi.nieve) navi.nieve.visible = !window.__sinNieve;
+  if (navi.nieve) { const u = navi.nieve.material.uniforms; u.uT.value = t; u.uVH.value = renderer.domElement.height; u.uTecho.value = nivel === 'edificio' ? TERR + 0.2 : 1e4; u.uLuz.value = 0.55 + 0.45 * (1 - (edificioDaylight.night || 0)); }
+}
+
 function loop() {
   const rdt = Math.min(clock.getDelta(), 0.1); const dt = rdt * speed; t += rdt; simClock += dt;
   for (const id in agents) agents[id].update(dt, t, rdt);
@@ -5703,6 +5860,7 @@ function loop() {
   if (tableDirty) { tableDirty = false; drawTable(); }
   tableHolo.s.visible = !!(D && D.state !== 'fin') && nivel === 'p1';
   edificioTick(rdt);
+  navidadTick(rdt, t);
   tableRing.material.emissiveIntensity = D && D.state === 'hablando' ? 1.6 + Math.sin(t * 6) * 0.6 : 1.0;
   tableBeam.material.opacity = D && D.state === 'hablando' ? 0.09 + Math.sin(t * 4) * 0.03 : 0.04;
 

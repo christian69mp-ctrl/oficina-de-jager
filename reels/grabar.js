@@ -13,6 +13,7 @@ srv.listen(0, async () => {
   const ctx = await b.newContext({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   if (process.env.HORA) await p.addInitScript(`window.__HORA = ${Number(process.env.HORA)};`);
+  if (process.env.NAVIDAD) await p.addInitScript('window.__NAVIDAD = 1;');
   await p.addInitScript({ path: path.join(PL, 'vtime.js') });
   // three.js local si existe (más rápido y sin red)
   if (process.env.THREE_LOCAL) await p.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/, r => { const m = r.request().url().match(/three@0\.160\.0\/(.*)$/); r.fulfill({ path: path.join(process.env.THREE_LOCAL, m[1]), contentType: 'application/javascript' }); });
