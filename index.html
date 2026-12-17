@@ -5852,6 +5852,40 @@ function navidadTick(rdt, t) {
   if (navi.nieve) { const u = navi.nieve.material.uniforms; u.uT.value = t; u.uVH.value = renderer.domElement.height; u.uTecho.value = nivel === 'edificio' ? TERR + 0.2 : 1e4; u.uLuz.value = 0.55 + 0.45 * (1 - (edificioDaylight.night || 0)); }
 }
 
+// ===== JAGER (Muse): la IA que programa los vídeos en cada perfil. Holograma en la terraza.
+const jager = { g: null, cuerpo: null, habla: 0 };
+{
+  const JX = 7.6, JZ = -1.6, g = new THREE.Group(); g.position.set(JX, TERR, JZ); B.roof.add(g); jager.g = g;
+  const verde = 0x2fe39a;
+  cyl(0.95, 1.05, 0.14, std(0x0d1512, { metalness: 0.6, roughness: 0.3 }), 0, 0.07, 0, g, 40);
+  const aro = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.03, 10, 64), new THREE.MeshBasicMaterial({ color: verde, toneMapped: false })); aro.rotation.x = Math.PI / 2; aro.position.y = 0.15; g.add(aro);
+  const aro2 = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.86, 64), new THREE.MeshBasicMaterial({ color: verde, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false })); aro2.rotation.x = -Math.PI / 2; aro2.position.y = 0.152; g.add(aro2);
+  const luz = new THREE.PointLight(verde, 5, 6, 1.6); luz.position.y = 1.6; g.add(luz); jager.luz = luz;
+  const pivote = new THREE.Group(); pivote.position.y = 0.2; g.add(pivote); jager.pivote = pivote;
+  new THREE.TextureLoader().load('salas/personajes/jager.png', t => {
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const alto = 2.5, an = alto * t.image.width / t.image.height;
+    const geo = new THREE.PlaneGeometry(an, alto); geo.translate(0, alto / 2, 0);
+    const cuerpo = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.04, color: 0xe8e8e8, side: THREE.DoubleSide, toneMapped: false })); pivote.add(cuerpo); jager.cuerpo = cuerpo;
+    // líneas de holograma por encima
+    const lt = canvasTex(8, 128, (c, W, H) => { for (let y = 0; y < H; y += 4) { c.fillStyle = 'rgba(120,255,200,.55)'; c.fillRect(0, y, W, 1); } }); lt.wrapS = lt.wrapT = THREE.RepeatWrapping; lt.repeat.set(1, 6);
+    const lm = new THREE.MeshBasicMaterial({ map: lt, alphaMap: t, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const lineas = new THREE.Mesh(geo, lm); lineas.position.z = 0.004; pivote.add(lineas); jager.lineas = lt;
+  });
+}
+function jagerTick(rdt, t) {
+  const J = jager; if (!J.pivote || !B.roof.visible) return;
+  // siempre de cara a la cámara (gira solo en vertical)
+  const wp = J.g.getWorldPosition(new THREE.Vector3()); const yaw = Math.atan2(camera.position.x - wp.x, camera.position.z - wp.z);
+  J.pivote.rotation.y = yaw;
+  const h = window.__jagerHabla || 0; J.habla += (h - J.habla) * Math.min(1, rdt * 14);
+  const bote = Math.abs(Math.sin(t * 2.4)) * 0.06 + J.habla * 0.08 * Math.abs(Math.sin(t * 11));
+  J.pivote.position.y = 0.2 + bote; J.pivote.rotation.z = Math.sin(t * 1.7) * 0.04;
+  J.pivote.scale.set(1 + J.habla * 0.03 * Math.sin(t * 13), 1 - J.habla * 0.03 * Math.sin(t * 13), 1);
+  if (J.lineas) J.lineas.offset.y = (J.lineas.offset.y - rdt * 0.4) % 1;
+  if (J.luz) J.luz.intensity = 5 + Math.sin(t * 3) * 0.8 + J.habla * 3;
+}
+window.__jager = jager;
+
 function loop() {
   const rdt = Math.min(clock.getDelta(), 0.1); const dt = rdt * speed; t += rdt; simClock += dt;
   for (const id in agents) agents[id].update(dt, t, rdt);
@@ -5861,6 +5895,7 @@ function loop() {
   tableHolo.s.visible = !!(D && D.state !== 'fin') && nivel === 'p1';
   edificioTick(rdt);
   navidadTick(rdt, t);
+  jagerTick(rdt, t);
   tableRing.material.emissiveIntensity = D && D.state === 'hablando' ? 1.6 + Math.sin(t * 6) * 0.6 : 1.0;
   tableBeam.material.opacity = D && D.state === 'hablando' ? 0.09 + Math.sin(t * 4) * 0.03 : 0.04;
 
