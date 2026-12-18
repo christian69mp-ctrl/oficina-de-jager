@@ -1,0 +1,33 @@
+// Cap. 10 · PUSE UNA IA A VIGILAR A LAS DEMÁS — solo hace una pregunta
+window.__G = {
+  cap: 10, hora: 23.0,
+  gancho: { l1: 'PUSE UNA IA', l2: 'A VIGILAR A LAS DEMÁS', promesa: 'solo hace una pregunta', rojoEn: [1, 'vigilar'], s1: 130, s2: 104 },
+  rojas: ['vigilar', 'mal', 'sale', 'vigile'], amarillas: ['iris', 'pregunta', 'rápido', 'dónde'],
+  planos: [
+    { a: 0, cam: { tipo: 'nyx', a0: .05, a1: .15, d0: 3.3, d1: 2.9, h0: 2.0, h1: 1.95, ty: 2.05, fov: 44, lx: .3 } },
+    { a: [1, '#1'], cam: { tipo: 'libre', p0: [11.5, 6.8, 12.5], p1: [12, 5.6, 10], g0: [12, .8, 0], fov0: 54, fov1: 50 } },
+    { a: [2], cam: { tipo: 'agente', id: 'iris', d0: 2.8, d1: 2.2 } },
+    { a: [2, '#1'], cam: { tipo: 'agente', id: 'nora' } },
+    { a: [2, '#2'], cam: { tipo: 'agente', id: 'gema' } },
+    { a: [2, '#3'], cam: { tipo: 'agente', id: 'paco' } },
+    { a: [3], cam: { tipo: 'agente', id: 'iris', d0: 1.8, d1: 1.5, s0: -.3, s1: -.2, h0: 1.85, h1: 1.8 } },
+    { a: [4], cam: { tipo: 'nyx', a0: .5, a1: .4, d0: 2.5, d1: 2.2 } },
+    { a: [4, '#1'], cam: { tipo: 'agente', id: 'iris', d0: 1.6, d1: 1.4, s0: .3, s1: .2, h0: 1.85, h1: 1.8 } },
+    { a: [5], cam: { tipo: 'libre', p0: [-3, 21, 13], p1: [1.5, 17.5, 11], g0: [0, 0, -.5], fov0: 56, fov1: 52 } },
+    { a: [5, '#1'], cam: { tipo: 'nyx', a0: -.5, a1: -.4, d0: 2.4, d1: 2.1, ty: 1.75 } },
+    { a: [6], cam: { tipo: 'nyx', a0: -.2, a1: .1, d0: 4.0, d1: 3.6 } },
+  ],
+  tarjetas: [
+    { a: [2], txt: '🔎 IRIS', bg: '#5ce8ff', color: '#07080d', size: 90, y: 640 },
+    { a: [2, '#1'], txt: '✍️ NO ESCRIBE', size: 58, y: 800, x: -250, b: [3] },
+    { a: [2, '#2'], txt: '🎨 NO DISEÑA', size: 58, y: 800, x: 250, b: [3] },
+    { a: [2, '#3'], txt: '🚀 NO PUBLICA', size: 58, y: 920, b: [3] },
+    { a: [3, '#1'], txt: '❓ «¿DE DÓNDE SALE ESTO?»', bg: '#ffd400', color: '#111', size: 60, y: 680 },
+    { a: [4], txt: '🤷 SIN PRUEBA…', size: 70, y: 660 },
+    { a: [4, '#1'], txt: '🛑 NO SALE', bg: '#ff2d3f', size: 100, y: 660 },
+    { a: [5, '#1'], txt: '⚡ RÁPIDO', bg: '#22d67e', color: '#07080d', size: 70, y: 660 },
+    { a: [5, '#2'], txt: '💥 PERO MAL', bg: '#ff2d3f', size: 80, y: 800 },
+  ],
+  zooms: [[1, 'vigilar'], [3, 'pregunta'], [4, 'sale', 0], [5, 'mal', 0]],
+  pregunta: { a: [6], lineas: ['¿Tu IA tiene', 'quien la vigile?'] },
+};

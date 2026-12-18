@@ -18,6 +18,10 @@ rep("  if (hq && composer) composer.render(); else renderer.render(scene, camera
 rep("  if (window.__antesRender) window.__antesRender();", "  if (window.__sinTags) jagerTag.s.visible = false;\n  if (window.__antesRender) window.__antesRender();")
 rep("this.tag.s.visible = this.bubble.s.visible = show && (", "this.tag.s.visible = this.bubble.s.visible = !window.__sinTags && show && (")
 
+# --- Para vídeos públicos: la pantalla de proyectos no nombra webs ni canales ---
+rep("g.fillText('LA RULETA', 50, 120); g.fillStyle = '#ff4d6d'; g.fillText('CALIENTE', 50, 190);", "g.fillText('PROYECTO', 50, 120); g.fillStyle = '#ff4d6d'; g.fillText('WEB', 50, 190);")
+rep("g.fillText('laruletacaliente.com', 50, 245);", "g.fillText('en desarrollo', 50, 245);")
+
 # --- Para vídeos públicos: nada del bot ni de repositorios en las pantallas de la Sala Cripto ---
 rep("sign2('SALA CRIPTO', 'BOTRADE · mercado en directo',", "sign2('SALA CRIPTO', 'mercado en directo',")
 rep("g.fillText('BOTRADE', 30, 58); g.fillStyle = '#c9b48a'; g.font = '600 26px Figtree, sans-serif'; g.fillText('simulación · Kraken · diario', 30, 104);",

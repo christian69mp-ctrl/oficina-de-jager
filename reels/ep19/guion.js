@@ -1,0 +1,33 @@
+// Cap. 8 · TU IA NO TE ENTIENDE: TE ADIVINA (mecanismo + compartible)
+window.__G = {
+  cap: 8, hora: 22.2,
+  gancho: { l1: 'TU IA NO TE ENTIENDE.', l2: 'TE ADIVINA', promesa: 'y por eso escribe tan típico', rojoEn: [1, 'adivinando'], s1: 96, s2: 190 },
+  rojas: ['adivinando', 'típico', 'fatal', 'probable'], amarillas: ['quién', 'tono', 'ejemplo', 'contexto', 'mil'],
+  planos: [
+    { a: 0, cam: { tipo: 'nyx', a0: .05, a1: .15, d0: 3.3, d1: 2.9, h0: 2.0, h1: 1.95, ty: 2.05, fov: 44, lx: .3 } },
+    { a: [1, '#1'], cam: { tipo: 'nyx', a0: -.3, a1: -.2, d0: 2.0, d1: 1.8, ty: 1.75 } },
+    { a: [2], cam: { tipo: 'agente', id: 'nora', d0: 2.8, d1: 2.3 } },
+    { a: [2, '#1'], cam: { tipo: 'agente', id: 'nora', d0: 1.7, d1: 1.45, s0: -.3, s1: -.2, h0: 1.85, h1: 1.8 } },
+    { a: [3], cam: { tipo: 'nyx', a0: .5, a1: .4, d0: 2.5, d1: 2.2 } },
+    { a: [3, '#1'], cam: { tipo: 'libre', p0: [11.5, 6.8, 12.5], p1: [12, 5.6, 10], g0: [12, .8, 0], fov0: 54, fov1: 50 } },
+    { a: [4], cam: { tipo: 'agente', id: 'tito', d0: 2.2, d1: 1.8 } },
+    { a: [5], cam: { tipo: 'nyx', a0: -.5, a1: -.4, d0: 2.4, d1: 2.1, ty: 1.75 } },
+    { a: [5, '#1'], cam: { tipo: 'agente', id: 'nora', s0: .6, s1: .4 } },
+    { a: [5, '#3'], cam: { tipo: 'agente', id: 'gema' } },
+    { a: [6], cam: { tipo: 'nyx', a0: .1, a1: .15, d0: 2.4, d1: 2.1, ty: 1.75 } },
+    { a: [6, '#1'], cam: { tipo: 'nyx', a0: -.2, a1: .1, d0: 4.0, d1: 3.6 } },
+  ],
+  tarjetas: [
+    { a: [2, '#1'], txt: '🎲 LA PALABRA MÁS PROBABLE', size: 58, y: 680 },
+    { a: [3], txt: '💬 «HAZME UN POST»', size: 70, y: 680 },
+    { a: [3, '#1'], txt: '😴 EL POST DE SIEMPRE', bg: '#ff2d3f', size: 70, y: 820 },
+    { a: [4], txt: '🔁 VISTO MIL VECES', bg: '#ff2d3f', size: 76, y: 680 },
+    { a: [5], txt: '💬 «UN POST»', size: 70, y: 620, tachar: [5, '#1'] },
+    { a: [5, '#1'], txt: '👤 PARA QUIÉN', bg: '#ffd400', color: '#111', size: 60, y: 760, x: -230, b: [6] },
+    { a: [5, '#2'], txt: '🎙️ QUÉ TONO', bg: '#ffd400', color: '#111', size: 60, y: 760, x: 230, b: [6] },
+    { a: [5, '#3'], txt: '📌 UN EJEMPLO', bg: '#22d67e', color: '#07080d', size: 66, y: 900, b: [6] },
+    { a: [6], txt: '📲 MÁNDASELO', bg: '#ffd400', color: '#111', size: 80, y: 640, b: [6, '#1'] },
+  ],
+  zooms: [[1, 'adivinando'], [3, 'típico'], [5, 'ejemplo', 0]],
+  pregunta: { a: [6, '#1'], lineas: ['¿Le das contexto', 'a tu IA?'] },
+};

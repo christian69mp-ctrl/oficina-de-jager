@@ -1,0 +1,30 @@
+// Cap. 11 · REYES · EL MEJOR REGALO NO SE COMPRA — se le encarga a una IA (compartible)
+window.__G = {
+  cap: 11, hora: 9.5,
+  gancho: { l1: 'EL MEJOR REGALO', l2: 'NO SE COMPRA', promesa: 'se le encarga a una IA', rojoEn: [1, 'compra'], s1: 120, s2: 160 },
+  rojas: ['compra', 'siempre', 'regalas'], amarillas: ['tiempo', 'una', 'revisa', 'reyes', 'semana'],
+  planos: [
+    { a: 0, cam: { tipo: 'nyx', a0: .05, a1: .15, d0: 3.3, d1: 2.9, h0: 2.0, h1: 1.95, ty: 2.05, fov: 44, lx: .3 } },
+    { a: [2], cam: { tipo: 'nyx', a0: .4, a1: .3, d0: 2.0, d1: 1.7, ty: 1.75 } },
+    { a: [3], cam: { tipo: 'agente', id: 'tito' } },
+    { a: [3, '#1'], cam: { tipo: 'agente', id: 'tito', d0: 1.7, d1: 1.45, s0: -.3, s1: -.2, h0: 1.85, h1: 1.8 } },
+    { a: [4], cam: { tipo: 'nyx', a0: -.5, a1: -.4, d0: 2.4, d1: 2.2 } },
+    { a: [4, '#2'], cam: { tipo: 'libre', p0: [11.5, 6.8, 12.5], p1: [12, 5.6, 10], g0: [12, .8, 0], fov0: 54, fov1: 50 } },
+    { a: [5], cam: { tipo: 'agente', id: 'iris' } },
+    { a: [5, '#1'], cam: { tipo: 'agente', id: 'iris', d0: 1.6, d1: 1.4, s0: -.3, s1: -.2, h0: 1.85, h1: 1.8 } },
+    { a: [6], cam: { tipo: 'nyx', a0: .1, a1: .15, d0: 2.4, d1: 2.1, ty: 1.75 } },
+    { a: [6, '#1'], cam: { tipo: 'nyx', a0: -.2, a1: .1, d0: 4.0, d1: 3.6 } },
+  ],
+  tarjetas: [
+    { a: [2], txt: '⏳ TIEMPO', bg: '#ffd400', color: '#111', size: 110, y: 660 },
+    { a: [3], txt: '🔁 CADA SEMANA', size: 70, y: 660 },
+    { a: [3, '#1'], txt: '🎁 TIEMPO QUE REGALAS', bg: '#ff2d3f', size: 64, y: 800 },
+    { a: [4], txt: '📝 EXPLÍCALA 1 VEZ', size: 68, y: 660 },
+    { a: [4, '#2'], txt: '🤖 Y QUE LA HAGA UNA IA', bg: '#22d67e', color: '#07080d', size: 60, y: 800 },
+    { a: [5], txt: '🔎 REVISA LO QUE TE DA', bg: '#5ce8ff', color: '#07080d', size: 62, y: 660 },
+    { a: [5, '#1'], txt: '✅ SIEMPRE', bg: '#ffd400', color: '#111', size: 96, y: 660 },
+    { a: [6], txt: '📲 MÁNDASELO', bg: '#ffd400', color: '#111', size: 80, y: 640, b: [6, '#1'] },
+  ],
+  zooms: [[2, 'tiempo'], [3, 'regalas'], [5, 'siempre', 0]],
+  pregunta: { a: [6, '#1'], lineas: ['¿Le darías', 'una tarea a una IA', 'este año?'], size: 86 },
+};
