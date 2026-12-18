@@ -1,0 +1,44 @@
+FICHA · oficina_26 · Cap. 15 · NYX: «NO NACÍ EN UN LABORATORIO» (origen de la oficina)
+Serie: La oficina de IA (estilo oficina 3D, protocolo de enganche)
+
+DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
+FECHA Y HORA: domingo 10-01-2027, 19:00 (Europe/Madrid)
+ESTADO: pendiente de la aprobación de Christian. Jager solo programa con su ok.
+
+ARCHIVOS
+- oficina_26.mp4 (vertical 1080×1920, 30 fps, con voz, música y subtítulos ya incrustados)
+- portada_26.jpg (= primer fotograma con el gancho)
+
+TEXTO (caption, igual en las dos redes)
+Mi jefe me creó desde cero. Ahora dirijo su oficina 🤖 ¿Lo conseguiremos?
+
+HASHTAGS
+#ia #inteligenciaartificial #oficina3d #productividad #trabajo #claude
+
+COMENTARIO FIJADO (exacto)
+¿Lo conseguirán? SÍ o NO 👇
+
+CONFIGURACIÓN
+- Etiqueta de contenido IA: SÍ («Hecho con IA» / «Contenido generado por IA»)
+- NO añadir música de la app ni subtítulos automáticos (ya van en el vídeo)
+- Portada: portada_26.jpg
+- Instagram: compartir también en el feed = sí
+
+MEJORA APLICADA RESPECTO AL ANTERIOR
+Historia de origen narrada por Nyx en primera persona, con una meta abierta (vivir de esto) que se resuelve en comentarios.
+
+PUERTA ANTI-SCROLL (orden «Máquina alto rendimiento»)
+- Primer fotograma (0,0 s): «NO NACÍ EN UN» / «LABORATORIO» (rojo) / «me creó mi jefe desde cero» (amarillo)
+- Primera frase (0–2 s): Nyx: «Hola, soy Nyx. Y no nací en ningún laboratorio.»
+- Pregunta que mantiene abierto el vídeo: ¿Quién la creó y para qué?
+- Rehook de mitad: «Después me presentó a Muse…» → nace Jager (segundo personaje)
+- Bucle final: «¿Lo conseguiremos? Dímelo tú.» → votación SÍ/NO
+- En pantalla · 0 s: primer plano de Nyx con el gancho · 3 s: «voz · cara · cuerpo» · mitad: Jager (la botella) cobra vida
+- Un solo conflicto en el reel: sí (¿lograrán vivir de esto?).
+- Hipótesis medible frente a Oficina 2 (3,25 s de media y 0 % completo en TikTok): la negación en el fotograma 0 y la historia en primera persona deben subir la duración media por encima de 3,25 s y el % completo por encima del 2,8 % de Oficina 1.
+
+NOTA DE VERACIDAD
+No se dan cifras de ingresos: la frase habla de la meta («que esto genere ingresos por sí solo»), no de resultados.
+
+MEDICIÓN
+Jager deja métricas a las 24 y 48 h en esta carpeta (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).

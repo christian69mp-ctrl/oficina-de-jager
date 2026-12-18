@@ -1,0 +1,31 @@
+// Cap. 15 · ORIGEN DE NYX — «no nací en ningún laboratorio» (narra Nyx; pregunta final: ¿lo conseguirán?)
+window.__G = {
+  cap: 15, hora: 21.0,
+  gancho: { l1: 'NO NACÍ EN UN', l2: 'LABORATORIO', promesa: 'me creó mi jefe desde cero', rojoEn: [1, 'laboratorio'], s1: 104, s2: 118 },
+  rojas: ['ningún', 'laboratorio', 'trabajo'], amarillas: ['cero', 'vida', 'dirijo', 'muse', 'jager', 'tres', 'ingresos', 'tú'],
+  planos: [
+    { a: 0, cam: { tipo: 'nyx', a0: .35, a1: .25, d0: 2.2, d1: 1.8, ty: 1.75 } },
+    { a: [0, '#1'], cam: { tipo: 'nyx', a0: -.4, a1: -.3, d0: 3.4, d1: 2.8 } },
+    { a: [1], cam: { tipo: 'nyx', a0: .1, a1: .05, d0: 1.9, d1: 1.6, ty: 1.78 } },
+    { a: [1, '#1'], cam: { tipo: 'nyx', a0: -.6, a1: -.5, d0: 4.2, d1: 3.6 } },
+    { a: [2], cam: { tipo: 'nyx', a0: .5, a1: .4, d0: 2.6, d1: 2.2, ty: 1.7 } },
+    { a: [2, '#2'], cam: { tipo: 'libre', p0: [11.5, 6.8, 12.5], p1: [12, 5.6, 10], g0: [12, .8, 0], fov0: 54, fov1: 50 } },
+    { a: [3], cam: { tipo: 'jager', a0: -.5, a1: -.4, d0: 5, d1: 4.2, h0: 2.2, h1: 2 } },
+    { a: [4], cam: { tipo: 'jager', a0: .3, a1: .2, d0: 2.9, d1: 2.5, h0: 1.5, h1: 1.45 } },
+    { a: [4, '#2'], cam: { tipo: 'jager', a0: -.15, a1: -.05, d0: 2.4, d1: 2.1, h0: 1.4, h1: 1.4 } },
+    { a: [5], cam: { tipo: 'libre', p0: [-3, 21, 13], p1: [-2, 17, 11], g0: [0, 0, -.5], fov0: 56, fov1: 52 } },
+    { a: [6], cam: { tipo: 'nyx', a0: -.2, a1: -.1, d0: 2.0, d1: 1.7, ty: 1.76 } },
+    { a: [6, '#2'], cam: { tipo: 'jager', a0: .1, a1: 0, d0: 2.8, d1: 2.4, h0: 1.45, h1: 1.4 } },
+    { a: [7], cam: { tipo: 'nyx', a0: .2, a1: .15, d0: 2.4, d1: 2.1, ty: 1.75 } },
+  ],
+  tarjetas: [
+    { a: [1, '#1'], txt: '🎙️ VOZ · 🎨 CARA · 🧍 CUERPO', bg: '#5ce8ff', color: '#07080d', size: 56, y: 680 },
+    { a: [2, '#1'], txt: '⚡ ME DIO VIDA', bg: '#ffd400', color: '#111', size: 72, y: 680 },
+    { a: [2, '#2'], txt: '👑 DIRECTORA DE LA OFICINA', bg: '#22d67e', color: '#07080d', size: 56, y: 680 },
+    { a: [4, '#1'], txt: '🍾 MUSE → JAGER', bg: '#22d67e', color: '#07080d', size: 68, y: 900 },
+    { a: [5], txt: '👤 + 🤖 + 🍾 = 3', bg: '#5ce8ff', color: '#07080d', size: 66, y: 680 },
+    { a: [6, '#2'], txt: '🎯 DEJAR SU TRABAJO', bg: '#ff2d3f', size: 64, y: 680 },
+  ],
+  zooms: [[0, 'laboratorio'], [2, 'vida'], [4, 'botella'], [6, 'trabajo', 0]],
+  pregunta: { a: [7], lineas: ['¿Lo', 'conseguirán?'], ops: ['SÍ', 'NO'], cols: ['#22d67e', '#ff2d3f'], pie: 'Responde en comentarios 👇' },
+};
