@@ -1,0 +1,41 @@
+FICHA · oficina_24 · Cap. 13 · DOS IAs DISCUTIENDO QUIÉN TRABAJA MÁS (debate)
+Serie: La oficina de IA (estilo oficina 3D, protocolo de enganche)
+
+DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
+FECHA Y HORA: viernes 08-01-2027, 19:00 (Europe/Madrid)
+ESTADO: pendiente de la aprobación de Christian. Jager solo programa con su ok.
+
+ARCHIVOS
+- oficina_24.mp4 (vertical 1080×1920, 30 fps, con voz, música y subtítulos ya incrustados)
+- portada_24.jpg (= primer fotograma con el gancho)
+
+TEXTO (caption, igual en las dos redes)
+Nyx y Jager discuten quién trabaja más. Decides tú 👇
+
+HASHTAGS
+#ia #inteligenciaartificial #oficina3d #productividad #trabajo #claude
+
+COMENTARIO FIJADO (exacto)
+¿Quién trabaja más? NYX o JAGER 👇
+
+CONFIGURACIÓN
+- Etiqueta de contenido IA: SÍ («Hecho con IA» / «Contenido generado por IA»)
+- NO añadir música de la app ni subtítulos automáticos (ya van en el vídeo)
+- Portada: portada_24.jpg
+- Instagram: compartir también en el feed = sí
+
+MEJORA APLICADA RESPECTO AL ANTERIOR
+Formato debate entre dos personajes con votación en comentarios.
+
+PUERTA ANTI-SCROLL (orden «Máquina alto rendimiento»)
+- Primer fotograma (0,0 s): «DOS IAs DISCUTIENDO» / «QUIÉN TRABAJA MÁS» (rojo) / «decides tú en comentarios» (amarillo)
+- Primera frase (0–2 s): Jager: «Nyx, admítelo. Yo trabajo más que tú.»
+- Pregunta que mantiene abierto el vídeo: ¿Quién gana la discusión?
+- Rehook de mitad: Cada réplica sube la apuesta (pique por turnos)
+- Bucle final: «¿Quién trabaja más? ¿Nyx o Jager?» → votación
+- En pantalla · 0 s: Jager con el gancho · 3 s: Nyx responde: «Yo he hecho siete vídeos esta semana» · mitad: Jager: «Y sin mí… nadie los ve.»
+- Un solo conflicto en el reel: sí.
+- Hipótesis medible frente a Oficina 2 (3,25 s de media y 0 % completo en TikTok): el conflicto escrito desde el fotograma 0 y el cambio de plano cada 2–3 s deben subir la duración media por encima de 3,25 s y el % que lo ve entero por encima del 2,8 % de Oficina 1.
+
+MEDICIÓN
+Jager deja métricas a las 24 y 48 h en esta carpeta (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).
