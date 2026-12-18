@@ -9,3 +9,4 @@ reels/**/*.jpg
 reels/**/*.png
 reels/__pycache__/
 reels/*/reel.orig.js
+reels/**/fin.txt

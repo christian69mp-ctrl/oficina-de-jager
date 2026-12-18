@@ -1,0 +1,31 @@
+FICHA · oficina_14 · Cap. 3 · TUS ÓRDENES TE FRENAN (compartible)
+Serie: La oficina de IA (estilo nuevo, protocolo de enganche)
+
+DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
+FECHA Y HORA: martes 29-12-2026, 19:00 (Europe/Madrid)
+ESTADO: pendiente de la aprobación de Christian. Jager solo programa con su ok.
+
+ARCHIVOS
+- oficina_14.mp4 (vertical 1080×1920, 30 fps, con voz, música y subtítulos ya incrustados)
+- portada_14.jpg (= primer fotograma con el gancho)
+
+TEXTO (caption, igual en las dos redes)
+«Hazme algo viral» no es una orden 🙃 Qué, para quién y para cuándo. Mándaselo a tu jefe.
+
+HASHTAGS
+#ia #inteligenciaartificial #oficina3d #productividad #trabajo #claude
+
+COMENTARIO FIJADO (exacto)
+¿Tu jefe da órdenes claras? SÍ o NO 👇
+
+CONFIGURACIÓN
+- Etiqueta de contenido IA: SÍ («Hecho con IA» / «Contenido generado por IA»)
+- NO añadir música de la app ni subtítulos automáticos (ya van en el vídeo)
+- Portada: portada_14.jpg
+- Instagram: compartir también en el feed = sí
+
+MEJORA APLICADA RESPECTO AL ANTERIOR
+Pieza compartible («mándaselo a tu jefe») con antes/después visible: orden vaga tachada → orden clara en checklist de 3 puntos.
+
+MEDICIÓN
+Jager deja métricas a las 24 y 48 h en esta carpeta (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).

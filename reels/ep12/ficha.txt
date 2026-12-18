@@ -1,0 +1,31 @@
+FICHA · oficina_12 · Cap. 1 · NO TRABAJAN SOLAS
+Serie: La oficina de IA (estilo nuevo, protocolo de enganche)
+
+DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
+FECHA Y HORA: domingo 27-12-2026, 19:00 (Europe/Madrid)
+ESTADO: pendiente de la aprobación de Christian. Jager solo programa con su ok.
+
+ARCHIVOS
+- oficina_12.mp4 (vertical 1080×1920, 30 fps, con voz, música y subtítulos ya incrustados)
+- portada_12.jpg (= primer fotograma con el gancho)
+
+TEXTO (caption, igual en las dos redes)
+Mis IAs no trabajan solas 👀 Cada vídeo pasa por 4 mesas… y el último sí lo da una persona. ¿Dejarías publicar a una IA sin revisar?
+
+HASHTAGS
+#ia #inteligenciaartificial #oficina3d #productividad #trabajo #claude
+
+COMENTARIO FIJADO (exacto)
+¿Dejarías publicar a una IA sin revisar? SÍ o NO 👇
+
+CONFIGURACIÓN
+- Etiqueta de contenido IA: SÍ («Hecho con IA» / «Contenido generado por IA»)
+- NO añadir música de la app ni subtítulos automáticos (ya van en el vídeo)
+- Portada: portada_12.jpg
+- Instagram: compartir también en el feed = sí
+
+MEJORA APLICADA RESPECTO AL ANTERIOR
+Primer reel del estilo nuevo: gancho de negación en el segundo 0 (texto blanco/rojo + promesa amarilla, Nyx saludando en el primer fotograma), cambio de plano cada 2–3 s, subtítulos palabra a palabra y cierre en bucle. El reel 1 perdía a la mayoría en el segundo 1 (2,8 % completo).
+
+MEDICIÓN
+Jager deja métricas a las 24 y 48 h en esta carpeta (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).

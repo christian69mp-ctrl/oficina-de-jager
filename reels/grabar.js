@@ -24,10 +24,12 @@ srv.listen(0, async () => {
   await p.waitForFunction(() => (!__r.nyx3d || __r.nyx3d.root) && window.__antiParpadeo != null && Object.values(__r.agents).every(a => a.c.rig), null, { timeout: 240000, polling: 1000 }).catch(() => console.log('aviso: personajes 3D sin cargar del todo'));
   await p.addScriptTag({ path: path.join(PL, 'ctl.js') });
   await p.evaluate(tl => { window.__TL = tl; }, JSON.parse(fs.readFileSync(path.join(D, 'timeline.json'))));
-  await p.addScriptTag({ path: path.join(D, 'reel.js') });
+  if (fs.existsSync(path.join(D, 'guion.js'))) { await p.addScriptTag({ path: path.join(D, 'guion.js') }); await p.addScriptTag({ path: path.join(__dirname, 'estilo2', 'motor.js') }); }
+  else await p.addScriptTag({ path: path.join(D, 'reel.js') });
   await p.evaluate(async () => { await document.fonts.load('900 80px "Inter Display"'); await document.fonts.load('800 40px "JetBrains Mono"'); await document.fonts.load('80px "Noto Color Emoji"'); __P.work(Object.keys(__r.agents)); for (let i = 0; i < 45; i++) __step(33.3); });
   const info = await p.evaluate(() => ({ FIN: __REEL.FIN, EV: __REEL.EV }));
   fs.writeFileSync(path.join(D, 'eventos.json'), JSON.stringify(info.EV));
+  fs.writeFileSync(path.join(D, 'fin.txt'), String(info.FIN));
   const desde = +desdeS, hasta = hastaS ? +hastaS : info.FIN;
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', path.join(D, salida)], { stdio: ['pipe', 'inherit', 'inherit'] });
   const n0 = Math.round(desde * fps), n1 = Math.round(hasta * fps), t0 = Date.now();

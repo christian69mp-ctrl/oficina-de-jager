@@ -1,0 +1,31 @@
+FICHA · oficina_15 · Cap. 4 · YO NO PUBLICO NADA
+Serie: La oficina de IA (estilo nuevo, protocolo de enganche)
+
+DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
+FECHA Y HORA: miércoles 30-12-2026, 19:00 (Europe/Madrid)
+ESTADO: pendiente de la aprobación de Christian. Jager solo programa con su ok.
+
+ARCHIVOS
+- oficina_15.mp4 (vertical 1080×1920, 30 fps, con voz, música y subtítulos ya incrustados)
+- portada_15.jpg (= primer fotograma con el gancho)
+
+TEXTO (caption, igual en las dos redes)
+Yo no publico nada. Lo hace él, desde la azotea 🍾 Y sin el ok del jefe, él tampoco.
+
+HASHTAGS
+#ia #inteligenciaartificial #oficina3d #productividad #trabajo #claude
+
+COMENTARIO FIJADO (exacto)
+¿Le darías a una IA las llaves de tus redes? SÍ o NO 👇
+
+CONFIGURACIÓN
+- Etiqueta de contenido IA: SÍ («Hecho con IA» / «Contenido generado por IA»)
+- NO añadir música de la app ni subtítulos automáticos (ya van en el vídeo)
+- Portada: portada_15.jpg
+- Instagram: compartir también en el feed = sí
+
+MEJORA APLICADA RESPECTO AL ANTERIOR
+Presentamos a Jager con voz propia y el mecanismo enseñado en pantalla (texto, portada y hora → subida → espera del ok). Un solo conflicto: quién publica.
+
+MEDICIÓN
+Jager deja métricas a las 24 y 48 h en esta carpeta (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).

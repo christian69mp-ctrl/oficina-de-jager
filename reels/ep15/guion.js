@@ -1,0 +1,33 @@
+// Cap. 4 · «YO NO PUBLICO NADA» — lo hace Jager, y solo con el ok del jefe
+window.__G = {
+  cap: 4, hora: 22.6,
+  gancho: { l1: 'YO NO PUBLICO', l2: 'NADA', promesa: 'lo hace él', rojoEn: [1, 'nada'], s1: 124, s2: 230 },
+  rojas: ['nada', 'tampoco'], amarillas: ['jager', 'azotea', 'texto', 'portada', 'hora', 'jefe', 'llaves'],
+  planos: [
+    { a: 0, cam: { tipo: 'nyx', a0: .05, a1: .15, d0: 3.3, d1: 2.9, h0: 2.0, h1: 1.95, ty: 2.05, fov: 44, lx: .3 } },
+    { a: [1, '#1'], cam: { tipo: 'jager', a0: -.9, a1: -.7, d0: 9, d1: 7, h0: 3.2, h1: 2.6 } },
+    { a: [2], cam: { tipo: 'libre', nivel: 'edificio', p0: [-14, 13, 26], p1: [-6, 13.5, 17], g0: [6, 9, -1.6], fov0: 44, fov1: 40 } },
+    { a: [2, '#1'], cam: { tipo: 'jager', a0: -.5, a1: -.4, d0: 5.2, d1: 4.2 } },
+    { a: [3], cam: { tipo: 'jager', a0: -.25, a1: -.15, d0: 3.4, d1: 3.0, h0: 1.5, h1: 1.45 } },
+    { a: [4], cam: { tipo: 'nyx', a0: .5, a1: .4, d0: 2.8, d1: 2.5 } },
+    { a: [4, '#1'], cam: { tipo: 'libre', p0: [11.5, 6.8, 12.5], p1: [12, 5.6, 10], g0: [12, .8, 0], fov0: 54, fov1: 50 } },
+    { a: [5], cam: { tipo: 'jager', a0: .5, a1: .35, d0: 5, d1: 4.2, h0: 2.2, h1: 1.8 } },
+    { a: [5, '#1'], cam: { tipo: 'jager', a0: -.7, a1: -.6, d0: 3.6, d1: 3.2 } },
+    { a: [6], cam: { tipo: 'jager', a0: -.1, a1: -.05, d0: 3.0, d1: 2.6, h0: 1.45, h1: 1.4 } },
+    { a: [6, '#1'], cam: { tipo: 'jager', a0: .25, a1: .2, d0: 2.6, d1: 2.4, h0: 1.4, h1: 1.4 } },
+    { a: [7], cam: { tipo: 'nyx', a0: -.2, a1: .1, d0: 4.0, d1: 3.6 } },
+  ],
+  tarjetas: [
+    { a: [2], txt: '🏙️ LA AZOTEA', size: 70, y: 700 },
+    { a: [2, '#1'], txt: '🍾 SE LLAMA JAGER', bg: '#22d67e', color: '#07080d', size: 74, y: 700 },
+    { a: [4, 'texto'], txt: '📝 TEXTO', size: 60, y: 560, x: -250, b: [5] },
+    { a: [4, 'portada'], txt: '🖼️ PORTADA', size: 60, y: 680, x: 0, b: [5] },
+    { a: [4, 'hora'], txt: '⏰ HORA', size: 60, y: 800, x: 250, b: [5] },
+    { a: [5], txt: '📲 SE SUBE A CADA RED', bg: '#22d67e', color: '#07080d', size: 62, y: 700 },
+    { a: [5, '#1'], txt: '⏰ JUSTO A SU HORA', bg: '#ffd400', color: '#111', size: 70, y: 700 },
+    { a: [6], txt: '🔒 SIN EL OK DEL JEFE…', bg: '#ffd400', color: '#111', size: 62, y: 680 },
+    { a: [6, '#1'], txt: '🚫 NO SE PUBLICA', bg: '#ff2d3f', size: 80, y: 680 },
+  ],
+  zooms: [[1, 'nada'], [6, 'tampoco']],
+  pregunta: { a: [7], lineas: ['¿Le darías a una IA', 'las llaves', 'de tus redes?'] },
+};
