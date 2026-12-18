@@ -10,3 +10,4 @@ reels/**/*.png
 reels/__pycache__/
 reels/*/reel.orig.js
 reels/**/fin.txt
+reels/**/voz
