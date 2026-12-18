@@ -1,0 +1,8 @@
+# Cap. 12 · jue 07-01-2027 · ESTILO C (chat) · LISTA 3 SEÑALES DE QUE TU IA FALLA (guardable)
+# GANCHO: «TU IA NO AVISA» / «CUANDO FALLA» · promesa: «la tercera es la peligrosa»
+N: Tu IA no te avisa cuando falla. / Te deja pistas.
+N: Uno. / Todo lo que le das / le parece perfecto.
+N: Dos. / Nunca te pregunta nada.
+N: Y tres, la peligrosa. / Te da una cifra exacta… / sin decir de dónde sale.
+N: Si ves las tres… / no publiques nada.
+N: Guárdalo. / ¿Te ha pasado alguna? / Sí o no.
