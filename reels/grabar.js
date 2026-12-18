@@ -26,6 +26,7 @@ srv.listen(0, async () => {
   await p.evaluate(tl => { window.__TL = tl; }, JSON.parse(fs.readFileSync(path.join(D, 'timeline.json'))));
   if (fs.existsSync(path.join(D, 'guion.js'))) { await p.addScriptTag({ path: path.join(D, 'guion.js') }); await p.addScriptTag({ path: path.join(__dirname, 'estilo2', 'motor.js') }); }
   else await p.addScriptTag({ path: path.join(D, 'reel.js') });
+  await p.evaluate(() => window.__precarga || null);
   await p.evaluate(async () => { await document.fonts.load('900 80px "Inter Display"'); await document.fonts.load('800 40px "JetBrains Mono"'); await document.fonts.load('80px "Noto Color Emoji"'); __P.work(Object.keys(__r.agents)); for (let i = 0; i < 45; i++) __step(33.3); });
   const info = await p.evaluate(() => ({ FIN: __REEL.FIN, EV: __REEL.EV }));
   fs.writeFileSync(path.join(D, 'eventos.json'), JSON.stringify(info.EV));

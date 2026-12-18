@@ -49,7 +49,7 @@
   function camara(t) {
     const tc = t > FIN - LOOP ? t - (FIN - LOOP) : t; // bucle: el final vuelve al primer plano
     const p = PL.find(p => tc >= p.t0 && tc < p.t1) || PL[PL.length - 1];
-    const c = camPlano(p, tc);
+    const c = camPlano(p, tc); if (p.estudio === false) c.estudio = false;
     // golpe de zoom en las palabras marcadas
     for (const z of ZOOMS) { const k = lin(t, z, z + .5); if (k > 0 && k < 1) c.fov *= 1 - .08 * Math.sin(Math.PI * k) ; }
     return c;
@@ -162,7 +162,33 @@
   }
   // ---- helpers para dibujos propios del episodio ----
   function proy(v3) { const v = v3.clone(); v.project(__r.camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H, v.z < 1]; }
-  const h = { W, H, txt, pill, rrect, lin, eout, eio, back, hash, at, T, E, pw, env, proy, V3, ROJO, AMAR, CIAN, VERDE, OSCURO, F, agentePos };
+  const IMG = {}; window.__precarga = Promise.all((G.imagenes || []).map(src => new Promise(ok => { const im = new Image(); im.onload = () => ok(); im.onerror = () => { console.warn('sin imagen', src); ok(); }; im.src = src; IMG[src] = im; })));
+  const h = { W, H, txt, pill, rrect, lin, eout, eio, back, hash, at, T, E, pw, env, proy, V3, ROJO, AMAR, CIAN, VERDE, OSCURO, F, agentePos, IMG, habla, FIN, LOOP, TL };
+  // ---- estilo ESTUDIO: Nyx sola sobre fondo oscuro (cúpula alrededor del estrado) ----
+  let EST = null;
+  function estudio(c) {
+    if (!G.estudio) return; const T3 = __r.THREE;
+    if (!EST) {
+      const o = G.estudio, cv = Object.assign(document.createElement('canvas'), { width: 64, height: 512 }), q = cv.getContext('2d');
+      const gr = q.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, o.arriba || '#05060a'); gr.addColorStop(.5, o.medio || '#141a2e'); gr.addColorStop(1, o.abajo || '#020203'); q.fillStyle = gr; q.fillRect(0, 0, 64, 512);
+      const tx = new T3.CanvasTexture(cv); tx.colorSpace = T3.SRGBColorSpace;
+      EST = new T3.Group();
+      const esf = new T3.Mesh(new T3.SphereGeometry(o.r || 4.6, 48, 32), new T3.MeshBasicMaterial({ map: tx, side: T3.BackSide, toneMapped: false, fog: false }));
+      esf.position.y = 1.5; EST.add(esf);
+      const suelo = new T3.Mesh(new T3.CircleGeometry(o.r || 4.6, 48), new T3.MeshStandardMaterial({ color: 0x050507, roughness: .35, metalness: .6 }));
+      suelo.rotation.x = -Math.PI / 2; suelo.position.y = .02; EST.add(suelo);
+      const l1 = new T3.PointLight(new T3.Color(o.luz || '#ff2d3f'), o.fuerza || 18, 7); l1.position.set(-1.6, 2.4, -1.2); EST.add(l1);
+      const l2 = new T3.PointLight(new T3.Color(o.luz2 || '#5ce8ff'), (o.fuerza || 18) * .8, 7); l2.position.set(1.7, 2.1, -1.0); EST.add(l2);
+      const l3 = new T3.PointLight(0xffffff, (o.fuerza || 18) * .5, 6); l3.position.set(0, 2.2, 2.2); EST.add(l3);
+      __r.scene.add(EST);
+    }
+    const n = __r.nyx3d, M = (n && n.mov) || { x: 0, z: 0 }, on = c.estudio !== false;
+    EST.position.set(M.x, 0, -4.8 + M.z); EST.visible = on;
+    // esconder todo lo que no sea Nyx, luces o el estudio (y devolverlo al salir)
+    if (!EST.ocultos) { EST.ocultos = []; let o = n && n.root;
+      while (o && o.parent) { for (const h of o.parent.children) if (h !== o && h !== EST && !h.isLight && h.visible) EST.ocultos.push(h); o = o.parent; } }
+    for (const h of EST.ocultos) h.visible = !on;
+  }
   // ---------- FOTOGRAMA ----------
   window.__desfase = ((G.hora ?? 22.4) - 7.6) * 3600000; let luz = false;
   const HORAS = (G.horas || []).map(([r, v]) => [at(r), v]); let horaAct = G.hora ?? 22.4;
@@ -171,11 +197,19 @@
     render(t, dt) {
       if (!luz) { luz = true; if (__r.luzDia) __r.luzDia(); if (window.__jager) window.__jager.g.visible = true; }
       if (HORAS.length) { let hh = G.hora ?? 22.4; for (const [tt, v] of HORAS) if (t >= tt) hh = v; if (hh !== horaAct) { horaAct = hh; window.__desfase = (hh - 7.6) * 3600000; if (__r.luzDia) __r.luzDia(); } }
-      const c = camara(t);
-      __P.nivel(c.nivel); window.__sinTags = true;
-      __P.cam(c.pos, c.tg, c.fov, 0);
-      agentes(t); window.__antiNyx();
-      const x = __P.frame(dt * 1000);
+      let x;
+      if (G.solo2d) { // estilo sin 3D: todo dibujado en 2D (mucho más rápido)
+        const cv = __P.out || (__P.out = Object.assign(document.createElement('canvas'), { width: W, height: H }));
+        x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.filter = 'none';
+        G.fondo(x, t, h);
+      } else {
+        const c = camara(t);
+        __P.nivel(c.nivel); window.__sinTags = true;
+        estudio(c);
+        __P.cam(c.pos, c.tg, c.fov, 0);
+        agentes(t); window.__antiNyx();
+        x = __P.frame(dt * 1000);
+      }
       // contraste para que salten personaje y texto
       const vig = x.createRadialGradient(W / 2, H * .55, H * .25, W / 2, H * .55, H * .75); vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,.42)'); x.fillStyle = vig; x.fillRect(0, 0, W, H);
       const gb = x.createLinearGradient(0, 1150, 0, H); gb.addColorStop(0, 'rgba(0,0,0,0)'); gb.addColorStop(1, 'rgba(0,0,0,.66)'); x.fillStyle = gb; x.fillRect(0, 1150, W, H - 1150);
