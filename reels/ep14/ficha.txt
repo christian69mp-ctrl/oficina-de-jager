@@ -1,4 +1,4 @@
-FICHA · oficina_14 · Cap. 3 · TUS ÓRDENES TE FRENAN (compartible)
+FICHA · oficina_14 · Cap. 3 · 3 ERRORES DE TU IA (lista)
 Serie: La oficina de IA (estilo nuevo, protocolo de enganche)
 
 DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
@@ -10,13 +10,13 @@ ARCHIVOS
 - portada_14.jpg (= primer fotograma con el gancho)
 
 TEXTO (caption, igual en las dos redes)
-«Hazme algo viral» no es una orden 🙃 Qué, para quién y para cuándo. Mándaselo a tu jefe.
+Los 3 errores que comete tu IA. El tercero es el caro 💸 Guárdalo para revisarlo.
 
 HASHTAGS
 #ia #inteligenciaartificial #oficina3d #productividad #trabajo #claude
 
 COMENTARIO FIJADO (exacto)
-¿Tu jefe da órdenes claras? SÍ o NO 👇
+¿Tú revisas lo que te da la IA? SÍ o NO 👇
 
 CONFIGURACIÓN
 - Etiqueta de contenido IA: SÍ («Hecho con IA» / «Contenido generado por IA»)
@@ -25,7 +25,7 @@ CONFIGURACIÓN
 - Instagram: compartir también en el feed = sí
 
 MEJORA APLICADA RESPECTO AL ANTERIOR
-Pieza compartible («mándaselo a tu jefe») con antes/después visible: orden vaga tachada → orden clara en checklist de 3 puntos.
+Formato lista 1-2-3 guardable con los números visibles desde el principio y el «caro» guardado para el final (pregunta abierta hasta el último tercio).
 
 MEDICIÓN
 Jager deja métricas a las 24 y 48 h en esta carpeta (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).

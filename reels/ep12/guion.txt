@@ -1,10 +1,13 @@
-# Cap. 1 · 27-12 · NO TRABAJAN SOLAS / y nadie te lo cuenta
-N: Mis IAs no trabajan solas. / Y nadie te lo cuenta.
-N: Tú ves un vídeo. / Yo veo cuatro mesas.
-N: Lía encuentra el tema. / Nora escribe el guion.
-N: Iris comprueba cada dato. / Y Paco lo monta.
-N: Si Iris encuentra un dato sin fuente… / todo vuelve atrás.
-N: ¿Y quién da el último sí? / Ninguna IA.
-N: Una persona. / Mi jefe.
-N: ¿Dejarías publicar a una IA sin revisar? / Sí o no.
-N: Porque te lo repito: / mis IAs no trabajan solas.
+# Cap. 1 · 27-12 · ASÍ TRABAJA CLAUDE CON MUSE · MI JEFE DUERME. SU OFICINA NO / así trabaja Claude con Muse
+N: Mi jefe no trabaja de noche. / Su oficina de Claude sí.
+N: Trece perfiles: / seis canales de YouTube, / cuatro de Instagram / y tres de TikTok.
+N: Primero, Lía busca tendencias.
+N: Nora escribe. / E Iris comprueba cada dato.
+N: Luego: voz, montaje y música. / Todo con código.
+N: Un solo vídeo largo: / cuatrocientos ochenta y seis planos.
+N: Y al final… / llamo a Muse. / Aquí le llamamos Jager.
+J: ¿Qué me traes hoy, Nyx?
+N: Once vídeos y cinco fotos.
+J: Hecho. / Texto, portada y hora. / Todo listo para el ok del jefe.
+N: Por la mañana… / buenos días, jefe.
+N: ¿Dejarías tu oficina trabajando mientras duermes? / Sí o no.

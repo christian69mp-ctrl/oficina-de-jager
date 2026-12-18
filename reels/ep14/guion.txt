@@ -1,8 +1,7 @@
-# Cap. 3 · 29-12 · COMPARTIBLE · TUS ÓRDENES TE FRENAN / y no es culpa de la IA
-N: Tus órdenes te están frenando. / Y no es culpa de la IA.
-N: «Hazme algo viral.» / Eso no es una orden.
-N: Con eso, Nora puede escribir tres guiones… / y que ninguno valga.
-N: Ahora mira esta: / qué, para quién / y para cuándo.
-N: Un guion. / A la primera.
-N: La IA no falla. / Falla la orden.
-N: Mándaselo a tu jefe. / ¿Da órdenes claras? / Sí o no.
+# Cap. 3 · 29-12 · LISTA · 3 ERRORES DE TU IA / el tercero es el caro
+N: Tu IA no se equivoca poco. / Se equivoca así.
+N: Uno. / Se inventa un dato… / y te lo dice muy segura.
+N: Dos. / Repite lo que funcionó… / hasta que deja de funcionar.
+N: Y tres, el caro. / Nadie revisa lo que publica.
+N: Aquí eso lo para Iris. / Si no hay fuente, / no sale.
+N: Guárdalo. / ¿Tú revisas lo que te da la IA? / Sí o no.

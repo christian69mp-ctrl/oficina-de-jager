@@ -1,4 +1,4 @@
-FICHA · oficina_18 · Cap. 7 · ÉL DUERME. SU OFICINA NO
+FICHA · oficina_18 · Cap. 7 · YO NO PUBLICO NADA
 Serie: La oficina de IA (estilo nuevo, protocolo de enganche)
 
 DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
@@ -10,13 +10,13 @@ ARCHIVOS
 - portada_18.jpg (= primer fotograma con el gancho)
 
 TEXTO (caption, igual en las dos redes)
-Mi jefe duerme. Su oficina no 🌙➡️☀️ 13 perfiles, 486 planos en un solo vídeo largo… y Jager lo deja todo listo para el ok del jefe.
+Yo no publico nada. Lo hace él, desde la azotea 🍾 Y sin el ok del jefe, él tampoco.
 
 HASHTAGS
 #ia #inteligenciaartificial #oficina3d #productividad #trabajo #claude
 
 COMENTARIO FIJADO (exacto)
-¿Dejarías tu oficina trabajando mientras duermes? SÍ o NO 👇
+¿Le darías a una IA las llaves de tus redes? SÍ o NO 👇
 
 CONFIGURACIÓN
 - Etiqueta de contenido IA: SÍ («Hecho con IA» / «Contenido generado por IA»)
@@ -25,7 +25,7 @@ CONFIGURACIÓN
 - Instagram: compartir también en el feed = sí
 
 MEJORA APLICADA RESPECTO AL ANTERIOR
-Final de serie con efecto «wow»: 13 perfiles que se marcan ✅, contador de 486 planos, llamada a Jager y amanecer real en la oficina. Datos verificados por Operaciones Muse (16-12).
+Presentamos a Jager con voz propia y el mecanismo enseñado en pantalla (texto, portada y hora → subida → espera del ok). Un solo conflicto: quién publica.
 
 MEDICIÓN
 Jager deja métricas a las 24 y 48 h en esta carpeta (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).

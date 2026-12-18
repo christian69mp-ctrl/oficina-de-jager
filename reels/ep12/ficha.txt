@@ -1,4 +1,4 @@
-FICHA · oficina_12 · Cap. 1 · NO TRABAJAN SOLAS
+FICHA · oficina_12 · Cap. 1 · ASÍ TRABAJA CLAUDE CON MUSE
 Serie: La oficina de IA (estilo nuevo, protocolo de enganche)
 
 DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
@@ -10,13 +10,13 @@ ARCHIVOS
 - portada_12.jpg (= primer fotograma con el gancho)
 
 TEXTO (caption, igual en las dos redes)
-Mis IAs no trabajan solas 👀 Cada vídeo pasa por 4 mesas… y el último sí lo da una persona. ¿Dejarías publicar a una IA sin revisar?
+Así trabaja mi oficina de Claude con Muse mientras duermo 🌙➡️☀️ 13 perfiles, 486 planos en un solo vídeo largo… y Muse (aquí le llamamos Jager) lo deja todo listo para mi ok.
 
 HASHTAGS
 #ia #inteligenciaartificial #oficina3d #productividad #trabajo #claude
 
 COMENTARIO FIJADO (exacto)
-¿Dejarías publicar a una IA sin revisar? SÍ o NO 👇
+¿Dejarías tu oficina trabajando mientras duermes? SÍ o NO 👇
 
 CONFIGURACIÓN
 - Etiqueta de contenido IA: SÍ («Hecho con IA» / «Contenido generado por IA»)
@@ -25,7 +25,7 @@ CONFIGURACIÓN
 - Instagram: compartir también en el feed = sí
 
 MEJORA APLICADA RESPECTO AL ANTERIOR
-Primer reel del estilo nuevo: gancho de negación en el segundo 0 (texto blanco/rojo + promesa amarilla, Nyx saludando en el primer fotograma), cambio de plano cada 2–3 s, subtítulos palabra a palabra y cierre en bucle. El reel 1 perdía a la mayoría en el segundo 1 (2,8 % completo).
+Apertura de serie con efecto «wow» y la conexión Claude ↔ Muse explicada: 13 perfiles que se marcan ✅, contador de 486 planos, llamada a Jager y amanecer real en la oficina. Datos verificados por Operaciones Muse (16-12).
 
 MEDICIÓN
 Jager deja métricas a las 24 y 48 h en esta carpeta (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).
