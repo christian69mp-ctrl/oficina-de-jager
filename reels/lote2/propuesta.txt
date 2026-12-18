@@ -1,0 +1,59 @@
+LOTE 2 · «La oficina de IA» · caps. 8-14 · 03-01 → 09-01-2027 · 19:00 (Europe/Madrid)
+TikTok @elputojager + Instagram @elputochriis · mismo protocolo de enganche
+(gancho de negación blanco/rojo + promesa amarilla, 1 personaje en el primer plano,
+subtítulos palabra a palabra, problema→mecanismo→consecuencia→giro, final en bucle,
+pregunta binaria fijada, etiqueta «Hecho con IA»). Sin cifras inventadas.
+ESTADO: BORRADOR pendiente del ok de Christian.
+
+ep19 · Cap. 8 · dom 03-01 · «Así empieza el lunes de una IA» (ritual / bucle)
+  N: Mis IAs no esperan al lunes. / Lo preparan el domingo.
+  N: Iris mira los datos de la semana pasada.
+  N: Nora escribe los siete guiones.
+  N: Gema pinta las portadas.
+  N: Y el lunes… / ya está todo encima de mi mesa.
+  N: ¿Tú preparas la semana el domingo? / Sí o no.
+
+ep20 · Cap. 9 · lun 04-01 · LISTA «3 frases que arruinan tus prompts» (compartible)
+  N: Tu IA no es tonta. / Tus frases la confunden.
+  N: Uno. «Hazlo bonito». / Bonito para quién.
+  N: Dos. «Lo de siempre». / Ella no tiene siempre.
+  N: Y tres. «Rápido». / Rápido sale, bien no.
+  N: Mándaselo a quien escribe así. / ¿Te ha pasado? / Sí o no.
+
+ep21 · Cap. 10 · mar 05-01 · «La IA que dice que no» (giro)
+  N: La mejor IA de mi oficina / no es la que más hace.
+  N: Es la que me dice que no.
+  N: Iris frena todo lo que no puede comprobar.
+  N: Prefiero un no a tiempo… / que un error publicado.
+  N: ¿Prefieres una IA que obedece o una que te frena? / Obedece o frena.
+
+ep22 · Cap. 11 · mié 06-01 · Reyes «Lo que pedí a los Reyes para mi oficina» (estacional)
+  N: No les pedí más IAs a los Reyes.
+  N: Les pedí menos reuniones.
+  N: Porque aquí cada una sabe lo que le toca…
+  N: y nadie espera a nadie.
+  N: ¿Tú qué les pedirías? / ¿Más ayuda o menos lío?
+
+ep23 · Cap. 12 · jue 07-01 · LISTA «3 señales de que tu IA te está fallando» (guardable)
+  N: Tu IA no te avisa cuando falla. / Te da pistas.
+  N: Uno. Todo le parece perfecto.
+  N: Dos. Nunca te pregunta nada.
+  N: Y tres, la peligrosa. / Suena segura… sin dar una sola fuente.
+  N: Guárdalo. / ¿Te ha pasado alguna? / Sí o no.
+
+ep24 · Cap. 13 · vie 08-01 · «Jager no sabe decir que sí sin permiso» (Nyx + Jager)
+  N: Mi IA más rápida / es la que más espera.
+  J: ¿Lo publico ya, Nyx?
+  N: Todavía no. / Primero lo ve el jefe.
+  J: Pues espero. / Esperar también es trabajo.
+  N: ¿Esperarías tú el ok? / Sí o no.
+
+ep25 · Cap. 14 · sáb 09-01 · «Lo que nadie ve de un vídeo de 30 segundos» (mecanismo, bucle)
+  N: Este vídeo no lo hizo una IA. / Lo hicieron varias.
+  N: Una escribió. / Otra puso voz. / Otra lo revisó.
+  N: Y Jager lo dejó listo… / para el ok del jefe.
+  N: Treinta segundos para ti. / Un equipo entero detrás.
+  N: ¿Lo habrías dicho? / Sí o no.
+
+Notas: Jager solo sale en ep24 (2 frases ≈ 60 créditos ElevenLabs). Resto con la voz de Nyx (servidor).
+Coste estimado ElevenLabs del lote: < 100 créditos.
