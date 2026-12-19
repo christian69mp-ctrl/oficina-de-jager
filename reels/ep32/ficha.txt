@@ -1,0 +1,41 @@
+FICHA · oficina_32 · Cap. 21 · NO LE PIDAS QUE SEA CREATIVA
+Serie: La oficina de IA (estilo oficina 3D, protocolo de enganche)
+
+DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
+FECHA Y HORA: sábado 24-01-2027, 19:00 (Europe/Madrid)
+ESTADO: pendiente de la aprobación de Christian. Jager solo programa con su ok.
+
+ARCHIVOS
+- oficina_32.mp4 (vertical 1080×1920, 30 fps, con voz, música y subtítulos ya incrustados)
+- portada_32.jpg (= primer fotograma con el gancho)
+
+TEXTO (caption, igual en las dos redes)
+No le pidas a tu IA que sea creativa. Pídele esto 📎✏️
+
+HASHTAGS
+#ia #chatgpt #claude #creatividad #inteligenciaartificial #consejos
+
+COMENTARIO FIJADO (exacto)
+¿Lo vas a probar? SÍ o NO 👇
+
+CONFIGURACIÓN
+- Etiqueta de contenido IA: SÍ («Hecho con IA» / «Contenido generado por IA»)
+- NO añadir música de la app ni subtítulos automáticos (ya van en el vídeo)
+- Portada: portada_32.jpg
+- Instagram: compartir también en el feed = sí
+
+PUERTA ANTI-SCROLL (orden «Máquina alto rendimiento»)
+- Primer fotograma (0,0 s): «NO LE PIDAS QUE» / «SEA CREATIVA» (rojo) / «pídele esto en su lugar»
+- Primera frase (0–2 s): «No le pidas a tu IA que sea creativa.»
+- Pregunta que mantiene abierto el vídeo: ¿Qué le pido entonces?
+- Rehook de mitad: «Ejemplo, más cambio.»
+- Bucle final: «¿Lo vas a probar? Sí o no.» → vuelve al gancho
+- En pantalla · 0 s: Nyx con el gancho · 3 s: «🤷 «SÉ CREATIVO» = NADA» · mitad: «📎 + ✏️»
+- Un solo conflicto en el reel: sí.
+- Hipótesis medible: La llamada a compartir («mándaselo a quien escribe…») debe subir los compartidos frente al capítulo 21.
+
+NOTA DE VERACIDAD
+Consejo general; sin cifras.
+
+MEDICIÓN
+Jager deja métricas a las 24 y 48 h en esta carpeta (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).

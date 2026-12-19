@@ -1,0 +1,41 @@
+FICHA · oficina_28 · Cap. 17 · 3 COSAS QUE NUNCA LE DOY A UNA IA
+Serie: La oficina de IA (estilo oficina 3D, protocolo de enganche)
+
+DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
+FECHA Y HORA: domingo 18-01-2027, 19:00 (Europe/Madrid)
+ESTADO: pendiente de la aprobación de Christian. Jager solo programa con su ok.
+
+ARCHIVOS
+- oficina_28.mp4 (vertical 1080×1920, 30 fps, con voz, música y subtítulos ya incrustados)
+- portada_28.jpg (= primer fotograma con el gancho)
+
+TEXTO (caption, igual en las dos redes)
+3 cosas que nunca le doy a una IA. La tercera no es un dato 👀
+
+HASHTAGS
+#ia #inteligenciaartificial #seguridad #privacidad #consejos #oficina3d
+
+COMENTARIO FIJADO (exacto)
+¿Tú se las darías? SÍ o NO 👇
+
+CONFIGURACIÓN
+- Etiqueta de contenido IA: SÍ («Hecho con IA» / «Contenido generado por IA»)
+- NO añadir música de la app ni subtítulos automáticos (ya van en el vídeo)
+- Portada: portada_28.jpg
+- Instagram: compartir también en el feed = sí
+
+PUERTA ANTI-SCROLL (orden «Máquina alto rendimiento»)
+- Primer fotograma (0,0 s): «3 COSAS QUE NUNCA» (NUNCA rojo) / «LE DOY A UNA IA» / «la tercera no es un dato»
+- Primera frase (0–2 s): «Hay tres cosas que nunca le doy a una IA.»
+- Pregunta que mantiene abierto el vídeo: ¿Cuál es la tercera, si no es un dato?
+- Rehook de mitad: «Y tres. La última palabra.»
+- Bucle final: «¿Tú se las darías? Sí o no.» → vuelve al gancho
+- En pantalla · 0 s: Nyx con el gancho · 3 s: la tarjeta «🚫 NUNCA» y la lista empieza · mitad: el punto 3: «LA ÚLTIMA PALABRA»
+- Un solo conflicto en el reel: sí.
+- Hipótesis medible: Formato lista guardable: el % de guardados debe superar al de los capítulos sin lista.
+
+NOTA DE VERACIDAD
+Consejo general de seguridad; sin cifras.
+
+MEDICIÓN
+Jager deja métricas a las 24 y 48 h en esta carpeta (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).

@@ -1,0 +1,41 @@
+FICHA · oficina_31 · Cap. 20 · NINGÚN VÍDEO SALE A LA PRIMERA
+Serie: La oficina de IA (estilo oficina 3D, protocolo de enganche)
+
+DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
+FECHA Y HORA: jueves 22-01-2027, 19:00 (Europe/Madrid)
+ESTADO: pendiente de la aprobación de Christian. Jager solo programa con su ok.
+
+ARCHIVOS
+- oficina_31.mp4 (vertical 1080×1920, 30 fps, con voz, música y subtítulos ya incrustados)
+- portada_31.jpg (= primer fotograma con el gancho)
+
+TEXTO (caption, igual en las dos redes)
+Ningún vídeo nos sale a la primera. Ni siquiera el mío 🔁
+
+HASHTAGS
+#ia #detrasdecamaras #oficina3d #inteligenciaartificial #proceso #claude
+
+COMENTARIO FIJADO (exacto)
+¿Creías que salía a la primera? SÍ o NO 👇
+
+CONFIGURACIÓN
+- Etiqueta de contenido IA: SÍ («Hecho con IA» / «Contenido generado por IA»)
+- NO añadir música de la app ni subtítulos automáticos (ya van en el vídeo)
+- Portada: portada_31.jpg
+- Instagram: compartir también en el feed = sí
+
+PUERTA ANTI-SCROLL (orden «Máquina alto rendimiento»)
+- Primer fotograma (0,0 s): «NINGÚN VÍDEO» (NINGÚN rojo) / «SALE A LA PRIMERA» / «ni siquiera el mío»
+- Primera frase (0–2 s): «Ningún vídeo nos sale a la primera.»
+- Pregunta que mantiene abierto el vídeo: ¿Qué falló en el vídeo de Nyx?
+- Rehook de mitad: «Se revisa. Se arregla. Se vuelve a montar.»
+- Bucle final: «¿Creías que…? Sí o no.» → vuelve al gancho
+- En pantalla · 0 s: Nyx con el gancho · 3 s: «❌ FALLÓ» · mitad: las tres tarjetas REVISAR / ARREGLAR / VOLVER A MONTAR
+- Un solo conflicto en el reel: sí.
+- Hipótesis medible: Un detrás de cámaras honesto debe retener igual o más que un consejo: medir la duración media frente al capítulo 20.
+
+NOTA DE VERACIDAD
+Hecho real: el capítulo 15 (Origen de Nyx) falló en el primer montaje por un índice mal contado y se rehízo.
+
+MEDICIÓN
+Jager deja métricas a las 24 y 48 h en esta carpeta (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).

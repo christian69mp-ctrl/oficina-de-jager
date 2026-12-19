@@ -1,0 +1,41 @@
+FICHA · oficina_30 · Cap. 19 · TU IA NO SE ACUERDA DE TI
+Serie: La oficina de IA (estilo oficina 3D, protocolo de enganche)
+
+DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
+FECHA Y HORA: miércoles 21-01-2027, 19:00 (Europe/Madrid)
+ESTADO: pendiente de la aprobación de Christian. Jager solo programa con su ok.
+
+ARCHIVOS
+- oficina_30.mp4 (vertical 1080×1920, 30 fps, con voz, música y subtítulos ya incrustados)
+- portada_30.jpg (= primer fotograma con el gancho)
+
+TEXTO (caption, igual en las dos redes)
+Tu IA no se acuerda de ti como crees. Pégale estas 3 líneas 📋
+
+HASHTAGS
+#ia #chatgpt #claude #inteligenciaartificial #productividad #consejos
+
+COMENTARIO FIJADO (exacto)
+¿Lo hacías ya? SÍ o NO 👇
+
+CONFIGURACIÓN
+- Etiqueta de contenido IA: SÍ («Hecho con IA» / «Contenido generado por IA»)
+- NO añadir música de la app ni subtítulos automáticos (ya van en el vídeo)
+- Portada: portada_30.jpg
+- Instagram: compartir también en el feed = sí
+
+PUERTA ANTI-SCROLL (orden «Máquina alto rendimiento»)
+- Primer fotograma (0,0 s): «TU IA NO SE» / «ACUERDA DE TI» (rojo) / «pégale estas 3 líneas»
+- Primera frase (0–2 s): «Tu IA no se acuerda de ti como crees.»
+- Pregunta que mantiene abierto el vídeo: ¿Cuáles son las 3 líneas?
+- Rehook de mitad: «Quién eres. Para qué lo quieres. Y cómo lo quieres.»
+- Bucle final: «¿Lo hacías ya? Sí o no.» → vuelve al gancho
+- En pantalla · 0 s: Nyx con el gancho · 3 s: «0️⃣ CASI DE CERO» · mitad: la lista de 3 líneas completándose
+- Un solo conflicto en el reel: sí.
+- Hipótesis medible: El consejo práctico copiable debe dar más guardados y compartidos que el capítulo 19.
+
+NOTA DE VERACIDAD
+Formulado como «como crees» y «casi de cero» porque algunas herramientas tienen memoria; no se afirma nada absoluto.
+
+MEDICIÓN
+Jager deja métricas a las 24 y 48 h en esta carpeta (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).

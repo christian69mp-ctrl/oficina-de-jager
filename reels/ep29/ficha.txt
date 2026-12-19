@@ -1,0 +1,41 @@
+FICHA · oficina_29 · Cap. 18 · MI IA QUIERE PUBLICAR SIN PERMISO
+Serie: La oficina de IA (estilo oficina 3D, protocolo de enganche)
+
+DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
+FECHA Y HORA: martes 20-01-2027, 19:00 (Europe/Madrid)
+ESTADO: pendiente de la aprobación de Christian. Jager solo programa con su ok.
+
+ARCHIVOS
+- oficina_29.mp4 (vertical 1080×1920, 30 fps, con voz, música y subtítulos ya incrustados)
+- portada_29.jpg (= primer fotograma con el gancho)
+
+TEXTO (caption, igual en las dos redes)
+Mi IA quiere publicar sin permiso… y no la dejo 🛑
+
+HASHTAGS
+#ia #inteligenciaartificial #debate #oficina3d #automatizacion #claude
+
+COMENTARIO FIJADO (exacto)
+¿Le dejarías publicar sin permiso? SÍ o NO 👇
+
+CONFIGURACIÓN
+- Etiqueta de contenido IA: SÍ («Hecho con IA» / «Contenido generado por IA»)
+- NO añadir música de la app ni subtítulos automáticos (ya van en el vídeo)
+- Portada: portada_29.jpg
+- Instagram: compartir también en el feed = sí
+
+PUERTA ANTI-SCROLL (orden «Máquina alto rendimiento»)
+- Primer fotograma (0,0 s): Jager con «MI IA QUIERE» / «PUBLICAR SIN PERMISO» (rojo) / «y no la dejo»
+- Primera frase (0–2 s): «Nyx, déjame publicar solo. Iría el doble de rápido.»
+- Pregunta que mantiene abierto el vídeo: ¿Gana Jager o gana Nyx?
+- Rehook de mitad: «Lo que sale, ya lo ha visto alguien.»
+- Bucle final: «¿Le dejarías publicar sin permiso? Sí o no.» → vuelve a Jager pidiendo publicar
+- En pantalla · 0 s: Jager pidiendo publicar solo · 3 s: Nyx: «¿Y si sale un error?» + «🛑 ¿QUIÉN LO PARA?» · mitad: Nyx: «ya lo ha visto alguien»
+- Un solo conflicto en el reel: sí.
+- Hipótesis medible: El debate con pregunta polarizada debe dar más comentarios por vista que el capítulo 13 (otro debate).
+
+NOTA DE VERACIDAD
+Refleja la norma real de la oficina: nada se publica sin el OK de Christian.
+
+MEDICIÓN
+Jager deja métricas a las 24 y 48 h en esta carpeta (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).

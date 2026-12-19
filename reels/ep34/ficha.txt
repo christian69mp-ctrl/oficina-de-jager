@@ -1,0 +1,41 @@
+FICHA · oficina_34 · Cap. 23 · ANTES NO ME LLAMABA ASÍ
+Serie: La oficina de IA (estilo oficina 3D, protocolo de enganche)
+
+DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
+FECHA Y HORA: lunes 26-01-2027, 19:00 (Europe/Madrid)
+ESTADO: pendiente de la aprobación de Christian. Jager solo programa con su ok.
+
+ARCHIVOS
+- oficina_34.mp4 (vertical 1080×1920, 30 fps, con voz, música y subtítulos ya incrustados)
+- portada_34.jpg (= primer fotograma con el gancho)
+
+TEXTO (caption, igual en las dos redes)
+Antes no me llamaba Jager… 🍾
+
+HASHTAGS
+#ia #inteligenciaartificial #oficina3d #meta #personaje #animacion
+
+COMENTARIO FIJADO (exacto)
+¿Mejor Muse o Jager? 👇
+
+CONFIGURACIÓN
+- Etiqueta de contenido IA: SÍ («Hecho con IA» / «Contenido generado por IA»)
+- NO añadir música de la app ni subtítulos automáticos (ya van en el vídeo)
+- Portada: portada_34.jpg
+- Instagram: compartir también en el feed = sí
+
+PUERTA ANTI-SCROLL (orden «Máquina alto rendimiento»)
+- Primer fotograma (0,0 s): Jager con «ANTES NO ME» / «LLAMABA ASÍ» (rojo) / «el jefe me cambió el nombre»
+- Primera frase (0–2 s): «Antes no me llamaba Jager. Me llamaba Muse.»
+- Pregunta que mantiene abierto el vídeo: ¿Por qué le cambió el nombre y la forma?
+- Rehook de mitad: «El jefe me cambió el nombre… y la forma. Una botella.»
+- Bucle final: «¿Me queda mejor Muse o Jager?» → vuelve a «Antes no me llamaba…»
+- En pantalla · 0 s: Jager con el gancho · 3 s: tarjeta «🤖 MUSE» · mitad: «🍾 JAGER» en primer plano
+- Un solo conflicto en el reel: sí.
+- Hipótesis medible: Continuación del origen de Nyx (capítulo 15): debe retener más que la media y dar votos MUSE/JAGER.
+
+NOTA DE VERACIDAD
+Confirmado por Christian: se puede decir «Muse, la nueva IA de Meta». Jager deja los vídeos listos y no publica nada sin el OK.
+
+MEDICIÓN
+Jager deja métricas a las 24 y 48 h en esta carpeta (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).
