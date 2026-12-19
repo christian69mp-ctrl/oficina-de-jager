@@ -1,0 +1,30 @@
+// Cap. 20 · NINGÚN VÍDEO SALE A LA PRIMERA — detrás de cámaras real (ep26 falló al montarlo)
+window.__G = {
+  cap: 20, hora: 23.0,
+  gancho: { l1: 'NINGÚN VÍDEO', l2: 'SALE A LA PRIMERA', promesa: 'ni siquiera el mío', rojoEn: [0, 'ningún'], s1: 104, s2: 110 },
+  rojas: ['ningún', 'falló', 'arrancó'], amarillas: ['primera', 'origen', 'número', 'revisa', 'arregla', 'montar', 'pasó'],
+  planos: [
+    { a: 0, cam: { tipo: 'nyx', a0: .05, a1: .15, d0: 3.3, d1: 2.9, h0: 2.0, h1: 1.95, ty: 2.05, fov: 44, lx: .3 } },
+    { a: [2], cam: { tipo: 'nyx', a0: -0.4, a1: -0.3, d0: 2.0, d1: 1.8, ty: 1.75 } },
+    { a: [2, '#1'], cam: { tipo: 'agente', id: 'tito' } },
+    { a: [3], cam: { tipo: 'agente', id: 'paco' } },
+    { a: [3, '#1'], cam: { tipo: 'nyx', a0: 0.5, a1: 0.4, d0: 2.4, d1: 2.2 } },
+    { a: [4], cam: { tipo: 'agente', id: 'iris', d0: 1.7, d1: 1.4, s0: -.3, s1: -.2, h0: 1.85, h1: 1.8 } },
+    { a: [4, '#1'], cam: { tipo: 'agente', id: 'rui' } },
+    { a: [4, '#2'], cam: { tipo: 'libre', p0: [-3, 21, 13], p1: [1.5, 17.5, 11], g0: [0, 0, -.5], fov0: 56, fov1: 52 } },
+    { a: [5], cam: { tipo: 'nyx', a0: 0.1, a1: 0.15, d0: 2.3, d1: 2.0, ty: 1.75 } },
+    { a: [5, '#1'], cam: { tipo: 'jager', a0: -0.1, a1: -0.05, d0: 2.8, d1: 2.5, h0: 1.45, h1: 1.4 } },
+    { a: [6], cam: { tipo: 'nyx', a0: -0.2, a1: 0.1, d0: 4.0, d1: 3.6 } },
+  ],
+  tarjetas: [
+    { a: [2, '#1'], txt: '❌ FALLÓ', size: 90, y: 680, bg: '#ff2d3f' },
+    { a: [3], txt: '🔢 1 NÚMERO MAL', size: 72, y: 660 },
+    { a: [3, '#1'], txt: '⛔ NO ARRANCÓ', size: 76, y: 680, bg: '#ff2d3f' },
+    { a: [4], txt: '🔎 REVISAR', size: 62, y: 600, b: [5], bg: '#5ce8ff', color: '#07080d' },
+    { a: [4, '#1'], txt: '🛠️ ARREGLAR', size: 62, y: 720, b: [5], bg: '#ffd400', color: '#111' },
+    { a: [4, '#2'], txt: '🔁 VOLVER A MONTAR', size: 62, y: 840, b: [5], bg: '#22d67e', color: '#07080d' },
+    { a: [5, '#1'], txt: '✅ LA QUE PASÓ', size: 72, y: 680, bg: '#22d67e', color: '#07080d' },
+  ],
+  zooms: [[2, 'falló'], [3, 'arrancó'], [5, 'pasó', 0]],
+  pregunta: { a: [6], lineas: ['¿Creías que salía', 'a la primera?'] },
+};

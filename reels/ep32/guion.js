@@ -1,0 +1,30 @@
+// Cap. 21 · NO LE PIDAS QUE SEA CREATIVA — ejemplo + cambio (compartible)
+window.__G = {
+  cap: 21, hora: 21.8,
+  gancho: { l1: 'NO LE PIDAS QUE', l2: 'SEA CREATIVA', promesa: 'pídele esto en su lugar', rojoEn: [1, 'creativa'], s1: 96, s2: 120 },
+  rojas: ['nada', 'siempre', 'típico'], amarillas: ['ejemplo', 'cambiar', 'cambio', 'tuyo', 'creativo'],
+  planos: [
+    { a: 0, cam: { tipo: 'nyx', a0: .05, a1: .15, d0: 3.3, d1: 2.9, h0: 2.0, h1: 1.95, ty: 2.05, fov: 44, lx: .3 } },
+    { a: [2], cam: { tipo: 'agente', id: 'lia' } },
+    { a: [2, '#1'], cam: { tipo: 'nyx', a0: -0.4, a1: -0.3, d0: 2.0, d1: 1.8, ty: 1.75 } },
+    { a: [3], cam: { tipo: 'agente', id: 'nora' } },
+    { a: [3, '#1'], cam: { tipo: 'agente', id: 'gema' } },
+    { a: [4], cam: { tipo: 'nyx', a0: 0.4, a1: 0.3, d0: 2.2, d1: 2.0, ty: 1.75 } },
+    { a: [4, '#1'], cam: { tipo: 'libre', p0: [11.5, 6.8, 12.5], p1: [12, 5.6, 10], g0: [12, .8, 0], fov0: 54, fov1: 50 } },
+    { a: [5], cam: { tipo: 'agente', id: 'iris', d0: 1.7, d1: 1.4, s0: -.3, s1: -.2, h0: 1.85, h1: 1.8 } },
+    { a: [5, '#1'], cam: { tipo: 'nyx', a0: 0.1, a1: 0.15, d0: 2.3, d1: 2.0, ty: 1.75 } },
+    { a: [6], cam: { tipo: 'jager', a0: -0.1, a1: -0.05, d0: 2.8, d1: 2.5, h0: 1.45, h1: 1.4 } },
+    { a: [6, '#1'], cam: { tipo: 'nyx', a0: -0.2, a1: 0.1, d0: 4.0, d1: 3.6 } },
+  ],
+  tarjetas: [
+    { a: [2], txt: '🤷 «SÉ CREATIVO» = NADA', size: 56, y: 680, bg: '#ff2d3f' },
+    { a: [2, '#1'], txt: '😴 LO DE SIEMPRE', size: 70, y: 680 },
+    { a: [3], txt: '📎 UN EJEMPLO', size: 76, y: 640, b: [4, '#1'], bg: '#5ce8ff', color: '#07080d' },
+    { a: [4], txt: '✏️ QUÉ CAMBIAR', size: 76, y: 780, b: [4, '#1'], bg: '#ffd400', color: '#111' },
+    { a: [4, '#1'], txt: '📎 + ✏️', size: 96, y: 680 },
+    { a: [5], txt: '✨ ALGO TUYO', size: 78, y: 640, bg: '#22d67e', color: '#07080d' },
+    { a: [5, '#1'], txt: '🚫 NO TÍPICO', size: 70, y: 780, bg: '#ff2d3f' },
+  ],
+  zooms: [[2, 'nada'], [4, 'cambio'], [5, 'tuyo', 0]],
+  pregunta: { a: [6, '#1'], lineas: ['¿Lo vas a', 'probar?'] },
+};

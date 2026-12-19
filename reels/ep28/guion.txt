@@ -1,0 +1,8 @@
+# Cap. 17 · dom 18-01-2027 · ESTILO C (chat) · LISTA (guardable) · 3 COSAS QUE NUNCA LE DOY A UNA IA
+# GANCHO: «3 COSAS QUE NUNCA» / «LE DOY A UNA IA» · promesa: «la tercera no es un dato»
+N: Hay tres cosas / que nunca le doy a una IA.
+N: Uno. / Mis contraseñas.
+N: Dos. / Los datos de mi banco.
+N: Y tres. / La última palabra.
+N: Ella propone. / Yo decido.
+N: Guárdalo. / ¿Tú se las darías? / Sí o no.
