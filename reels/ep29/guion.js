@@ -17,7 +17,7 @@ window.__G = {
     { a: [6, '#2'], cam: { tipo: 'nyx', a0: -0.2, a1: 0.1, d0: 4.0, d1: 3.6 } },
   ],
   tarjetas: [
-    { a: [1, '#1'], txt: '⚡ x2 MÁS RÁPIDO', size: 68, y: 900, bg: '#22d67e', color: '#07080d' },
+    { a: [1, '#1'], txt: '⚡ «¡MÁS RÁPIDO!»', size: 68, y: 900, bg: '#22d67e', color: '#07080d' },
     { a: [2, '#1'], txt: '🛑 ¿QUIÉN LO PARA?', size: 68, y: 680, bg: '#ff2d3f' },
     { a: [3, '#1'], txt: '🙈 «NADIE SE ENTERA»', size: 60, y: 680 },
     { a: [4, '#1'], txt: '👀 YA LO HA VISTO ALGUIEN', size: 54, y: 680, bg: '#ff2d3f' },
