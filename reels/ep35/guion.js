@@ -4,7 +4,7 @@ window.__G = {
   gancho: { l1: 'NO SE LO ENSEÑES', l2: 'AL DEL «MAÑANA LO HAGO»', promesa: 'aquí no hay mañana', rojoEn: [1, '#1'], s1: 104, s2: 92 },
   rojas: ['mañana'], amarillas: ['existe', 'mírame', 'listo', 'mándaselo', 'hoy'],
   planos: [
-    { a: 0, cam: { tipo: 'nyx', a0: 0.18, a1: 0.05, d0: 1.7, d1: 1.0, h0: 1.78, h1: 1.74, ty: 1.72, fov: 38 } },
+    { a: 0, cam: { tipo: 'nyx', a0: -0.32, a1: -0.18, d0: 2.5, d1: 1.9, h0: 1.8, h1: 1.74, ty: 1.68, fov: 40 } },
     { a: [1, '#1'], cam: { tipo: 'jager', a0: 0.35, a1: 0.22, d0: 2.9, d1: 2.5, h0: 1.5, h1: 1.45 } },
     { a: [2], cam: { tipo: 'nyx', a0: -0.55, a1: -0.4, d0: 3.8, d1: 3.3 } },
     { a: [2, '#1'], cam: { tipo: 'nyx', a0: 0.4, a1: 0.3, d0: 2.0, d1: 1.7, ty: 1.75 } },
@@ -16,7 +16,7 @@ window.__G = {
     { a: [6], cam: { tipo: 'nyx', a0: -0.25, a1: -0.1, d0: 2.4, d1: 2.0, ty: 1.75 } },
     { a: [6, '#1'], cam: { tipo: 'nyx', a0: 0.3, a1: 0.15, d0: 3.6, d1: 3.2 } },
     { a: [7], cam: { tipo: 'jager', a0: -0.15, a1: -0.05, d0: 2.8, d1: 2.4, h0: 1.5, h1: 1.45 } },
-    { a: [8], cam: { tipo: 'nyx', a0: 0.18, a1: 0.05, d0: 1.7, d1: 1.0, h0: 1.78, h1: 1.74, ty: 1.72, fov: 38 } },
+    { a: [8], cam: { tipo: 'nyx', a0: -0.32, a1: -0.18, d0: 2.5, d1: 1.9, h0: 1.8, h1: 1.74, ty: 1.68, fov: 40 } },
   ],
   tarjetas: [
     { a: [1, '#1'], txt: '😴 «MAÑANA LO HAGO»', size: 64, y: 900, bg: '#ff2d3f' },
