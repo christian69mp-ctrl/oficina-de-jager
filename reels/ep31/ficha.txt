@@ -8,6 +8,7 @@ ESTADO: pendiente de la aprobación de Christian. Jager solo programa con su ok.
 ARCHIVOS
 - oficina_31.mp4 (vertical 1080×1920, 30 fps, con voz, música y subtítulos ya incrustados)
 - portada_31.jpg (= primer fotograma con el gancho)
+- portada_aparte_31.jpg (portada aparte con la frase del gancho · pendiente de OK de Christian)
 
 TEXTO (caption, igual en las dos redes)
 Ningún vídeo nos sale a la primera. Ni siquiera el mío 🔁
