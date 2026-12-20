@@ -8,7 +8,7 @@ ESTADO: pendiente de la aprobación de Christian. Jager solo programa con su ok.
 ARCHIVOS
 - oficina_29.mp4 (vertical 1080×1920, 30 fps, con voz, música y subtítulos ya incrustados)
 - portada_29.jpg (= primer fotograma con el gancho)
-- portada_aparte_29.jpg (portada aparte con la frase del gancho · pendiente de OK de Christian)
+- portada_aparte_29.jpg (portada aparte con la frase del gancho · aprobada por Christian el 20-12-2026)
 
 TEXTO (caption, igual en las dos redes)
 Mi IA quiere publicar sin permiso… y no la dejo 🛑
@@ -22,7 +22,7 @@ COMENTARIO FIJADO (exacto)
 CONFIGURACIÓN
 - Etiqueta de contenido IA: SÍ («Hecho con IA» / «Contenido generado por IA»)
 - NO añadir música de la app ni subtítulos automáticos (ya van en el vídeo)
-- Portada: portada_29.jpg
+- Portada: portada_aparte_29.jpg (portada aparte con la frase del gancho)
 - Instagram: compartir también en el feed = sí
 
 PUERTA ANTI-SCROLL (orden «Máquina alto rendimiento»)

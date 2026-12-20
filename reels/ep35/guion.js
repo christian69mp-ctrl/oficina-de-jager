@@ -1,0 +1,31 @@
+// Cap. 24 · COMPARTIBLE «mándaselo a…» — el del «mañana lo hago». Arranque nuevo: primerísimo plano de Nyx con empuje rápido.
+window.__G = {
+  cap: 24, hora: 21.2,
+  gancho: { l1: 'NO SE LO ENSEÑES', l2: 'AL DEL «MAÑANA LO HAGO»', promesa: 'aquí no hay mañana', rojoEn: [1, '#1'], s1: 104, s2: 92 },
+  rojas: ['mañana'], amarillas: ['existe', 'mírame', 'listo', 'mándaselo', 'hoy'],
+  planos: [
+    { a: 0, cam: { tipo: 'nyx', a0: 0.18, a1: 0.05, d0: 1.7, d1: 1.0, h0: 1.78, h1: 1.74, ty: 1.72, fov: 38 } },
+    { a: [1, '#1'], cam: { tipo: 'jager', a0: 0.35, a1: 0.22, d0: 2.9, d1: 2.5, h0: 1.5, h1: 1.45 } },
+    { a: [2], cam: { tipo: 'nyx', a0: -0.55, a1: -0.4, d0: 3.8, d1: 3.3 } },
+    { a: [2, '#1'], cam: { tipo: 'nyx', a0: 0.4, a1: 0.3, d0: 2.0, d1: 1.7, ty: 1.75 } },
+    { a: [3], cam: { tipo: 'jager', a0: -0.35, a1: -0.25, d0: 3.6, d1: 3.1, h0: 1.7, h1: 1.6 } },
+    { a: [3, '#1'], cam: { tipo: 'jager', a0: 0.05, a1: 0.0, d0: 2.4, d1: 2.1, h0: 1.45, h1: 1.4 } },
+    { a: [4], cam: { tipo: 'nyx', a0: -0.2, a1: -0.1, d0: 1.6, d1: 1.3, ty: 1.73, fov: 38 } },
+    { a: [4, '#1'], cam: { tipo: 'nyx', a0: 0.0, a1: 0.0, d0: 1.15, d1: 0.95, ty: 1.73, fov: 36 } },
+    { a: [5], cam: { tipo: 'jager', a0: 0.5, a1: 0.4, d0: 3.0, d1: 2.6, h0: 1.5, h1: 1.45 } },
+    { a: [6], cam: { tipo: 'nyx', a0: -0.25, a1: -0.1, d0: 2.4, d1: 2.0, ty: 1.75 } },
+    { a: [6, '#1'], cam: { tipo: 'nyx', a0: 0.3, a1: 0.15, d0: 3.6, d1: 3.2 } },
+    { a: [7], cam: { tipo: 'jager', a0: -0.15, a1: -0.05, d0: 2.8, d1: 2.4, h0: 1.5, h1: 1.45 } },
+    { a: [8], cam: { tipo: 'nyx', a0: 0.18, a1: 0.05, d0: 1.7, d1: 1.0, h0: 1.78, h1: 1.74, ty: 1.72, fov: 38 } },
+  ],
+  tarjetas: [
+    { a: [1, '#1'], txt: '😴 «MAÑANA LO HAGO»', size: 64, y: 900, bg: '#ff2d3f' },
+    { a: [2, '#1'], txt: '⏰ AQUÍ NO HAY MAÑANA', size: 62, y: 680, bg: '#ffd400', color: '#111' },
+    { a: [3, '#1'], txt: '🙃 ¿PARA MAÑANA?', size: 70, y: 680, bg: '#ff2d3f' },
+    { a: [4, '#1'], txt: '👁️ MÍRAME', size: 84, y: 680 },
+    { a: [5, '#1'], txt: '✅ YA ESTÁ LISTO', size: 70, y: 680, bg: '#22d67e', color: '#07080d' },
+    { a: [6], txt: '📲 MÁNDASELO', size: 76, y: 640, b: [6, '#1'], bg: '#5ce8ff', color: '#07080d' },
+  ],
+  zooms: [[2, 'existe'], [4, 'mírame'], [8, 'no', 0]],
+  pregunta: { a: [6, '#1'], lineas: ['¿Eres tú el del', '«mañana lo hago»?'] },
+};
