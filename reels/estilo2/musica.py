@@ -53,7 +53,7 @@ def _elige():
         v=open(R+'musica.txt').read().strip()
         if v in ESTILOS: return v
     m=re.search(r'(\d+)',sys.argv[1]); base=[e for e in ESTILOS if e!='navidad']
-    return base[int(m.group(1))%len(base)] if m else base[zlib.crc32(sys.argv[1].encode())%len(base)]
+    return base[(int(m.group(1))+1)%len(base)] if m else base[zlib.crc32(sys.argv[1].encode())%len(base)]
 ESTILO=_elige()
 SEM=zlib.crc32((sys.argv[1]+ESTILO).encode())
 rng=np.random.default_rng(SEM%100000)
