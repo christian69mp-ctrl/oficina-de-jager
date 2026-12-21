@@ -12,7 +12,7 @@ def F(path, s):
     k = (path, s)
     if k not in _fc: _fc[k] = ImageFont.truetype(path, int(s * (1.3 if path == VT else 1)))
     return _fc[k]
-NARANJA = (255, 150, 60); AMAR = (255, 211, 77); BLANCO = (245, 245, 255); ROJO = (255, 60, 80)
+NARANJA = (60, 225, 200); AMAR = (255, 211, 77); BLANCO = (245, 245, 255); ROJO = (255, 60, 80)
 FONDO = (20, 22, 48); MORADO = (170, 110, 255); VERDE = (80, 220, 120)
 
 # ---------- audio ----------
@@ -317,7 +317,7 @@ def panel(im, d, esc, ln, tl, prev, ev, T):
         return
     if tipo == 'iconos':
         d.text((PX0 + 60, PY0 + 190), '¿Qué le pido hoy?', font=F(PS, 40), fill=BLANCO)
-        t0 = at(esc['at']) - .1; nombres = [('CALCU', NARANJA), ('LISTA', VERDE), ('JUEGO', ROJO), ('GRÁFICO', (90, 200, 255)), ('AGENDA', AMAR), ('QUIZ', MORADO)]
+        t0 = at(esc['at']) - .1; nombres = [('CALCU', (255, 120, 200)), ('LISTA', VERDE), ('JUEGO', ROJO), ('GRÁFICO', (90, 200, 255)), ('AGENDA', AMAR), ('QUIZ', MORADO)]
         for i, (n, c) in enumerate(nombres):
             k = pop(tl, t0 + i * .09)
             if 0 < tl - (t0 + i * .09) < .04: evento('pop', tl)
