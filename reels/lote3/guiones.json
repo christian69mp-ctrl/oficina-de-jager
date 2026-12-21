@@ -1,0 +1,194 @@
+[
+ {
+  "ep": 36,
+  "cap": 25,
+  "pilar": "PROMPTS",
+  "titulo": "3 códigos trampa para tu IA",
+  "gancho": [
+   "3 CÓDIGOS TRAMPA",
+   "PARA TU IA",
+   "el tercero, para estudiar"
+  ],
+  "N": [
+   "Tres códigos trampa para tu IA. El tercero es para estudiar.",
+   "Uno. «Explícamelo con un ejemplo de fútbol». O de lo que te guste. Lo pillas a la primera.",
+   "Dos. «Dame la versión de un minuto». Y si quieres más, la pides.",
+   "Y el tercero, el mejor. «Hazme un examen de diez preguntas y corrígeme».",
+   "|Te lo vuelve a explicar hasta que lo entiendas. Haz captura. Tres códigos trampa para tu IA."
+  ],
+  "J": [
+   "¿Y si fallo?"
+  ],
+  "orden": "N0 N1 N2 N3 J0 N4",
+  "fijado": "¿Cuál vas a probar primero? ¿1, 2 o 3? 👇",
+  "portada": "CÓDIGOS TRAMPA PARA TU IA"
+ },
+ {
+  "ep": 37,
+  "cap": 26,
+  "pilar": "PRIVACIDAD",
+  "titulo": "Tu IA puede estar aprendiendo de tus chats",
+  "gancho": [
+   "TU IA PUEDE ESTAR",
+   "APRENDIENDO DE TUS CHATS",
+   "así lo miras en 1 minuto"
+  ],
+  "N": [
+   "Tu IA puede estar aprendiendo de tus chats. Y casi nadie lo mira. Tres pasos.",
+   "Uno. Ajustes, privacidad. Mira si tus chats se usan para mejorar el modelo. Si no quieres, lo desactivas.",
+   "Dos. La memoria. Lee lo que recuerda de ti, y borra lo que sobre.",
+   "Tres, el que nadie usa. El chat de incógnito, para lo que no quieres que recuerde.",
+   "|Míralo hoy. Y mándaselo a quien le cuenta todo a la IA."
+  ],
+  "J": [
+   "¿Y lo que le conté ayer?"
+  ],
+  "orden": "N0 N1 N2 N3 J0 N4",
+  "fijado": "¿Le has contado a una IA algo que no le contarías a nadie? SÍ o NO 👇",
+  "portada": "TU IA APRENDE DE TUS CHATS"
+ },
+ {
+  "ep": 38,
+  "cap": 27,
+  "pilar": "ESCRITURA",
+  "titulo": "Todos notan que escribes con IA",
+  "gancho": [
+   "TODOS NOTAN QUE",
+   "ESCRIBES CON IA",
+   "3 arreglos"
+  ],
+  "N": [
+   "Todos notan que escribes con IA. Y es por sus manías: el «sin duda», el «no solo esto, sino también». Tres arreglos.",
+   "Uno. Pásale tres textos tuyos, y dile: «Escribe como yo».",
+   "Dos. Prohíbele sus manías, con una lista.",
+   "Y tres, el que lo cambia todo. «Ahora más corto, como se lo dirías a un amigo».",
+   "|Se nota mucho menos. Guárdalo."
+  ],
+  "J": [
+   "¿Y ya no se nota?"
+  ],
+  "orden": "N0 N1 N2 N3 J0 N4",
+  "fijado": "¿Te han pillado alguna vez escribiendo con IA? SÍ o NO 👇",
+  "portada": "TODOS NOTAN QUE ES IA"
+ },
+ {
+  "ep": 39,
+  "cap": 28,
+  "pilar": "APPS",
+  "titulo": "Esta voz no la ha grabado nadie",
+  "gancho": [
+   "ESTA VOZ NO",
+   "LA HA GRABADO NADIE",
+   "la hizo mi IA con un conector"
+  ],
+  "N": [
+   "Esta voz no la ha grabado nadie. La hizo Claude, con un conector de voz. Tres pasos.",
+   "Uno. Ajustes, conectores, y añades el de ElevenLabs.",
+   "Dos. Le pides: «Léeme este guion con una voz tranquila».",
+   "Y tres, lo que nadie hace. Le pides varias tomas, y te quedas con la mejor.",
+   "|La tuya es la de tu jefe. Con su permiso. Guárdalo."
+  ],
+  "J": [
+   "¿Y la mía también es así?"
+  ],
+  "orden": "N0 N1 N2 N3 J0 N4",
+  "fijado": "¿Habías notado que la voz era de IA? SÍ o NO 👇",
+  "portada": "ESTA VOZ ES DE IA"
+ },
+ {
+  "ep": 40,
+  "cap": 29,
+  "pilar": "TRUCOS",
+  "titulo": "No gastes tu límite de Claude",
+  "gancho": [
+   "NO GASTES",
+   "TU LÍMITE DE CLAUDE",
+   "3 hábitos"
+  ],
+  "N": [
+   "No gastes tu límite de Claude en tonterías. Tres hábitos.",
+   "Uno. Un tema, un chat. Los chats eternos gastan más, porque lo relee todo cada vez.",
+   "Dos. Si se equivoca, edita tu mensaje. No le escribas «así no» diez veces.",
+   "Y tres, el que nadie hace. Pega solo el trozo que importa, no el documento entero.",
+   "|Te dura más. Guárdalo."
+  ],
+  "J": [
+   "¿Y así me dura más?"
+  ],
+  "orden": "N0 N1 N2 N3 J0 N4",
+  "fijado": "¿Te has quedado alguna vez sin mensajes? SÍ o NO 👇",
+  "portada": "NO GASTES TU LÍMITE"
+ },
+ {
+  "ep": 41,
+  "cap": 30,
+  "pilar": "WOW",
+  "titulo": "Tu IA hace clics por ti",
+  "gancho": [
+   "TU IA YA NO SOLO",
+   "RESPONDE: HACE CLICS",
+   "y tú solo miras"
+  ],
+  "N": [
+   "Tu IA ya no solo responde. Hace clics por ti. Tres pasos.",
+   "Uno. Instalas su extensión en el navegador.",
+   "Dos. Le pides una tarea: «Compara estos tres hoteles y hazme una tabla». Y él abre las páginas y te la monta.",
+   "Tres, lo que nadie te dice. Antes de pagar o enviar algo, te pide permiso.",
+   "|Miras y decides. Guárdalo."
+  ],
+  "J": [
+   "¿O sea que yo solo miro?"
+  ],
+  "orden": "N0 N1 N2 N3 J0 N4",
+  "fijado": "¿Dejarías que una IA hiciera clics por ti? SÍ o NO 👇",
+  "portada": "TU IA HACE CLICS POR TI"
+ },
+ {
+  "ep": 42,
+  "cap": 31,
+  "pilar": "APPS",
+  "titulo": "No abras los 50 correos",
+  "gancho": [
+   "NO ABRAS",
+   "LOS 50 CORREOS",
+   "te dice cuáles importan"
+  ],
+  "N": [
+   "No abras los cincuenta correos. Conecta tu correo a Claude. Tres pasos.",
+   "Uno. Ajustes, conectores, tu correo.",
+   "Dos. «¿Qué correos de esta semana necesitan respuesta?».",
+   "Tres, el que ahorra horas. «Escríbeme el borrador. Lo envío yo».",
+   "|El borrador lo hace él. Enviar, tú. Guárdalo."
+  ],
+  "J": [
+   "¿Y no los manda él solo?"
+  ],
+  "orden": "N0 N1 N2 N3 J0 N4",
+  "fijado": "¿Tienes más de 100 correos sin leer? SÍ o NO 👇",
+  "portada": "TE DICE CUÁLES IMPORTAN"
+ },
+ {
+  "ep": 43,
+  "cap": 32,
+  "pilar": "MI EQUIPO",
+  "titulo": "Mis vídeos los hacen IAs",
+  "gancho": [
+   "ESTOS VÍDEOS",
+   "LOS HACEN IAs",
+   "y una manda a las demás"
+  ],
+  "N": [
+   "Estos vídeos los hacen IAs. Y una manda a las demás. Se llama Muse.",
+   "Uno. Muse mira qué ha funcionado, y decide el vídeo de hoy.",
+   "Dos. Se lo encarga a otra IA, que escribe el guion, pone la voz y graba esta oficina con código.",
+   "Tres, la regla de oro. Nada se publica sin que el jefe diga sí.",
+   "|Él. Siempre él."
+  ],
+  "J": [
+   "¿Y quién manda a Muse?"
+  ],
+  "orden": "N0 N1 N2 N3 J0 N4",
+  "fijado": "¿Te gustaría tener un equipo de IAs así? SÍ o NO 👇",
+  "portada": "MIS VÍDEOS LOS HACEN IAs"
+ }
+]
