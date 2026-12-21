@@ -190,6 +190,16 @@ window.__G = {
   "lineas": [
    "¿Cuál vas a",
    "probar primero?"
+  ],
+  "ops": [
+   "1",
+   "2",
+   "3"
+  ],
+  "cols": [
+   "#22d67e",
+   "#ffd400",
+   "#5ce8ff"
   ]
  },
  "sonidos": [],

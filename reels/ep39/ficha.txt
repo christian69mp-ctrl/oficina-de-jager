@@ -1,0 +1,41 @@
+FICHA · oficina_39 · Cap. 28 · Esta voz no la ha grabado nadie
+Serie: La oficina de IA · LOTE 3 (formato explicación: pantalla de app arriba + Nyx abajo)
+Pilar: APPS · orden en el feed: 4 de 8
+
+DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
+FECHA Y HORA: SIN FECHA · Muse propone hueco intercalado con pixel y caps. anteriores
+ESTADO: borrador. Pendiente de revisión de Muse y del OK de Christian. Jager solo programa con su APROBADO.
+
+ARCHIVOS
+- oficina_39.mp4 (vertical 1080×1920, 30 fps, voz, música y subtítulos incrustados)
+- portada_39.jpg
+
+TEXTO (caption, igual en las dos redes)
+Esta voz la hizo una IA, con permiso de su dueño 🎙️
+
+HASHTAGS
+#ia #claude #elevenlabs #vozia #inteligenciaartificial #trucos
+
+COMENTARIO FIJADO (exacto)
+¿Habías notado que la voz era de IA? SÍ o NO 👇
+
+CONFIGURACIÓN
+- Etiqueta de contenido IA: SÍ («Hecho con IA»)
+- NO añadir música de la app ni subtítulos automáticos
+- Instagram: compartir también en el feed = sí
+
+PUERTAS DE CALIDAD
+- Gancho en el segundo 0 con una sola promesa: «ESTA VOZ NO» / «LA HA GRABADO NADIE» / «la hizo mi IA con un conector».
+- Formato pantalla + presentador (el que más se repite en los virales de IA): pasos 1/2/3 en pantalla, texto que se escribe letra a letra.
+- Cambio visual cada 2–3 s; plano inicial distinto al de los otros capítulos del lote.
+- Pregunta de Jager a mitad para reenganchar: «¿Y la mía también es así?».
+- Cierre con llamada a guardar/captura + pregunta de comentario; bucle al gancho.
+- Música: lofi, con la voz por delante.
+- Hipótesis medible: más guardados y compartidos que la media (contenido útil), y media de visionado por encima de 3 s.
+
+NOTA DE VERACIDAD
+VERIFICAR: que el conector de voz se añade desde Ajustes › Conectores en la app actual. La voz clonada es la de Christian y con su permiso (es cierto).
+Sin cifras inventadas, sin canales ni webs, sin nada del bot. La pantalla es genérica («TU IA»), no imita la app de nadie.
+
+MEDICIÓN
+Jager deja métricas a las 24 y 48 h (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).

@@ -85,7 +85,7 @@ def armar(ep):
       'gancho': {'l1': g['gancho'][0], 'l2': g['gancho'][1], 'promesa': g['gancho'][2], 's1': 96, 's2': 104},
       'rojas': P.get('rojas', []), 'amarillas': P.get('amarillas', []),
       'planos': pl, 'tarjetas': P.get('tarjetas', []), 'zooms': P.get('zooms', []),
-      'pregunta': {'a': preg, 'lineas': P['pregunta']},
+      'pregunta': dict({'a': preg, 'lineas': P['pregunta']}, **P.get('preg_extra', {})),
       'sonidos': P.get('sonidos', []), 'cola': 1.4,
     }
     js = f"// Cap. {g['cap']} · lote 3 (explicación) · {g['titulo']}. Generado por reels/lote3/armar.py\n"

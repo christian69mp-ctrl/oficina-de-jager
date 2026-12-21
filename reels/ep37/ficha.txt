@@ -1,0 +1,41 @@
+FICHA · oficina_37 · Cap. 26 · Tu IA puede estar aprendiendo de tus chats
+Serie: La oficina de IA · LOTE 3 (formato explicación: pantalla de app arriba + Nyx abajo)
+Pilar: PRIVACIDAD · orden en el feed: 2 de 8
+
+DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
+FECHA Y HORA: SIN FECHA · Muse propone hueco intercalado con pixel y caps. anteriores
+ESTADO: borrador. Pendiente de revisión de Muse y del OK de Christian. Jager solo programa con su APROBADO.
+
+ARCHIVOS
+- oficina_37.mp4 (vertical 1080×1920, 30 fps, voz, música y subtítulos incrustados)
+- portada_37.jpg
+
+TEXTO (caption, igual en las dos redes)
+Míralo hoy y mándaselo a quien se lo cuenta todo a la IA 🔒
+
+HASHTAGS
+#ia #claude #privacidad #inteligenciaartificial #trucos #seguridad
+
+COMENTARIO FIJADO (exacto)
+¿Le has contado a una IA algo que no le contarías a nadie? SÍ o NO 👇
+
+CONFIGURACIÓN
+- Etiqueta de contenido IA: SÍ («Hecho con IA»)
+- NO añadir música de la app ni subtítulos automáticos
+- Instagram: compartir también en el feed = sí
+
+PUERTAS DE CALIDAD
+- Gancho en el segundo 0 con una sola promesa: «TU IA PUEDE ESTAR» / «APRENDIENDO DE TUS CHATS» / «así lo miras en 1 minuto».
+- Formato pantalla + presentador (el que más se repite en los virales de IA): pasos 1/2/3 en pantalla, texto que se escribe letra a letra.
+- Cambio visual cada 2–3 s; plano inicial distinto al de los otros capítulos del lote.
+- Pregunta de Jager a mitad para reenganchar: «¿Y lo que le conté ayer?».
+- Cierre con llamada a guardar/captura + pregunta de comentario; bucle al gancho.
+- Música: trap, con la voz por delante.
+- Hipótesis medible: más guardados y compartidos que la media (contenido útil), y media de visionado por encima de 3 s.
+
+NOTA DE VERACIDAD
+VERIFICAR antes de publicar: el nombre exacto del ajuste de privacidad (uso de chats para mejorar el modelo), que la memoria se puede revisar y borrar, y el nombre del «chat de incógnito» en la app actual.
+Sin cifras inventadas, sin canales ni webs, sin nada del bot. La pantalla es genérica («TU IA»), no imita la app de nadie.
+
+MEDICIÓN
+Jager deja métricas a las 24 y 48 h (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).

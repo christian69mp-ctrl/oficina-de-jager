@@ -6,7 +6,7 @@ FIN = 'PREG'  # se cambia por el momento en que sale la pregunta final
 
 PANTALLAS = {
 36: dict(rojas=['trampa'], amarillas=['captura', 'fútbol', 'minuto', 'examen'],
-  pregunta=['¿Cuál vas a', 'probar primero?'],
+  pregunta=['¿Cuál vas a', 'probar primero?'], preg_extra=dict(ops=['1', '2', '3'], cols=['#22d67e', '#ffd400', '#5ce8ff']),
   pantallas=[
     dict(a=[2], b=[3], paso=P1, tipo='prompt', txt='Explícamelo con un ejemplo de fútbol', desde=[2, '«explícamelo'], hasta=[2, 'fútbol»'],
          respA=[2, 'pillas'], resp=['⚽ Piensa en un partido…', '…y el defensa es el antivirus 😄']),

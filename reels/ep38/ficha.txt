@@ -1,0 +1,41 @@
+FICHA · oficina_38 · Cap. 27 · Todos notan que escribes con IA
+Serie: La oficina de IA · LOTE 3 (formato explicación: pantalla de app arriba + Nyx abajo)
+Pilar: ESCRITURA · orden en el feed: 3 de 8
+
+DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
+FECHA Y HORA: SIN FECHA · Muse propone hueco intercalado con pixel y caps. anteriores
+ESTADO: borrador. Pendiente de revisión de Muse y del OK de Christian. Jager solo programa con su APROBADO.
+
+ARCHIVOS
+- oficina_38.mp4 (vertical 1080×1920, 30 fps, voz, música y subtítulos incrustados)
+- portada_38.jpg
+
+TEXTO (caption, igual en las dos redes)
+Que no se note que escribes con IA ✍️ Guárdalo
+
+HASHTAGS
+#ia #claude #escritura #inteligenciaartificial #trucos #prompts
+
+COMENTARIO FIJADO (exacto)
+¿Te han pillado alguna vez escribiendo con IA? SÍ o NO 👇
+
+CONFIGURACIÓN
+- Etiqueta de contenido IA: SÍ («Hecho con IA»)
+- NO añadir música de la app ni subtítulos automáticos
+- Instagram: compartir también en el feed = sí
+
+PUERTAS DE CALIDAD
+- Gancho en el segundo 0 con una sola promesa: «TODOS NOTAN QUE» / «ESCRIBES CON IA» / «3 arreglos».
+- Formato pantalla + presentador (el que más se repite en los virales de IA): pasos 1/2/3 en pantalla, texto que se escribe letra a letra.
+- Cambio visual cada 2–3 s; plano inicial distinto al de los otros capítulos del lote.
+- Pregunta de Jager a mitad para reenganchar: «¿Y ya no se nota?».
+- Cierre con llamada a guardar/captura + pregunta de comentario; bucle al gancho.
+- Música: epico, con la voz por delante.
+- Hipótesis medible: más guardados y compartidos que la media (contenido útil), y media de visionado por encima de 3 s.
+
+NOTA DE VERACIDAD
+Prompts y consejos de escritura; sin afirmaciones técnicas.
+Sin cifras inventadas, sin canales ni webs, sin nada del bot. La pantalla es genérica («TU IA»), no imita la app de nadie.
+
+MEDICIÓN
+Jager deja métricas a las 24 y 48 h (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).
