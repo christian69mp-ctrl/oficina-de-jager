@@ -4,6 +4,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 from piezas import PIEZAS
+try:
+    from piezas2 import PIEZAS2; PIEZAS = {**PIEZAS, **PIEZAS2}
+except ImportError: pass
 import avatar2
 W, H, FPS, SR = 1080, 1920, 30, 44100
 PS = D + '/fonts/ps2p.ttf'; VT = D + '/fonts/vt323.ttf'
@@ -193,7 +196,12 @@ def sello(im, txt, color, k, cx, cy):
 def panel(im, d, esc, ln, tl, prev, ev, T):
     tipo = esc['tipo']; dur = ln['t1'] - ln['t0']
     pal = [dict(p, t0=p['t0'] - ln['t0'], t1=p['t1'] - ln['t0']) for p in ln['pal']]
-    at = lambda i: pal[min(i, len(pal) - 1)]['t0'] if pal else 0
+    def at(i):
+        if not pal: return 0
+        if isinstance(i, str):
+            lw = lambda w: w.lower().strip('¡!¿?.,:;…«»"')
+            i = next((j for j, p in enumerate(pal) if lw(p['txt']).startswith(i)), len(pal) - 1)
+        return pal[min(i, len(pal) - 1)]['t0']
     def evento(kind, tt):
         ev.add((round(ln['t0'] + tt, 3), kind))
     if tipo == 'sms':
@@ -232,9 +240,11 @@ def panel(im, d, esc, ln, tl, prev, ev, T):
         if esc.get('ya'): prog = 1
         else:
             if pal:
-                k = sum(1 for p in pal if p['t0'] <= tl); cur = pal[max(0, k - 1)]
+                qi = [j for j, p in enumerate(pal) if '«' in p['txt']]; qf = [j for j, p in enumerate(pal) if '»' in p['txt']]
+                pq = pal[qi[0]:qf[0] + 1] if qi and qf and qf[0] >= qi[0] else pal   # solo la frase entre comillas
+                k = sum(1 for p in pq if p['t0'] <= tl); cur = pq[max(0, k - 1)]
                 fr = min(1, max(0, (tl - cur['t0']) / max(.05, cur['t1'] - cur['t0']))) if k else 0
-                prog = min(1, (max(0, k - 1) + fr) / len(pal))
+                prog = min(1, (max(0, k - 1) + fr) / len(pq)) if k else 0
             else: prog = 1
             if prog < 1 and int(T * FPS) % 2 == 0: evento('tecla', tl)
         d.text((PX0 + 60, PY0 + 190), 'Tú escribes:', font=F(PS, 34), fill=(150, 150, 200))
@@ -469,7 +479,7 @@ def render(clave, salida):
     pr = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                            '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', salida + '.v.mp4'], stdin=subprocess.PIPE)
     prev_prompt = None
-    LAY = director(P); fondo2 = Fondo(COMP[clave])
+    LAY = director(P); fondo2 = Fondo(COMP.get(clave, P.get('comp', (255, 120, 200))))
     NUEVO = [i == 0 or P['escenas'][i]['tipo'] != P['escenas'][i - 1]['tipo'] for i in range(len(P['escenas']))]
     for fi in range(n):
         t = fi / FPS
@@ -485,7 +495,7 @@ def render(clave, salida):
         cur = panel(capa, dc, esc, ln, tl, prev, ev, t)
         modo, emo = LAY[li]; dl = ln['t1'] - ln['t0']; k = min(1, max(0, tl / max(dl, .1)))
         if modo == 'reaccion':
-            im = burst(t, P['tema'] if li % 2 else COMP[clave]); d = ImageDraw.Draw(im)
+            im = burst(t, P['tema'] if li % 2 else COMP.get(clave, P.get('comp', (255, 120, 200)))); d = ImageDraw.Draw(im)
         elif li % 2: im = fondo2.get(t).copy(); d = ImageDraw.Draw(im)
         base_s, ox, oy = {'izq': (1.0, 0, 0), 'der': (1.0, 0, 0), 'asoma': (.96, 0, -60),
                           'presenta': (.86, 70, -40), 'reaccion': (.9, 0, -90)}[modo]

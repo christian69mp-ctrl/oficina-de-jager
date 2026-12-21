@@ -1,0 +1,40 @@
+FICHA · pixel_q06 · PDF largo · «NO LEAS ESE PDF DE 80 PÁGINAS»
+Formato: PIXEL v2 (Christian en pixel, voz clonada «Jager», pantalla propia «MODO IA»)
+Tanda 2 · pieza 8 de 14 · se alterna 1:1 con la Oficina
+
+DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
+FECHA Y HORA: SIN FECHA · Muse propone el hueco (oficina, pixel, oficina, pixel…)
+ESTADO: borrador. Pendiente de revisión de Muse y del OK de Christian. Jager solo programa con su APROBADO.
+
+ARCHIVOS
+- pixel_q06.mp4 (1080×1920, 30 fps, voz, música chiptune y subtítulos incrustados)
+- portada_pixel_q06.jpg
+
+TEXTO (caption)
+Mándaselo a quien firma sin leer 📄
+
+HASHTAGS
+#ia #claude #trucos #inteligenciaartificial #contratos #alquiler
+
+COMENTARIO FIJADO (exacto)
+¿Te has leído entero tu último contrato? SÍ o NO 👇
+
+CONFIGURACIÓN
+- Etiqueta de contenido IA: SÍ («Hecho con IA»)
+- NO añadir música de la app ni subtítulos automáticos
+- Instagram: compartir también en el feed = sí
+
+ESTRATEGIA DE RETENCIÓN (plantilla viral)
+- 0–2 s: negación + promesa en grande («NO LEAS» / «ESE PDF DE 80 PÁGINAS» / «dos preguntas y listo») y Jager sorprendido.
+- 2–4 s: bucle abierto (la última/la segunda es la buena) y contador en pantalla.
+- Cambio visual en cada frase: se escribe el prompt al ritmo de la voz, sale la respuesta, reacción, sello.
+- Mitad: re-gancho («ahora viene lo bueno» / «y la tercera…»).
+- Final: recompensa visible + frase que vuelve al gancho (bucle) + «guárdalo / mándaselo a…».
+- Hipótesis medible: más guardados y compartidos que la media; tiempo medio por encima de 3 s.
+
+NOTA DE VERACIDAD
+Contrato de ejemplo (datos inventados para la demo). Se dice que compruebes la página tú: la IA puede fallar.
+Sin cifras inventadas como datos reales, sin canales ni webs, sin nada del bot. La pantalla no imita ninguna app.
+
+MEDICIÓN
+Jager deja métricas a las 24 y 48 h (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).

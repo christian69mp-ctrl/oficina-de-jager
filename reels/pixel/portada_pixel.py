@@ -1,6 +1,6 @@
 import sys; sys.argv=sys.argv
 from motor import *
-for clave in ('p22','p02','p11'):
+for clave in (sys.argv[1:] or ('p22','p02','p11')):
     P=PIEZAS[clave]; g=P['gancho']
     im=Fondo(P['tema']).get(0).copy(); d=ImageDraw.Draw(im)
     for txt,c,y in [(g[0],BLANCO,560),(g[1],ROJO,690)]:
