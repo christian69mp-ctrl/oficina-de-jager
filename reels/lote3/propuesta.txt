@@ -16,7 +16,9 @@ QUÉ CAMBIA PARA QUE SEA MÁS VIRAL (patrones de los perfiles de IA que más fun
 - Verdad: solo funciones que existen; antes de montar se comprueba cada menú y plan en la app.
   Sin cifras inventadas, sin canales ni webs, nada del bot, sin Ciro.
 
-ORDEN EN EL FEED: 36 WOW → 37 PRIVACIDAD → 38 MI EQUIPO → 39 PROMPTS → 40 APPS → 41 WOW → 42 MI EQUIPO → 43 APPS
+ORDEN EN EL FEED (ajustado con los datos de Muse del 21/12): 39 PROMPTS → 37 PRIVACIDAD → 36 WOW → 40 APPS → 41 WOW → 43 APPS → 38 MI EQUIPO → 42 MI EQUIPO
+Datos: reels 1–4 entre 85 y 258 vistas, visionado medio unos 3 s, casi sin interacción. Prioridad: que el primer segundo enganche.
+Empezar por lo más útil y compartible; los de «entre bastidores» al final, porque son los que menos han crecido.
 
 ──────────────────────────────────────────────
 ep36 · Cap. 25 · WOW · «CLAUDE PUEDE USAR TU NAVEGADOR»
