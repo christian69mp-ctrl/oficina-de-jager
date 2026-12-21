@@ -1,103 +1,103 @@
-LOTE 3 · «La oficina de IA» · caps. 25–30 (ep36–ep41) · SIN FECHA (Jager las coloca en los huecos) · 19:00 Europe/Madrid
-TikTok @elputojager + Instagram @elputochriis · mismo protocolo de enganche y PUERTA ANTI-SCROLL:
-gancho de negación blanco/rojo + promesa amarilla en el segundo 0 · un solo conflicto · cambio visual cada 2–3 s ·
-primer plano distinto en cada capítulo · subtítulos palabra a palabra · re-gancho hacia los 5 s · final en bucle ·
-portada aparte con la frase exacta · comentario fijado SÍ/NO · etiqueta «Hecho con IA».
-Todos pensados para MANDAR a alguien («mándaselo a…»). Sin cifras, sin canales ni webs, nada del bot, sin Ciro.
+LOTE 3 · «La oficina de IA» · FORMATO EXPLICACIÓN · caps. 25–30 (ep36–ep41) · SIN FECHA · 19:00 Europe/Madrid
+TikTok @elputojager + Instagram @elputochriis
+Cambio pedido por Christian: menos sketch y más «te explico cómo funciona de verdad», como los virales de IA.
+Cada capítulo explica UNA cosa útil de Claude (conectores, Muse, proyectos, tareas…), con pasos en pantalla.
 ESTADO: BORRADOR pendiente del ok de Christian. Voces sin generar (cuestan créditos).
+(Sustituye a la versión anterior de este lote, la de sketches cortos.)
+
+PLANTILLA DE EXPLICACIÓN (30–40 s)
+- 0–2 s: negación + promesa en pantalla (blanco/rojo + amarillo). Nyx lo dice a cámara.
+- 2–5 s: «Te lo enseño en 3 pasos» + contador 1/3. Re-gancho: «el tercero es el que nadie hace».
+- Cuerpo: cada paso = una pantalla grande sobre la oficina (mockup propio, sin copiar la interfaz real)
+  + el prompt exacto escrito letra a letra + el resultado. Cambio visual cada 2–3 s.
+- Jager hace la pregunta que haría el espectador («¿y eso es seguro?», «¿y cuánto tarda?»).
+- Final: resultado visible + «guárdalo» o «mándaselo a…» + bucle con la primera frase.
+- Verdad: solo funciones que existen; antes de montar se comprueba cada menú en la app, porque cambian.
+  Sin cifras inventadas, sin nombres de canales ni webs, nada del bot, sin Ciro.
 
 ──────────────────────────────────────────────
-ep36 · Cap. 25 · COMPARTIBLE · «EL DE LOS AUDIOS DE 5 MINUTOS»
-GANCHO: «NO LE MANDES ESTO» / «AL DE LOS AUDIOS LARGOS» · promesa: «7 minutos en 3 líneas»
-Primer plano nuevo: el móvil de Jager vibrando en la mesa, cámara cenital que sube a su cara.
-  N: No le mandes esto / al de los audios de cinco minutos.
-  J: Jefa… / me ha llegado un audio de siete minutos.
-  N: Pásamelo.
-  N: Tres líneas. / Qué quiere, para cuándo, / y si hay que contestar.
-  J: ¿Ya está? / ¿Siete minutos… para esto?
-  N: Mándaselo / al de los audios eternos.
-  J: Le contesto con un audio…
-  N: ¡Ni se te ocurra!
-Tarjetas: 🎙️ AUDIO · 7:12 → ✂️ 3 LÍNEAS · 📲 MÁNDASELO
-FIJADO: ¿Tienes un amigo de audios de 5 minutos? SÍ o NO 👇
-PORTADA: «7 MINUTOS EN 3 LÍNEAS»
+ep36 · Cap. 25 · CONECTORES · «CLAUDE NO SOLO CHATEA: ENTRA EN TUS APPS»
+GANCHO: «TU IA NO SOLO CHATEA» / «ENTRA EN TUS APPS» · promesa: «correo, calendario y documentos»
+  N: Tu IA no solo chatea. / Puede entrar en tus apps.
+  N: Se llaman conectores. / Te lo enseño en tres pasos.
+  N: Uno. Ajustes, conectores, / y conectas tu correo.
+  N: «¿Qué tengo pendiente de contestar esta semana?». / Y te hace la lista.
+  N: Dos. El calendario. / «Búscame un hueco de una hora el jueves».
+  N: Tres, el que nadie usa. / Tus documentos. / «Busca el contrato del alquiler y dime cuándo vence».
+  J: ¿Y lee todo lo que tengo?
+  N: Solo lo que tú conectas. / Y lo puedes quitar cuando quieras.
+  N: Guárdalo. / Tu IA no solo chatea.
+FIJADO: ¿Conectarías tu correo a una IA? SÍ o NO 👇
+PORTADA: «ENTRA EN TUS APPS»
 
 ──────────────────────────────────────────────
-ep37 · Cap. 26 · COMPARTIBLE (al jefe) · «ESA REUNIÓN PODÍA SER UN MENSAJE»
-GANCHO: «ESA REUNIÓN» / «PODÍA SER UN MENSAJE» · promesa: «y mi IA lo demuestra»
-Primer plano nuevo: plano general de la sala de reuniones vacía, con las sillas girando solas.
-  N: Esa reunión / podía ser un mensaje.
-  J: Nyx, he convocado a todos. / Una horita, nada más.
-  N: ¿Para decir qué?
-  J: Que el vídeo sale el jueves.
-  N: Eso son seis palabras. / Ya lo he mandado.
-  J: …¿Y qué hago con la hora?
-  N: Trabajar. / Mándaselo a tu jefe.
-Tarjetas: 📅 REUNIÓN · 60 MIN → 💬 6 PALABRAS · 📲 A TU JEFE
-FIJADO: ¿Tu última reunión podía ser un mensaje? SÍ o NO 👇
-PORTADA: «PODÍA SER UN MENSAJE»
+ep37 · Cap. 26 · MUSE · «ASÍ FUNCIONA MI OFICINA DE IAs»
+GANCHO: «NO TENGO EMPLEADOS» / «TENGO IAs» · promesa: «y una manda a las demás»
+  N: El jefe no tiene empleados. / Tiene IAs.
+  N: Y una manda a las demás. / Se llama Muse.
+  N: Uno. Muse decide qué se hace hoy / y escribe el encargo.
+  N: Dos. Se lo manda a otra IA, la oficina, / que hace el guion, la voz y el vídeo.
+  N: Tres, la regla que nunca se salta. / Nada se publica sin el OK del jefe.
+  J: ¿Y si una se equivoca?
+  N: Otra lo revisa. / Y el jefe decide.
+  N: Mándaselo a quien cree que la IA va sola.
+FIJADO: ¿Dejarías que una IA publicara sin tu OK? SÍ o NO 👇
+PORTADA: «UNA IA MANDA A LAS DEMÁS»
 
 ──────────────────────────────────────────────
-ep38 · Cap. 27 · COMPARTIBLE · «NO LO MANDES TODAVÍA»
-GANCHO: «NO LO MANDES» / «TODAVÍA» · promesa: «primero pásaselo a tu IA»
-Primer plano nuevo: pantalla de Jager en primerísimo plano con un mensaje EN MAYÚSCULAS a medio escribir.
-  N: No lo mandes todavía.
-  J: ¡Es que el casero no me arregla la caldera! / Le voy a escribir cuatro cosas.
-  N: Escríbelas. / Pero pásamelas antes.
-  N: «Hazlo firme, educado, / y pide una fecha concreta».
-  J: Oye… / así parece que tengo razón.
-  N: Es que la tienes. / Ahora, sin gritar.
-  N: Mándaselo al que escribe en mayúsculas.
-Tarjetas: 😡 EN MAYÚSCULAS → 🧊 FIRME Y EDUCADO · 📅 PIDE UNA FECHA
-FIJADO: ¿Has mandado algún mensaje del que te arrepientes? SÍ o NO 👇
-PORTADA: «NO LO MANDES TODAVÍA»
+ep38 · Cap. 27 · CADENA REAL · «ASÍ HACEMOS UN VÍDEO SIN EDITAR»
+GANCHO: «ESTE VÍDEO NO» / «SE HA EDITADO A MANO» · promesa: «te enseño la cadena»
+  N: Este vídeo no se ha editado a mano. / Te enseño la cadena.
+  N: Uno. El guion. / Claude lo escribe con una plantilla de enganche.
+  N: Dos. La voz. / Con un conector de voz, sin micro.
+  N: Tres. El vídeo. / La oficina en 3D se graba sola, con código.
+  J: ¿Y lo subís directo?
+  N: No. / Va a una carpeta, se revisa / y el jefe dice sí o no.
+  N: Guárdalo. / Este vídeo no se ha editado a mano.
+FIJADO: ¿Sabías que se podía hacer así? SÍ o NO 👇
+PORTADA: «SIN EDITAR A MANO»
 
 ──────────────────────────────────────────────
-ep39 · Cap. 28 · COMPARTIBLE (a la familia) · «NO SILENCIES EL GRUPO DE LA FAMILIA»
-GANCHO: «NO SILENCIES» / «EL GRUPO DE LA FAMILIA» · promesa: «200 mensajes, 1 resumen»
-Primer plano nuevo: lluvia de notificaciones cayendo sobre la mesa de Jager, cámara baja.
-  N: No silencies el grupo de la familia.
-  J: Nyx, tengo doscientos mensajes. / Hay fotos de un pastel.
-  N: Copia el chat y pregúntame: / «¿qué tengo que saber?».
-  N: Comida el domingo a las dos. / Tú llevas el postre. / Y es el cumple de tu tía.
-  J: ¿¡El cumple de mi tía!?
-  N: Por eso no se silencia.
-  N: Mándaselo a tu grupo de la familia.
-Tarjetas: 🔔 200 MENSAJES → 📝 3 COSAS · 🎂 ¡EL CUMPLE!
-FIJADO: ¿Tienes silenciado el grupo de la familia? SÍ o NO 👇
-PORTADA: «200 MENSAJES, 1 RESUMEN»
-Nota: no se pegan datos privados de nadie en el vídeo; el chat que se ve es inventado y genérico.
+ep39 · Cap. 28 · PROYECTOS + MEMORIA · «NO LE EXPLIQUES LO MISMO CADA DÍA»
+GANCHO: «NO LE EXPLIQUES» / «LO MISMO CADA DÍA» · promesa: «haz esto una vez»
+  N: No le expliques lo mismo cada día.
+  N: Haz esto una vez. / Tres pasos.
+  N: Uno. Crea un proyecto. / Una carpeta para un tema.
+  N: Dos. Escribe las instrucciones: / quién eres, cómo quieres las respuestas.
+  N: Tres, lo que nadie hace. / Sube tus documentos ahí dentro.
+  J: ¿Y ya se acuerda?
+  N: En cada chat de ese proyecto, sí. / Sin repetirlo.
+  N: Guárdalo. / No le expliques lo mismo cada día.
+FIJADO: ¿Le repites lo mismo a tu IA cada día? SÍ o NO 👇
+PORTADA: «HAZ ESTO UNA VEZ»
 
 ──────────────────────────────────────────────
-ep40 · Cap. 29 · LISTA (guardable) · «3 COSAS QUE MI IA HACE MEJOR QUE YO… Y UNA QUE NO»
-GANCHO: «MI IA LO HACE» / «MEJOR QUE YO» · promesa: «menos una cosa»
-Primer plano nuevo: Jager de espaldas frente a las 3 pantallas, la cámara entra entre ellas.
-  N: Mi IA lo hace mejor que yo. / Menos una cosa.
-  N: Uno. Resumir. / No se aburre a la página veinte.
-  N: Dos. Ordenar. / La semana, en un minuto.
-  N: Tres. Dar ideas. / Veinte, y elijo yo.
-  J: ¿Y la que no?
-  N: Decidir. / Eso lo hace el jefe.
-  N: Guárdalo. / ¿Lo sabías? Sí o no.
-Tarjetas: 1/3 📄 RESUMIR · 2/3 🗂️ ORDENAR · 3/3 💡 IDEAS · ❌ DECIDIR
-FIJADO: ¿Dejarías que tu IA decidiera por ti? SÍ o NO 👇
-PORTADA: «MEJOR QUE YO… MENOS UNA»
+ep40 · Cap. 29 · TAREAS PROGRAMADAS · «TU IA PUEDE TRABAJAR MIENTRAS DUERMES»
+GANCHO: «TU IA NO DESCANSA» / «SI SE LO PIDES ASÍ» · promesa: «resumen cada mañana»
+(Comprobar antes en qué planes está la función y decirlo en pantalla si hace falta.)
+  N: Tu IA no descansa. / Si se lo pides así.
+  N: Uno. Le dices qué hacer: / «Mira mi correo y mi calendario».
+  N: Dos. Le dices cuándo: / «Cada día a las ocho».
+  N: Tres, lo importante. / Que te lo resuma, / no que conteste por ti.
+  J: ¿Y por la mañana?
+  N: Te despiertas / y ya sabes qué te toca hoy.
+  N: Guárdalo. / Tu IA no descansa.
+FIJADO: ¿Te gustaría despertarte con el día resumido? SÍ o NO 👇
+PORTADA: «RESUMEN CADA MAÑANA»
 
 ──────────────────────────────────────────────
-ep41 · Cap. 30 · ESTACIONAL (San Valentín, programar el 13 o 14-02) · «NO LE PIDAS LA CARTA A TU IA»
-GANCHO: «NO LE PIDAS A TU IA» / «LA CARTA DE SAN VALENTÍN» · promesa: «pídele esto»
-Primer plano nuevo: corazones de neón en la ventana, la cámara baja hasta Jager escribiendo.
-  N: No le pidas a tu IA / la carta de San Valentín.
-  J: Pero Nyx… / ¡si a mí se me da fatal!
-  N: Pídele preguntas, / no la carta.
-  N: «¿Dónde os conocisteis? / ¿Qué es lo que más te hace reír?».
-  J: Vale… / esto ya lo escribo yo.
-  N: Eso es. / Las palabras, tuyas.
-  N: Mándaselo a quien todavía no ha escrito nada.
-Tarjetas: 💌 CARTA DE IA ❌ → ❓ PREGUNTAS ✅ · ✍️ ESCRÍBELA TÚ
-FIJADO: ¿Le has escrito alguna vez una carta a alguien? SÍ o NO 👇
-PORTADA: «NO LE PIDAS LA CARTA»
+ep41 · Cap. 30 · SIN SABER PROGRAMAR · «ESTA OFICINA NO LA PROGRAMÓ UNA PERSONA»
+GANCHO: «NO SÉ PROGRAMAR» / «Y TENGO ESTA OFICINA» · promesa: «se la describí a Claude»
+  N: El jefe no sabe programar. / Y tiene esta oficina.
+  N: Se la describió a Claude. / Tres pasos.
+  N: Uno. Lo cuentas como a un amigo: / «una oficina en 3D con mis IAs trabajando».
+  N: Dos. Lo pruebas, / y le dices lo que no te gusta.
+  N: Tres, el secreto. / Un cambio cada vez.
+  J: ¿Y yo también salí así?
+  N: Tú saliste a la quinta.
+  N: Mándaselo a quien dice que no sabe programar.
+FIJADO: ¿Te atreverías a crear algo así? SÍ o NO 👇
+PORTADA: «SE LA DESCRIBÍ A CLAUDE»
 
 ──────────────────────────────────────────────
-COSTE: solo las voces (Nyx + Jager). Para ahorrar, una sola toma por personaje y capítulo, cortada por palabras.
-El vídeo, la música y los efectos salen gratis por código.
+COSTE: solo las voces (Nyx + algo de Jager). Una sola toma por personaje y capítulo, cortada por palabras.
