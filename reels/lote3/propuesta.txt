@@ -1,103 +1,141 @@
-LOTE 3 · «La oficina de IA» · FORMATO EXPLICACIÓN · caps. 25–30 (ep36–ep41) · SIN FECHA · 19:00 Europe/Madrid
+LOTE 3 · «La oficina de IA» · FORMATO EXPLICACIÓN VIRAL · 8 capítulos (ep36–ep43) · SIN FECHA · 19:00 Europe/Madrid
 TikTok @elputojager + Instagram @elputochriis
-Cambio pedido por Christian: menos sketch y más «te explico cómo funciona de verdad», como los virales de IA.
-Cada capítulo explica UNA cosa útil de Claude (conectores, Muse, proyectos, tareas…), con pasos en pantalla.
-ESTADO: BORRADOR pendiente del ok de Christian. Voces sin generar (cuestan créditos).
-(Sustituye a la versión anterior de este lote, la de sketches cortos.)
+ESTADO: BORRADOR v3 pendiente del ok de Christian. Voces sin generar (cuestan créditos).
+(Sustituye a las versiones anteriores de este lote.)
 
-PLANTILLA DE EXPLICACIÓN (30–40 s)
-- 0–2 s: negación + promesa en pantalla (blanco/rojo + amarillo). Nyx lo dice a cámara.
-- 2–5 s: «Te lo enseño en 3 pasos» + contador 1/3. Re-gancho: «el tercero es el que nadie hace».
-- Cuerpo: cada paso = una pantalla grande sobre la oficina (mockup propio, sin copiar la interfaz real)
-  + el prompt exacto escrito letra a letra + el resultado. Cambio visual cada 2–3 s.
-- Jager hace la pregunta que haría el espectador («¿y eso es seguro?», «¿y cuánto tarda?»).
-- Final: resultado visible + «guárdalo» o «mándaselo a…» + bucle con la primera frase.
-- Verdad: solo funciones que existen; antes de montar se comprueba cada menú en la app, porque cambian.
-  Sin cifras inventadas, sin nombres de canales ni webs, nada del bot, sin Ciro.
+QUÉ CAMBIA PARA QUE SEA MÁS VIRAL (patrones de los perfiles de IA que más funcionan)
+- Gancho de «efecto WOW» o de miedo útil, no de sketch: algo que el espectador no sabía que podía hacer.
+- Resultado ENSEÑADO en los primeros 5 s (el final primero, luego cómo se hace).
+- Prompt exacto en pantalla, grande y quieto 1,5 s → la gente hace captura y guarda.
+- 3 pasos con contador y re-gancho («el tercero es el que nadie hace»).
+- Cierre con motivo para guardar o mandar, y bucle con la primera frase.
+- Feed en pilares que rotan, para no repetir: WOW (lo que no sabías que hace) · APPS (Claude + otra app) ·
+  PROMPTS (para copiar) · MI EQUIPO DE IAs (Muse, lo que solo tenemos nosotros) · PRIVACIDAD (para mandar).
+- No repite nada de los caps. 1–24 ni de los 3 pixel (razón en todo, 3 preguntas, apps/Artifacts, estafas,
+  memoria básica, prompts que confunden, creatividad).
+- Verdad: solo funciones que existen; antes de montar se comprueba cada menú y plan en la app.
+  Sin cifras inventadas, sin canales ni webs, nada del bot, sin Ciro.
 
-──────────────────────────────────────────────
-ep36 · Cap. 25 · CONECTORES · «CLAUDE NO SOLO CHATEA: ENTRA EN TUS APPS»
-GANCHO: «TU IA NO SOLO CHATEA» / «ENTRA EN TUS APPS» · promesa: «correo, calendario y documentos»
-  N: Tu IA no solo chatea. / Puede entrar en tus apps.
-  N: Se llaman conectores. / Te lo enseño en tres pasos.
-  N: Uno. Ajustes, conectores, / y conectas tu correo.
-  N: «¿Qué tengo pendiente de contestar esta semana?». / Y te hace la lista.
-  N: Dos. El calendario. / «Búscame un hueco de una hora el jueves».
-  N: Tres, el que nadie usa. / Tus documentos. / «Busca el contrato del alquiler y dime cuándo vence».
-  J: ¿Y lee todo lo que tengo?
-  N: Solo lo que tú conectas. / Y lo puedes quitar cuando quieras.
-  N: Guárdalo. / Tu IA no solo chatea.
-FIJADO: ¿Conectarías tu correo a una IA? SÍ o NO 👇
-PORTADA: «ENTRA EN TUS APPS»
+ORDEN EN EL FEED: 36 WOW → 37 PRIVACIDAD → 38 MI EQUIPO → 39 PROMPTS → 40 APPS → 41 WOW → 42 MI EQUIPO → 43 APPS
 
 ──────────────────────────────────────────────
-ep37 · Cap. 26 · MUSE · «ASÍ FUNCIONA MI OFICINA DE IAs»
+ep36 · Cap. 25 · WOW · «CLAUDE PUEDE USAR TU NAVEGADOR»
+GANCHO: «TU IA YA NO SOLO» / «RESPONDE: HACE CLICS» · promesa: «y tú solo miras»
+Arranque: el resultado primero — pantalla con el cursor moviéndose solo y una pestaña rellenándose.
+  N: Tu IA ya no solo responde. / Hace clics por ti.
+  N: Esto es Claude usando el navegador. / Te lo enseño en tres pasos.
+  N: Uno. Instalas su extensión / en el navegador.
+  N: Dos. Le pides una tarea: / «Compara estos tres hoteles y hazme una tabla».
+  N: Y él abre las páginas, / lee y te la monta.
+  N: Tres, lo que nadie te dice. / Antes de pagar o enviar algo, / te pide permiso.
+  J: ¿O sea que yo solo miro?
+  N: Miras y decides. / Guárdalo.
+FIJADO: ¿Dejarías que una IA hiciera clics por ti? SÍ o NO 👇
+PORTADA: «TU IA HACE CLICS POR TI»
+Comprobar: nombre actual de la extensión, en qué planes está y qué acciones pide confirmar.
+
+──────────────────────────────────────────────
+ep37 · Cap. 26 · PRIVACIDAD (para mandar) · «TU IA SABE MÁS DE TI DE LO QUE CREES»
+GANCHO: «TU IA SABE MÁS» / «DE TI DE LO QUE CREES» · promesa: «y así lo miras»
+Arranque: pantalla con una lista larga de cosas recordadas que va bajando sola.
+  N: Tu IA sabe más de ti / de lo que crees.
+  N: Pero lo puedes mirar. / Tres pasos.
+  N: Uno. Ajustes. / Busca la memoria / y lee lo que recuerda de ti.
+  N: Dos. Lo que no quieras, / lo borras.
+  N: Tres, el que casi nadie usa. / Chat de incógnito, / para lo que no quieres que recuerde.
+  J: ¿Y lo que le conté ayer?
+  N: Míralo hoy. / Mándaselo a quien le cuenta todo a la IA.
+FIJADO: ¿Le has contado a una IA algo que no le contarías a nadie? SÍ o NO 👇
+PORTADA: «MIRA LO QUE SABE DE TI»
+Comprobar: nombres exactos de memoria e incógnito en la app.
+
+──────────────────────────────────────────────
+ep38 · Cap. 27 · MI EQUIPO DE IAs · «TENGO UN EQUIPO DE IAs Y UNA ES LA JEFA»
 GANCHO: «NO TENGO EMPLEADOS» / «TENGO IAs» · promesa: «y una manda a las demás»
+Arranque: plano cenital de la oficina con todos trabajando; los cables de luz unen sus mesas.
   N: El jefe no tiene empleados. / Tiene IAs.
   N: Y una manda a las demás. / Se llama Muse.
-  N: Uno. Muse decide qué se hace hoy / y escribe el encargo.
-  N: Dos. Se lo manda a otra IA, la oficina, / que hace el guion, la voz y el vídeo.
-  N: Tres, la regla que nunca se salta. / Nada se publica sin el OK del jefe.
-  J: ¿Y si una se equivoca?
-  N: Otra lo revisa. / Y el jefe decide.
-  N: Mándaselo a quien cree que la IA va sola.
-FIJADO: ¿Dejarías que una IA publicara sin tu OK? SÍ o NO 👇
+  N: Uno. Muse mira qué funciona / y decide qué se hace hoy.
+  N: Dos. Le manda el encargo a otra IA, / que hace el guion, la voz y el vídeo.
+  N: Tres, la regla de oro. / Nada se publica / sin que el jefe diga sí.
+  J: ¿Y quién manda a Muse?
+  N: Él. / Siempre él.
+FIJADO: ¿Te gustaría tener un equipo de IAs así? SÍ o NO 👇
 PORTADA: «UNA IA MANDA A LAS DEMÁS»
 
 ──────────────────────────────────────────────
-ep38 · Cap. 27 · CADENA REAL · «ASÍ HACEMOS UN VÍDEO SIN EDITAR»
-GANCHO: «ESTE VÍDEO NO» / «SE HA EDITADO A MANO» · promesa: «te enseño la cadena»
-  N: Este vídeo no se ha editado a mano. / Te enseño la cadena.
+ep39 · Cap. 28 · PROMPTS (guardable) · «3 PROMPTS QUE DEBERÍAN SER ILEGALES»
+GANCHO: «3 PROMPTS QUE» / «DEBERÍAN SER ILEGALES» · promesa: «el tercero, para estudiar»
+Arranque: tres tarjetas boca abajo sobre la mesa de Nyx; la primera se gira.
+  N: Tres prompts / que deberían ser ilegales.
+  N: Uno. «Explícamelo con un ejemplo / de fútbol». / O de lo que te guste. Lo pillas a la primera.
+  N: Dos. «Dame la versión de un minuto, / y luego la larga si te la pido».
+  N: Y el tercero, el mejor para estudiar. / «Hazme un examen de diez preguntas / y corrígeme».
+  J: ¿Y si fallo?
+  N: Te lo vuelve a explicar. / Haz captura.
+FIJADO: ¿Cuál vas a probar primero? ¿1, 2 o 3? 👇
+PORTADA: «PROMPTS QUE DEBERÍAN SER ILEGALES»
+
+──────────────────────────────────────────────
+ep40 · Cap. 29 · APPS · «DEJA DE HACER EXCELS A MANO»
+GANCHO: «DEJA DE HACER» / «EXCELS A MANO» · promesa: «díctaselo y te lo da hecho»
+Arranque: una hoja de cálculo que se llena sola de golpe, con gráfico incluido.
+  N: Deja de hacer Excels a mano.
+  N: Claude te da el archivo hecho. / Tres pasos.
+  N: Uno. Se lo cuentas: / «Un control de gastos del mes, / con categorías y un gráfico».
+  N: Dos. Te da el archivo / con las fórmulas puestas.
+  N: Tres, lo que nadie hace. / Sube tu extracto del banco / y que lo rellene él.
+  J: ¿Y si se equivoca en una suma?
+  N: Las fórmulas están a la vista. / Revísalas. / Guárdalo.
+FIJADO: ¿Llevas tus gastos en un Excel? SÍ o NO 👇
+PORTADA: «EL EXCEL TE LO HACE ÉL»
+Comprobar: creación de archivos de hoja de cálculo activa en la app y en qué planes.
+
+──────────────────────────────────────────────
+ep41 · Cap. 30 · WOW · «UNA PRESENTACIÓN SIN ABRIR POWERPOINT»
+GANCHO: «NO ABRAS» / «POWERPOINT» · promesa: «las diapositivas te las da él»
+Arranque: diapositivas que caen una encima de otra sobre la mesa de Jager.
+  N: No abras PowerPoint.
+  N: Pídele las diapositivas. / Tres pasos.
+  N: Uno. Le pasas tus apuntes / o un documento.
+  N: Dos. «Hazme una presentación de diez diapositivas, / una idea por diapositiva».
+  N: Tres, el truco. / «Ahora hazme lo que voy a decir / en cada una».
+  J: ¿Y el diseño?
+  N: Se lo pides también. / Mándaselo a quien presenta el lunes.
+FIJADO: ¿Tienes que presentar algo pronto? SÍ o NO 👇
+PORTADA: «SIN ABRIR POWERPOINT»
+Comprobar: creación de presentaciones activa en la app y en qué planes.
+
+──────────────────────────────────────────────
+ep42 · Cap. 31 · MI EQUIPO DE IAs · «ASÍ HACEMOS UN VÍDEO SIN EDITAR NADA»
+GANCHO: «ESTE VÍDEO NO» / «LO HA EDITADO NADIE» · promesa: «te enseño la cadena»
+Arranque: el propio vídeo saliendo de una impresora 3D en la mesa de Jager (metavídeo).
+  N: Este vídeo no lo ha editado nadie. / Te enseño la cadena.
   N: Uno. El guion. / Claude lo escribe con una plantilla de enganche.
-  N: Dos. La voz. / Con un conector de voz, sin micro.
-  N: Tres. El vídeo. / La oficina en 3D se graba sola, con código.
-  J: ¿Y lo subís directo?
-  N: No. / Va a una carpeta, se revisa / y el jefe dice sí o no.
-  N: Guárdalo. / Este vídeo no se ha editado a mano.
+  N: Dos. La voz. / Un conector de voz, sin micro.
+  N: Tres. El vídeo. / La oficina se graba sola, con código.
+  J: ¿Y se publica solo?
+  N: No. / Lo revisa Muse, / y el jefe dice sí o no.
+  N: Este vídeo no lo ha editado nadie.
 FIJADO: ¿Sabías que se podía hacer así? SÍ o NO 👇
-PORTADA: «SIN EDITAR A MANO»
+PORTADA: «NO LO HA EDITADO NADIE»
 
 ──────────────────────────────────────────────
-ep39 · Cap. 28 · PROYECTOS + MEMORIA · «NO LE EXPLIQUES LO MISMO CADA DÍA»
-GANCHO: «NO LE EXPLIQUES» / «LO MISMO CADA DÍA» · promesa: «haz esto una vez»
-  N: No le expliques lo mismo cada día.
-  N: Haz esto una vez. / Tres pasos.
-  N: Uno. Crea un proyecto. / Una carpeta para un tema.
-  N: Dos. Escribe las instrucciones: / quién eres, cómo quieres las respuestas.
-  N: Tres, lo que nadie hace. / Sube tus documentos ahí dentro.
-  J: ¿Y ya se acuerda?
-  N: En cada chat de ese proyecto, sí. / Sin repetirlo.
-  N: Guárdalo. / No le expliques lo mismo cada día.
-FIJADO: ¿Le repites lo mismo a tu IA cada día? SÍ o NO 👇
-PORTADA: «HAZ ESTO UNA VEZ»
-
-──────────────────────────────────────────────
-ep40 · Cap. 29 · TAREAS PROGRAMADAS · «TU IA PUEDE TRABAJAR MIENTRAS DUERMES»
-GANCHO: «TU IA NO DESCANSA» / «SI SE LO PIDES ASÍ» · promesa: «resumen cada mañana»
-(Comprobar antes en qué planes está la función y decirlo en pantalla si hace falta.)
-  N: Tu IA no descansa. / Si se lo pides así.
-  N: Uno. Le dices qué hacer: / «Mira mi correo y mi calendario».
-  N: Dos. Le dices cuándo: / «Cada día a las ocho».
-  N: Tres, lo importante. / Que te lo resuma, / no que conteste por ti.
-  J: ¿Y por la mañana?
-  N: Te despiertas / y ya sabes qué te toca hoy.
-  N: Guárdalo. / Tu IA no descansa.
-FIJADO: ¿Te gustaría despertarte con el día resumido? SÍ o NO 👇
-PORTADA: «RESUMEN CADA MAÑANA»
-
-──────────────────────────────────────────────
-ep41 · Cap. 30 · SIN SABER PROGRAMAR · «ESTA OFICINA NO LA PROGRAMÓ UNA PERSONA»
-GANCHO: «NO SÉ PROGRAMAR» / «Y TENGO ESTA OFICINA» · promesa: «se la describí a Claude»
-  N: El jefe no sabe programar. / Y tiene esta oficina.
-  N: Se la describió a Claude. / Tres pasos.
-  N: Uno. Lo cuentas como a un amigo: / «una oficina en 3D con mis IAs trabajando».
-  N: Dos. Lo pruebas, / y le dices lo que no te gusta.
-  N: Tres, el secreto. / Un cambio cada vez.
-  J: ¿Y yo también salí así?
-  N: Tú saliste a la quinta.
-  N: Mándaselo a quien dice que no sabe programar.
-FIJADO: ¿Te atreverías a crear algo así? SÍ o NO 👇
-PORTADA: «SE LA DESCRIBÍ A CLAUDE»
+ep43 · Cap. 32 · APPS · «CLAUDE LEE TU CORREO Y TE DICE QUÉ CONTESTAR»
+GANCHO: «NO ABRAS» / «LOS 50 CORREOS» · promesa: «te dice cuáles importan»
+Arranque: una montaña de sobres que cae sobre Jager y se ordena en 3 montones.
+  N: No abras los cincuenta correos.
+  N: Conecta tu correo a Claude. / Tres pasos.
+  N: Uno. Ajustes, conectores, / tu correo.
+  N: Dos. «¿Qué correos de esta semana / necesitan respuesta?».
+  N: Tres, el que ahorra horas. / «Escríbeme el borrador. / Lo envío yo».
+  J: ¿Y no los manda él solo?
+  N: El borrador lo hace él. / Enviar, tú. / Guárdalo.
+FIJADO: ¿Cuántos correos sin leer tienes? ¿Más de 100? SÍ o NO 👇
+PORTADA: «TE DICE CUÁLES IMPORTAN»
+Comprobar: qué permite hoy el conector de correo (leer, buscar, borradores).
 
 ──────────────────────────────────────────────
 COSTE: solo las voces (Nyx + algo de Jager). Una sola toma por personaje y capítulo, cortada por palabras.
+SIGUIENTE TANDA (sin repetir): Claude + calendario, Claude + fotos de tickets, entrevistas de trabajo,
+investigación con fuentes, Claude en el móvil por voz, «cómo le pido cosas a Muse», errores que cometí con IA.
