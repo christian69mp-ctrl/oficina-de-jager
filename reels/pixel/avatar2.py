@@ -72,6 +72,13 @@ def var(n):
                 if ch!='.': g[y][x]=ch
         for y in range(21,29): g[y][26:28]=list('uk') if y>20 else g[y][26:28]
         g[21][26:30]=list('uuuk')
+    if n.startswith('sorpresa'):
+        g[14][14:18]=list('kkkk'); g[15][12:20]=list('mkkkkkkm'); g[16][13:19]=list('bkkkkb')
+        for x in list(range(9,13))+list(range(19,23)): g[8][x]='k'
+    if n.startswith('piensa'):
+        g[10][9:13]=list('ween'[:0] or 'eeww'); g[11][9:13]=list('wwww')
+        g[10][19:23]=list('eeww'); g[11][19:23]=list('wwww')
+        g[15][12:20]=list('ssmmmmss')
     return [''.join(r) for r in g]
 if __name__=='__main__':
     names=['base','hablar','parpadeo','saluda','hablar_saluda']

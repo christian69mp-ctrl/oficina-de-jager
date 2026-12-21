@@ -384,6 +384,39 @@ def panel(im, d, esc, ln, tl, prev, ev, T):
         if tl > .3: texto_c(d, (540, PY1 - 110), esc['l1'], F(PS, 64), BLANCO, 6)
         return
 
+
+# ---------- dirección v2 ----------
+COMP = {'p22': (90, 200, 255), 'p02': (255, 120, 200), 'p11': (255, 211, 77)}
+def director(P):
+    ciclo = ['izq', 'asoma', 'der', 'presenta']; out = []; j = 0
+    for esc in P['escenas']:
+        if esc['tipo'] == 'pensando': out.append(('reaccion', '?'))
+        elif esc['tipo'] == 'banner': out.append(('reaccion', '!'))
+        else:
+            m = ciclo[j % 4]
+            if out and out[-1][0] == m: j += 1; m = ciclo[j % 4]
+            out.append((m, None)); j += 1
+    return out
+_BU = {}
+def burst(t, col):
+    k = (int(t * FPS) % 20, col)
+    if k not in _BU:
+        w, h = 270, 480; im = Image.new('RGB', (w, h), tuple(int(c * .18) for c in col)); d = ImageDraw.Draw(im)
+        cx, cy = w / 2, h * .62; a0 = k[0] / 20 * (math.pi / 12)
+        for i in range(24):
+            a = a0 + i * math.pi / 12
+            if i % 2: d.polygon([(cx, cy), (cx + math.cos(a) * 600, cy + math.sin(a) * 600), (cx + math.cos(a + .13) * 600, cy + math.sin(a + .13) * 600)], fill=tuple(int(c * .42) for c in col))
+        _BU[k] = im.resize((W, H), Image.NEAREST)
+    return _BU[k].copy()
+def emote(im, ch, x, y, k):
+    if k <= 0: return
+    s = Image.new('RGBA', (150, 170), (0, 0, 0, 0)); d = ImageDraw.Draw(s)
+    d.rectangle((6, 6, 144, 130), fill=BLANCO, outline=(12, 12, 20), width=8)
+    d.polygon([(30, 128), (60, 128), (26, 164)], fill=(12, 12, 20))
+    d.text((75, 70), ch, font=F(PS, 80), fill=ROJO if ch == '!' else (70, 90, 255), anchor='mm')
+    z = max(.05, k); s = s.resize((max(1, int(150 * z)), max(1, int(170 * z))), Image.NEAREST)
+    im.paste(s, (int(x), int(y - s.height)), s)
+
 # ---------- subtítulos ----------
 def bloques(L):
     out = []
@@ -436,6 +469,8 @@ def render(clave, salida):
     pr = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                            '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', salida + '.v.mp4'], stdin=subprocess.PIPE)
     prev_prompt = None
+    LAY = director(P); fondo2 = Fondo(COMP[clave])
+    NUEVO = [i == 0 or P['escenas'][i]['tipo'] != P['escenas'][i - 1]['tipo'] for i in range(len(P['escenas']))]
     for fi in range(n):
         t = fi / FPS
         li = max([i for i, ln in enumerate(L) if ln['t0'] - .08 <= t] or [0])
@@ -445,22 +480,55 @@ def render(clave, salida):
         im = fondo.get(t).copy(); d = ImageDraw.Draw(im)
         if t < .1 and fi == 0: pass
         if li > 0 and 0 <= tl < .03: ev.add((round(t, 3), 'whoosh'))
-        cur = panel(im, d, esc, ln, tl, prev, ev, t)
-        # avatar
+        # --- dirección v2: el panel se dibuja en su capa y se mueve con «cámara»; Jager cambia de sitio y de gesto
+        capa = Image.new('RGBA', (W, H), (0, 0, 0, 0)); dc = ImageDraw.Draw(capa)
+        cur = panel(capa, dc, esc, ln, tl, prev, ev, t)
+        modo, emo = LAY[li]; dl = ln['t1'] - ln['t0']; k = min(1, max(0, tl / max(dl, .1)))
+        if modo == 'reaccion':
+            im = burst(t, P['tema'] if li % 2 else COMP[clave]); d = ImageDraw.Draw(im)
+        elif li % 2: im = fondo2.get(t).copy(); d = ImageDraw.Draw(im)
+        base_s, ox, oy = {'izq': (1.0, 0, 0), 'der': (1.0, 0, 0), 'asoma': (.96, 0, -60),
+                          'presenta': (.86, 70, -40), 'reaccion': (.9, 0, -90)}[modo]
+        kb = .05 * (k if li % 2 == 0 else 1 - k)
+        punch = 0.07 * pop(tl, dl * .5, .25) if dl > 2.6 else 0
+        sc = base_s + kb + punch
+        if NUEVO[li] and tl < .22 and esc['tipo'] != 'captura':
+            ox += (1 - eio(tl / .22)) * (700 if li % 2 else -700)
+        elif li > 0 and tl < .2: sc += .06 * (1 - tl / .2)
+        cw, ch = int(W * sc), int(H * sc)
+        cz = capa.resize((cw, ch), Image.NEAREST)
+        im.paste(cz, (int(540 - 540 * sc + ox), int(860 - 860 * sc + oy)), cz)
+        # Jager
         hab = rms[fi] > .03 and (fi // 3) % 2 == 0
         parp = (t % 3.3) < .12
-        pose = 'saluda' if esc.get('grande') else 'base'
-        if parp: pose = 'parpadeo'
-        elif hab: pose = 'hablar_saluda' if pose == 'saluda' else 'hablar'
-        av = avatar(pose); salto = max(0, 1 - tl / .25) * 30 if li > 0 else 0
-        im.paste(av, (40, int(1290 + math.sin(t * 4) * 6 - salto)), av)
-        # contador / etiqueta
+        if modo == 'reaccion': pose = 'sorpresa' if emo == '!' else 'piensa'
+        elif modo == 'presenta' or esc.get('grande'): pose = 'saluda'
+        else: pose = 'base'
+        if parp and pose in ('base', 'saluda'): pose = 'parpadeo'
+        elif hab: pose = {'saluda': 'hablar_saluda', 'piensa': 'piensa'}.get(pose, 'hablar') if pose != 'sorpresa' or (fi // 4) % 2 else pose
+        bob = math.sin(t * 4) * 6; salto = max(0, 1 - tl / .25) * 40 if li > 0 else 0
+        if modo == 'izq': esc_a, ax, ay, esp = 11, 40, 1290, False
+        elif modo == 'der': esc_a, ax, ay, esp = 11, W - 40 - 352, 1290, True
+        elif modo == 'asoma': esc_a, ax, ay, esp = 17, W - 520, 1330, True
+        elif modo == 'presenta': esc_a, ax, ay, esp = 14, -30, 1300, False
+        else: esc_a, ax, ay, esp = 17, 268, 1275, li % 2 == 1
+        av = avatar(pose, esc_a)
+        if esp: av = av.transpose(Image.FLIP_LEFT_RIGHT)
+        ent = (1 - eio(tl / .25)) * 500 if (li > 0 and tl < .25 and LAY[li - 1][0] != modo) else 0
+        axx = ax + (ent if ax > 400 else -ent)
+        im.paste(av, (int(axx), int(ay + bob - salto)), av)
+        if emo and tl > .1:
+            ex, ey = (ax + av.width * .74, ay + av.height * .2)
+            emote(im, emo, ex, ey + math.sin(t * 9) * 8, pop(tl, .1))
+        # contador / etiqueta, siempre en el lado libre
+        lado = 300 if modo in ('der', 'asoma') else 760
         items = esc.get('items') or (esc.get('lineas') if esc.get('contador') else None)
-        if items and cur is not None and cur >= 0:
-            texto_c(d, (760, 1480), f'{cur + 1}/{len(items)}', F(PS, 110), AMAR, 8)
-        else:
-            caja(d, (470, 1420, 1030, 1520), (20, 22, 48), P['tema'], 5)
-            texto_c(d, (750, 1470), 'TRUCO DE IA', F(PS, 36), P['tema'])
+        if modo != 'reaccion':
+            if items and cur is not None and cur >= 0:
+                texto_c(d, (lado, 1480), f'{cur + 1}/{len(items)}', F(PS, int(110 * (1 + .3 * (1 - min(1, tl / .2))))), AMAR, 8)
+            elif modo != 'presenta':
+                caja(d, (lado - 280, 1420, lado + 280, 1520), (20, 22, 48), P['tema'], 5)
+                texto_c(d, (lado, 1470), 'TRUCO DE IA', F(PS, 36), P['tema'])
         # barra de progreso
         d.rectangle((0, 0, int(W * t / dur), 14), fill=P['tema'])
         # subtítulos
@@ -468,24 +536,40 @@ def render(clave, salida):
             b = [x for x in B if x['t0'] - .05 <= t < x['t1']]
             if b: subtitulo(d, b[-1], t)
         gancho(im, d, P['gancho'], t, P['tema'])
-        # golpe de zoom en cambio de escena
-        if li > 0 and tl < .2:
-            z = 1 + .05 * (1 - tl / .2); cw, ch = int(W / z), int(H / z)
-            im = im.crop(((W - cw) // 2, (H - ch) // 2, (W - cw) // 2 + cw, (H - ch) // 2 + ch)).resize((W, H), Image.NEAREST)
+        if t < 2.05:   # gancho: Jager enorme y sorprendido
+            g = avatar('sorpresa' if (fi // 4) % 2 or rms[fi] < .03 else 'hablar', 15)
+            sal = (1 - eio(t / .3)) * 700
+            im.paste(g, (int(540 - g.width / 2), int(1150 + sal + math.sin(t * 6) * 8)), g)
+            emote(im, '!', 540 + g.width * .36, 1150 + g.height * .2 + sal, pop(t, .25))
+        # temblor en sellos y golpes
+        tiembla = any(0 <= t - tt < .22 for tt, kd in ev if kd in ('sello', 'flash')) or (modo == 'reaccion' and emo == '!' and tl < .2) or t < .25
+        if tiembla:
+            dx, dy = random.randint(-14, 14), random.randint(-14, 14)
+            im = Image.fromarray(np.roll(np.roll(np.asarray(im), dy, 0), dx, 1))
         pr.stdin.write(im.tobytes())
     pr.stdin.close(); pr.wait()
     # audio
     N = len(voz); mus = chiptune(dur, clave)[:N]
-    env_v = np.convolve(np.abs(voz), np.ones(2205) / 2205, 'same'); duck = 1 - np.clip(env_v * 6, 0, .55)
-    mix = voz + mus * .55 * duck
+    # mezcla: voz delante, música muy por debajo (−17 dB) y bajada a −29 dB mientras se habla
+    rms = lambda x: float(np.sqrt(np.mean(x ** 2)) + 1e-9)
+    hab = np.abs(voz) > .02
+    voz = voz * (.12 / rms(voz[hab] if hab.any() else voz))
+    mus = mus * (.12 * 10 ** (-17 / 20) / rms(mus))
+    def media(x, w):
+        c = np.cumsum(np.concatenate([[0.], x])); i = np.arange(len(x))
+        a = np.clip(i - w // 2, 0, len(x)); b = np.clip(i + w // 2, 0, len(x))
+        return (c[b] - c[a]) / np.maximum(1, b - a)
+    act = np.clip(media((np.abs(voz) > .02).astype(float), int(.25 * SR)) * 4, 0, 1); act = media(act, int(.15 * SR))
+    duck = 1 - act * (1 - 10 ** (-12 / 20))
+    mix = voz + mus * duck
     random.seed(1); ult = {}
     for tt, kind in sorted(ev):
         if kind == 'tecla' and tt - ult.get(kind, -1) < .06: continue
         if kind != 'tecla' and tt - ult.get(kind, -1) < .2: continue
-        ult[kind] = tt; s = sfx(kind); i = int(tt * SR); mix[i:i + len(s)] += s[:max(0, N - i)]
+        ult[kind] = tt; s = sfx(kind) * .5; i = int(tt * SR); mix[i:i + len(s)] += s[:max(0, N - i)]
     mix = np.clip(mix / max(1, np.max(np.abs(mix)) / .95), -1, 1)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', salida + '.wav'], input=(mix * 32767).astype(np.int16).tobytes(), check=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', salida + '.v.mp4', '-i', salida + '.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', salida], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', salida + '.v.mp4', '-i', salida + '.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-shortest', salida], check=True)
     os.remove(salida + '.v.mp4'); os.remove(salida + '.wav')
     json.dump([dict(t0=l['t0'], t1=l['t1'], texto=l['texto']) for l in L], open(salida + '.tl.json', 'w'), ensure_ascii=False, indent=1)
     print('OK', clave, round(dur, 2))
