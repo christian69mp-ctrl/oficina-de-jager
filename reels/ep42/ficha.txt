@@ -4,7 +4,7 @@ Pilar: APPS · orden en el feed: 7 de 8
 
 DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
 FECHA Y HORA: SIN FECHA · Muse propone hueco intercalado con pixel y caps. anteriores
-ESTADO: borrador. Pendiente de revisión de Muse y del OK de Christian. Jager solo programa con su APROBADO.
+ESTADO: revisado por Muse y aprobado por Christian (21-12-2026). Jager lo programa en cuanto Christian lo confirme en el chat de Muse.
 
 ARCHIVOS
 - oficina_42.mp4 (vertical 1080×1920, 30 fps, voz, música y subtítulos incrustados)
@@ -34,7 +34,7 @@ PUERTAS DE CALIDAD
 - Hipótesis medible: más guardados y compartidos que la media (contenido útil), y media de visionado por encima de 3 s.
 
 NOTA DE VERACIDAD
-VERIFICAR: que el conector de correo lee y busca correos y puede preparar borradores (el envío lo hace la persona). Los correos de pantalla son ejemplos.
+CAMBIO tras la revisión de Muse: el paso 3 ya no habla de borradores; ahora «Resúmeme cada uno en una línea» y «Contestar, tú». VERIFICAR: que el conector de correo lee y busca correos. Los correos de pantalla son ejemplos.
 Sin cifras inventadas, sin canales ni webs, sin nada del bot. La pantalla es genérica («TU IA»), no imita la app de nadie.
 
 MEDICIÓN

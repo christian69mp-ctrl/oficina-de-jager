@@ -4,7 +4,7 @@ Pilar: PRIVACIDAD · orden en el feed: 2 de 8
 
 DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
 FECHA Y HORA: SIN FECHA · Muse propone hueco intercalado con pixel y caps. anteriores
-ESTADO: borrador. Pendiente de revisión de Muse y del OK de Christian. Jager solo programa con su APROBADO.
+ESTADO: revisado por Muse y aprobado por Christian (21-12-2026). Jager lo programa en cuanto Christian lo confirme en el chat de Muse.
 
 ARCHIVOS
 - oficina_37.mp4 (vertical 1080×1920, 30 fps, voz, música y subtítulos incrustados)
@@ -34,7 +34,7 @@ PUERTAS DE CALIDAD
 - Hipótesis medible: más guardados y compartidos que la media (contenido útil), y media de visionado por encima de 3 s.
 
 NOTA DE VERACIDAD
-VERIFICAR antes de publicar: el nombre exacto del ajuste de privacidad (uso de chats para mejorar el modelo), que la memoria se puede revisar y borrar, y el nombre del «chat de incógnito» en la app actual.
+CAMBIO tras la revisión de Muse: la pantalla ya no da el nombre exacto del ajuste, dice «busca en Ajustes › Privacidad». VERIFICAR: que la memoria se puede revisar y borrar, y el nombre del «chat de incógnito» en la app actual.
 Sin cifras inventadas, sin canales ni webs, sin nada del bot. La pantalla es genérica («TU IA»), no imita la app de nadie.
 
 MEDICIÓN

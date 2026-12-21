@@ -5,7 +5,7 @@ window.__G = {
  "gancho": {
   "l1": "ESTA VOZ NO",
   "l2": "LA HA GRABADO NADIE",
-  "promesa": "la hizo mi IA con un conector",
+  "promesa": "la hicimos con una IA de voz",
   "s1": 96,
   "s2": 104
  },
@@ -13,8 +13,8 @@ window.__G = {
   "nadie"
  ],
  "amarillas": [
-  "conectores",
-  "elevenlabs",
+  "ia",
+  "tranquilo",
   "tomas",
   "mejor"
  ],
@@ -204,18 +204,29 @@ window.__G.pantallas = [
    3
   ],
   "paso": "PASO 1/3",
-  "tipo": "ajustes",
-  "ruta": "Ajustes › Conectores",
+  "tipo": "lista",
+  "titulo": "ELIGE UNA VOZ",
   "filas": [
    {
-    "txt": "＋ ElevenLabs (voz)",
+    "txt": "🎙️ Voz cálida",
     "a": [
      2,
-     "añades"
-    ],
-    "check": [
+     "abres"
+    ]
+   },
+   {
+    "txt": "🎙️ Voz grave",
+    "a": [
      2,
-     "elevenlabs"
+     "eliges"
+    ]
+   },
+   {
+    "txt": "🎙️ Voz tranquila ✅",
+    "ok": true,
+    "a": [
+     2,
+     "quieras"
     ]
    }
   ]
@@ -228,23 +239,27 @@ window.__G.pantallas = [
    4
   ],
   "paso": "PASO 2/3",
-  "tipo": "prompt",
-  "txt": "Léeme este guion con una voz tranquila",
-  "desde": [
-   3,
-   "léeme"
-  ],
-  "hasta": [
-   3,
-   "tranquila"
-  ],
-  "respA": [
-   3,
-   "tranquila",
-   0.2
-  ],
-  "resp": [
-   "🔊 audio.mp3   ▶"
+  "tipo": "ajustes",
+  "ruta": "Tu guion › Tono",
+  "filas": [
+   {
+    "txt": "📝 Guion pegado",
+    "a": [
+     3,
+     "pegas"
+    ]
+   },
+   {
+    "txt": "Tono: tranquilo",
+    "a": [
+     3,
+     "eliges"
+    ],
+    "check": [
+     3,
+     "tranquilo"
+    ]
+   }
   ]
  },
  {

@@ -1,8 +1,8 @@
 # Cap. 28 · LOTE 3 (explicación) · APPS · Esta voz no la ha grabado nadie
-# GANCHO: «ESTA VOZ NO» / «LA HA GRABADO NADIE» · promesa: «la hizo mi IA con un conector»
-N: Esta voz no la ha grabado nadie. / La hizo Claude, con un conector de voz. / Tres pasos.
-N: Uno. / Ajustes, conectores, y añades el de ElevenLabs.
-N: Dos. / Le pides: «Léeme este guion con una voz tranquila».
-N: Y tres, lo que nadie hace. / Le pides varias tomas, y te quedas con la mejor.
+# GANCHO: «ESTA VOZ NO» / «LA HA GRABADO NADIE» · promesa: «la hicimos con una IA de voz»
+N: Esta voz no la ha grabado nadie. / La hicimos con una IA de voz. / Tres pasos.
+N: Uno. / Abres una IA de voz, y eliges la voz que quieras.
+N: Dos. / Pegas tu guion, y eliges un tono tranquilo.
+N: Y tres, lo que nadie hace. / Generas varias tomas, y te quedas con la mejor.
 J: ¿Y la mía también es así?
 N: La tuya es la de tu jefe. / Con su permiso. / Guárdalo.

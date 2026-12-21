@@ -1,6 +1,6 @@
-Esta voz no la ha grabado nadie. La hizo Claude, con un conector de voz. Tres pasos.
-Uno. Ajustes, conectores, y añades el de ElevenLabs.
-Dos. Le pides: «Léeme este guion con una voz tranquila».
-Y tres, lo que nadie hace. Le pides varias tomas, y te quedas con la mejor.
+Esta voz no la ha grabado nadie. La hicimos con una IA de voz. Tres pasos.
+Uno. Abres una IA de voz, y eliges la voz que quieras.
+Dos. Pegas tu guion, y eliges un tono tranquilo.
+Y tres, lo que nadie hace. Generas varias tomas, y te quedas con la mejor.
 ¿Y la mía también es así?
 La tuya es la de tu jefe. Con su permiso. Guárdalo.

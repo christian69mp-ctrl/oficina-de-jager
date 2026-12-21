@@ -1,10 +1,10 @@
-FICHA · oficina_40 · Cap. 29 · No gastes tu límite de Claude
+FICHA · oficina_40 · Cap. 29 · No gastes tu límite
 Serie: La oficina de IA · LOTE 3 (formato explicación: pantalla de app arriba + Nyx abajo)
 Pilar: TRUCOS · orden en el feed: 5 de 8
 
 DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
 FECHA Y HORA: SIN FECHA · Muse propone hueco intercalado con pixel y caps. anteriores
-ESTADO: borrador. Pendiente de revisión de Muse y del OK de Christian. Jager solo programa con su APROBADO.
+ESTADO: revisado por Muse y aprobado por Christian (21-12-2026). Jager lo programa en cuanto Christian lo confirme en el chat de Muse.
 
 ARCHIVOS
 - oficina_40.mp4 (vertical 1080×1920, 30 fps, voz, música y subtítulos incrustados)
@@ -25,7 +25,7 @@ CONFIGURACIÓN
 - Instagram: compartir también en el feed = sí
 
 PUERTAS DE CALIDAD
-- Gancho en el segundo 0 con una sola promesa: «NO GASTES» / «TU LÍMITE DE CLAUDE» / «3 hábitos».
+- Gancho en el segundo 0 con una sola promesa: «NO GASTES» / «TU LÍMITE» / «3 hábitos».
 - Formato pantalla + presentador (el que más se repite en los virales de IA): pasos 1/2/3 en pantalla, texto que se escribe letra a letra.
 - Cambio visual cada 2–3 s; plano inicial distinto al de los otros capítulos del lote.
 - Pregunta de Jager a mitad para reenganchar: «¿Y así me dura más?».
@@ -39,3 +39,5 @@ Sin cifras inventadas, sin canales ni webs, sin nada del bot. La pantalla es gen
 
 MEDICIÓN
 Jager deja métricas a las 24 y 48 h (% que pasa del segundo 3, % que lo ve entero, tiempo medio, compartidos y guardados).
+
+CAMBIO tras la revisión de Muse: el gancho ya no nombra la marca (voz y pantalla: «No gastes tu límite en tonterías»).

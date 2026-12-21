@@ -79,13 +79,13 @@
   "gancho": [
    "ESTA VOZ NO",
    "LA HA GRABADO NADIE",
-   "la hizo mi IA con un conector"
+   "la hicimos con una IA de voz"
   ],
   "N": [
-   "Esta voz no la ha grabado nadie. La hizo Claude, con un conector de voz. Tres pasos.",
-   "Uno. Ajustes, conectores, y añades el de ElevenLabs.",
-   "Dos. Le pides: «Léeme este guion con una voz tranquila».",
-   "Y tres, lo que nadie hace. Le pides varias tomas, y te quedas con la mejor.",
+   "Esta voz no la ha grabado nadie. La hicimos con una IA de voz. Tres pasos.",
+   "Uno. Abres una IA de voz, y eliges la voz que quieras.",
+   "Dos. Pegas tu guion, y eliges un tono tranquilo.",
+   "Y tres, lo que nadie hace. Generas varias tomas, y te quedas con la mejor.",
    "|La tuya es la de tu jefe. Con su permiso. Guárdalo."
   ],
   "J": [
@@ -99,14 +99,14 @@
   "ep": 40,
   "cap": 29,
   "pilar": "TRUCOS",
-  "titulo": "No gastes tu límite de Claude",
+  "titulo": "No gastes tu límite",
   "gancho": [
    "NO GASTES",
-   "TU LÍMITE DE CLAUDE",
+   "TU LÍMITE",
    "3 hábitos"
   ],
   "N": [
-   "No gastes tu límite de Claude en tonterías. Tres hábitos.",
+   "No gastes tu límite en tonterías. Tres hábitos.",
    "Uno. Un tema, un chat. Los chats eternos gastan más, porque lo relee todo cada vez.",
    "Dos. Si se equivoca, edita tu mensaje. No le escribas «así no» diez veces.",
    "Y tres, el que nadie hace. Pega solo el trozo que importa, no el documento entero.",
@@ -151,14 +151,14 @@
   "gancho": [
    "NO ABRAS",
    "LOS 50 CORREOS",
-   "te dice cuáles importan"
+   "te resume cuáles importan"
   ],
   "N": [
    "No abras los cincuenta correos. Conecta tu correo a Claude. Tres pasos.",
    "Uno. Ajustes, conectores, tu correo.",
    "Dos. «¿Qué correos de esta semana necesitan respuesta?».",
-   "Tres, el que ahorra horas. «Escríbeme el borrador. Lo envío yo».",
-   "|El borrador lo hace él. Enviar, tú. Guárdalo."
+   "Tres, el que ahorra horas. «Resúmeme cada uno en una línea».",
+   "|No. Te los resume. Contestar, tú. Guárdalo."
   ],
   "J": [
    "¿Y no los manda él solo?"

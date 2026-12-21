@@ -4,7 +4,7 @@ Pilar: APPS · orden en el feed: 4 de 8
 
 DESTINO: TikTok @elputojager + Instagram @elputochriis (Reel)
 FECHA Y HORA: SIN FECHA · Muse propone hueco intercalado con pixel y caps. anteriores
-ESTADO: borrador. Pendiente de revisión de Muse y del OK de Christian. Jager solo programa con su APROBADO.
+ESTADO: revisado por Muse y aprobado por Christian (21-12-2026). Jager lo programa en cuanto Christian lo confirme en el chat de Muse.
 
 ARCHIVOS
 - oficina_39.mp4 (vertical 1080×1920, 30 fps, voz, música y subtítulos incrustados)
@@ -25,7 +25,7 @@ CONFIGURACIÓN
 - Instagram: compartir también en el feed = sí
 
 PUERTAS DE CALIDAD
-- Gancho en el segundo 0 con una sola promesa: «ESTA VOZ NO» / «LA HA GRABADO NADIE» / «la hizo mi IA con un conector».
+- Gancho en el segundo 0 con una sola promesa: «ESTA VOZ NO» / «LA HA GRABADO NADIE» / «la hicimos con una IA de voz».
 - Formato pantalla + presentador (el que más se repite en los virales de IA): pasos 1/2/3 en pantalla, texto que se escribe letra a letra.
 - Cambio visual cada 2–3 s; plano inicial distinto al de los otros capítulos del lote.
 - Pregunta de Jager a mitad para reenganchar: «¿Y la mía también es así?».
@@ -34,7 +34,7 @@ PUERTAS DE CALIDAD
 - Hipótesis medible: más guardados y compartidos que la media (contenido útil), y media de visionado por encima de 3 s.
 
 NOTA DE VERACIDAD
-VERIFICAR: que el conector de voz se añade desde Ajustes › Conectores en la app actual. La voz clonada es la de Christian y con su permiso (es cierto).
+CAMBIO tras la revisión de Muse: ya no se explica la ruta del conector; los pasos son genéricos (abres una IA de voz, eliges voz y tono, generas varias tomas). La voz clonada es la de Christian y con su permiso (es cierto).
 Sin cifras inventadas, sin canales ni webs, sin nada del bot. La pantalla es genérica («TU IA»), no imita la app de nadie.
 
 MEDICIÓN

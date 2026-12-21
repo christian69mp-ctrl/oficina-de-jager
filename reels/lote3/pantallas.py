@@ -20,12 +20,12 @@ PANTALLAS = {
   pregunta=['¿Le has contado a una IA', 'algo muy tuyo?'],
   pantallas=[
     dict(a=[2], b=[3], paso=P1, tipo='ajustes', ruta='Ajustes › Privacidad', filas=[
-        dict(txt='Usar mis chats para mejorar el modelo', on=True, cambia=[2, 'desactivas'], a=[2, 'mira'])]),
+        dict(txt='¿Tus chats mejoran el modelo?', on=True, cambia=[2, 'desactivas'], a=[2, 'mira'])]),
     dict(a=[3], b=[4], paso=P2, tipo='ajustes', ruta='Ajustes › Memoria', filas=[
         dict(txt='Recuerda: trabajas de noche', a=[3, 'lee']), dict(txt='Recuerda: tu ex se llama…', a=[3, 'recuerda'], tachar=[3, 'borra']),
         dict(txt='Recuerda: te gusta el fútbol', a=[3, 'ti'])]),
     dict(a=[4], b=[5], paso=P3, tipo='titulo', emo='🕶️', txt='CHAT DE INCÓGNITO', sub='para lo que no quieres que recuerde'),
-    dict(a=[6], b=FIN, tipo='titulo', emo='👀', txt='MÍRALO HOY', sub='Ajustes › Privacidad'),
+    dict(a=[6], b=FIN, tipo='titulo', emo='👀', txt='MÍRALO HOY', sub='busca en Ajustes › Privacidad'),
   ]),
 38: dict(rojas=['manías'], amarillas=['tuyos', 'lista', 'amigo'],
   pregunta=['¿Te han pillado', 'escribiendo con IA?'],
@@ -39,13 +39,13 @@ PANTALLAS = {
          respA=[4, 'amigo»', .2], resp=[dict(txt='Oye, el viernes no llego. ¿Lo movemos al lunes?', ok=True)]),
     dict(a=[6], b=FIN, tipo='titulo', emo='📌', txt='GUÁRDALO', sub='se nota mucho menos'),
   ]),
-39: dict(rojas=['nadie'], amarillas=['conectores', 'elevenlabs', 'tomas', 'mejor'],
+39: dict(rojas=['nadie'], amarillas=['ia', 'tranquilo', 'tomas', 'mejor'],
   pregunta=['¿Habías notado', 'que era IA?'],
   pantallas=[
-    dict(a=[2], b=[3], paso=P1, tipo='ajustes', ruta='Ajustes › Conectores', filas=[
-        dict(txt='＋ ElevenLabs (voz)', a=[2, 'añades'], check=[2, 'elevenlabs'])]),
-    dict(a=[3], b=[4], paso=P2, tipo='prompt', txt='Léeme este guion con una voz tranquila', desde=[3, '«léeme'], hasta=[3, 'tranquila»'],
-         respA=[3, 'tranquila»', .2], resp=['🔊 audio.mp3   ▶']),
+    dict(a=[2], b=[3], paso=P1, tipo='lista', titulo='ELIGE UNA VOZ', filas=[
+        dict(txt='🎙️ Voz cálida', a=[2, 'abres']), dict(txt='🎙️ Voz grave', a=[2, 'eliges']), dict(txt='🎙️ Voz tranquila ✅', ok=True, a=[2, 'quieras'])]),
+    dict(a=[3], b=[4], paso=P2, tipo='ajustes', ruta='Tu guion › Tono', filas=[
+        dict(txt='📝 Guion pegado', a=[3, 'pegas']), dict(txt='Tono: tranquilo', a=[3, 'eliges'], check=[3, 'tranquilo'])]),
     dict(a=[4], b=[5], paso=P3, tipo='lista', titulo='VARIAS TOMAS', filas=[
         dict(txt='🔊 Toma 1   ▶', a=[4, 'varias']), dict(txt='🔊 Toma 2   ▶', a=[4, 'tomas']), dict(txt='🔊 Toma 3   ✅ la mejor', ok=True, a=[4, 'mejor'])]),
     dict(a=[6], b=FIN, tipo='titulo', emo='🎙️', txt='ESTA VOZ ES DE IA', sub='con permiso de su dueño'),
@@ -71,16 +71,16 @@ PANTALLAS = {
     dict(a=[4], b=[5], paso=P3, tipo='permiso', txt='¿Confirmo el pago?', sub='tú decides'),
     dict(a=[6], b=FIN, tipo='titulo', emo='🖱️', txt='MIRAS Y DECIDES'),
   ]),
-42: dict(rojas=['cincuenta'], amarillas=['conectores', 'respuesta', 'borrador', 'tú'],
+42: dict(rojas=['cincuenta'], amarillas=['conectores', 'respuesta', 'resume', 'tú'],
   pregunta=['¿Tienes más de 100', 'correos sin leer?'],
   pantallas=[
     dict(a=[2], b=[3], paso=P1, tipo='ajustes', ruta='Ajustes › Conectores', filas=[
         dict(txt='＋ Tu correo', a=[2, 'conectores'], check=[2, 'correo'])]),
     dict(a=[3], b=[4], paso=P2, tipo='prompt', txt='¿Qué correos de esta semana necesitan respuesta?', desde=[3, '«¿qué'], hasta=[3, 'respuesta?»'],
          respA=[3, 'respuesta?»', .2], resp=['1. Factura del seguro', '2. Cita del dentista', '3. Tu jefe: el informe']),
-    dict(a=[4], b=[5], paso=P3, tipo='prompt', txt='Escríbeme el borrador. Lo envío yo.', desde=[4, '«escríbeme'], hasta=[4, 'yo»'],
-         respA=[4, 'yo»', .2], resp=[dict(txt='✉️ Borrador listo', ok=True), 'ENVIAR → lo pulsas tú']),
-    dict(a=[6], b=FIN, tipo='titulo', emo='📨', txt='ENVIAR: TÚ', sub='el borrador lo hace él'),
+    dict(a=[4], b=[5], paso=P3, tipo='prompt', txt='Resúmeme cada uno en una línea.', desde=[4, '«resúmeme'], hasta=[4, 'línea»'],
+         respA=[4, 'línea»', .2], resp=['Seguro: falta pagar la factura', 'Dentista: confirmar el martes', dict(txt='Jefe: quiere el informe el viernes', ok=True)]),
+    dict(a=[6], b=FIN, tipo='titulo', emo='📨', txt='CONTESTAR: TÚ', sub='él te los resume'),
   ]),
 43: dict(rojas=['ias'], amarillas=['muse', 'guion', 'voz', 'sí'],
   pregunta=['¿Te gustaría un', 'equipo de IAs así?'],

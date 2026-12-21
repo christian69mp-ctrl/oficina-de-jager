@@ -1,10 +1,10 @@
-// Cap. 29 · lote 3 (explicación) · No gastes tu límite de Claude. Generado por reels/lote3/armar.py
+// Cap. 29 · lote 3 (explicación) · No gastes tu límite. Generado por reels/lote3/armar.py
 window.__G = {
  "cap": 29,
  "hora": 21.2,
  "gancho": {
   "l1": "NO GASTES",
-  "l2": "TU LÍMITE DE CLAUDE",
+  "l2": "TU LÍMITE",
   "promesa": "3 hábitos",
   "s1": 96,
   "s2": 104

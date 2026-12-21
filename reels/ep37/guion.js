@@ -208,7 +208,7 @@ window.__G.pantallas = [
   "ruta": "Ajustes › Privacidad",
   "filas": [
    {
-    "txt": "Usar mis chats para mejorar el modelo",
+    "txt": "¿Tus chats mejoran el modelo?",
     "on": true,
     "cambia": [
      2,
@@ -283,7 +283,7 @@ window.__G.pantallas = [
   "tipo": "titulo",
   "emo": "👀",
   "txt": "MÍRALO HOY",
-  "sub": "Ajustes › Privacidad"
+  "sub": "busca en Ajustes › Privacidad"
  }
 ];
 

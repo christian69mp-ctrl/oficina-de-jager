@@ -5,7 +5,7 @@ window.__G = {
  "gancho": {
   "l1": "NO ABRAS",
   "l2": "LOS 50 CORREOS",
-  "promesa": "te dice cuáles importan",
+  "promesa": "te resume cuáles importan",
   "s1": 96,
   "s2": 104
  },
@@ -15,7 +15,7 @@ window.__G = {
  "amarillas": [
   "conectores",
   "respuesta",
-  "borrador",
+  "resume",
   "tú"
  ],
  "planos": [
@@ -185,7 +185,7 @@ window.__G = {
  "pregunta": {
   "a": [
    6,
-   "#2"
+   "#3"
   ],
   "lineas": [
    "¿Tienes más de 100",
@@ -258,26 +258,27 @@ window.__G.pantallas = [
   ],
   "paso": "PASO 3/3",
   "tipo": "prompt",
-  "txt": "Escríbeme el borrador. Lo envío yo.",
+  "txt": "Resúmeme cada uno en una línea.",
   "desde": [
    4,
-   "escríbeme"
+   "resúmeme"
   ],
   "hasta": [
    4,
-   "yo"
+   "línea"
   ],
   "respA": [
    4,
-   "yo",
+   "línea",
    0.2
   ],
   "resp": [
+   "Seguro: falta pagar la factura",
+   "Dentista: confirmar el martes",
    {
-    "txt": "✉️ Borrador listo",
+    "txt": "Jefe: quiere el informe el viernes",
     "ok": true
-   },
-   "ENVIAR → lo pulsas tú"
+   }
   ]
  },
  {
@@ -286,12 +287,12 @@ window.__G.pantallas = [
   ],
   "b": [
    6,
-   "#2"
+   "#3"
   ],
   "tipo": "titulo",
   "emo": "📨",
-  "txt": "ENVIAR: TÚ",
-  "sub": "el borrador lo hace él"
+  "txt": "CONTESTAR: TÚ",
+  "sub": "él te los resume"
  }
 ];
 
