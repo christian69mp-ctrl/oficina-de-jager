@@ -1,0 +1,8 @@
+# Cap. 31 · LOTE 3 (explicación) · APPS · No abras los 50 correos
+# GANCHO: «NO ABRAS» / «LOS 50 CORREOS» · promesa: «te dice cuáles importan»
+N: No abras los cincuenta correos. / Conecta tu correo a Claude. / Tres pasos.
+N: Uno. / Ajustes, conectores, tu correo.
+N: Dos. / «¿Qué correos de esta semana necesitan respuesta?».
+N: Tres, el que ahorra horas. / «Escríbeme el borrador. / Lo envío yo».
+J: ¿Y no los manda él solo?
+N: El borrador lo hace él. / Enviar, tú. / Guárdalo.

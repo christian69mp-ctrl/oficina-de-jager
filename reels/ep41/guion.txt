@@ -1,0 +1,8 @@
+# Cap. 30 · LOTE 3 (explicación) · WOW · Tu IA hace clics por ti
+# GANCHO: «TU IA YA NO SOLO» / «RESPONDE: HACE CLICS» · promesa: «y tú solo miras»
+N: Tu IA ya no solo responde. / Hace clics por ti. / Tres pasos.
+N: Uno. / Instalas su extensión en el navegador.
+N: Dos. / Le pides una tarea: «Compara estos tres hoteles y hazme una tabla». / Y él abre las páginas y te la monta.
+N: Tres, lo que nadie te dice. / Antes de pagar o enviar algo, te pide permiso.
+J: ¿O sea que yo solo miro?
+N: Miras y decides. / Guárdalo.

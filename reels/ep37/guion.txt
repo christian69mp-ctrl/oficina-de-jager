@@ -1,0 +1,8 @@
+# Cap. 26 · LOTE 3 (explicación) · PRIVACIDAD · Tu IA puede estar aprendiendo de tus chats
+# GANCHO: «TU IA PUEDE ESTAR» / «APRENDIENDO DE TUS CHATS» · promesa: «así lo miras en 1 minuto»
+N: Tu IA puede estar aprendiendo de tus chats. / Y casi nadie lo mira. / Tres pasos.
+N: Uno. / Ajustes, privacidad. / Mira si tus chats se usan para mejorar el modelo. / Si no quieres, lo desactivas.
+N: Dos. / La memoria. / Lee lo que recuerda de ti, y borra lo que sobre.
+N: Tres, el que nadie usa. / El chat de incógnito, para lo que no quieres que recuerde.
+J: ¿Y lo que le conté ayer?
+N: Míralo hoy. / Y mándaselo a quien le cuenta todo a la IA.
