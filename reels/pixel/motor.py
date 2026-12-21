@@ -165,18 +165,18 @@ def ventana(im, d, titulo='MODO IA'):
     for x in range(PX0 + 30, PX1 - 30, 24): d.rectangle((x, PY0 + 100, x + 12, PY0 + 104), fill=NARANJA)
 
 def caja_input(d, txt, prog, y0, resalta=False, cursor=True, t=0):
-    f = F(VT, 64); lineas = envolver(txt, f, PX1 - PX0 - 160)
+    f = F(VT, 72); lineas = envolver(txt, f, PX1 - PX0 - 160)
     n = int(len(txt) * prog); vis = []; c = 0
     for ln in lineas:
         vis.append(ln[:max(0, n - c)]); c += len(ln) + 1
-    hh = max(1, len(lineas)) * 84 + 50
+    hh = max(1, len(lineas)) * 96 + 50
     caja(d, (PX0 + 30, y0, PX1 - 30, y0 + hh), (28, 30, 64) if not resalta else (60, 50, 10), AMAR if resalta else NARANJA, 5)
     d.text((PX0 + 52, y0 + 22), '>', font=f, fill=NARANJA)
     for i, ln in enumerate(vis):
-        d.text((PX0 + 92, y0 + 16 + i * 84), ln, font=f, fill=AMAR if resalta else BLANCO)
+        d.text((PX0 + 92, y0 + 16 + i * 96), ln, font=f, fill=AMAR if resalta else BLANCO)
     if cursor and int(t * 3) % 2 == 0:
         li = max(0, len([v for v in vis if v]) - 1); x = PX0 + 92 + f.getlength(vis[li] if vis else '')
-        d.rectangle((x + 4, y0 + 30 + li * 84, x + 26, y0 + 96 + li * 84), fill=BLANCO)
+        d.rectangle((x + 4, y0 + 30 + li * 96, x + 26, y0 + 108 + li * 96), fill=BLANCO)
     return y0 + hh
 
 def burbuja(d, txt, x0, y0, ancho, color, fg=BLANCO, f=None):
@@ -457,12 +457,25 @@ def subtitulo(d, b, t):
             d.text((x, y0 + li * 84 + (1 - k) * 20), w, font=f, fill=c, stroke_width=7, stroke_fill=(0, 0, 0), anchor='lm')
             x += f.getlength(w + ' '); idx += 1
 
+_BR = {}
+def _brillo(t, col):
+    k = (int(t * FPS) % 20, col)
+    if k not in _BR:
+        w, h = 270, 480; im = Image.new('RGB', (w, h), tuple(int(c * .55) for c in col)); d = ImageDraw.Draw(im)
+        cx, cy = w / 2, h * .45; a0 = k[0] / 20 * (math.pi / 12)
+        for i in range(24):
+            a = a0 + i * math.pi / 12
+            if i % 2: d.polygon([(cx, cy), (cx + math.cos(a) * 600, cy + math.sin(a) * 600), (cx + math.cos(a + .13) * 600, cy + math.sin(a + .13) * 600)], fill=tuple(min(255, int(c * .95 + 20)) for c in col))
+        _BR[k] = im.resize((W, H), Image.NEAREST)
+    return _BR[k]
 def gancho(im, d, g, t, tema):
     a = 1 if t < 2.0 else max(0, 1 - (t - 2.0) / .2)
     if a <= 0: return
-    ov = Image.new('RGBA', (W, H), (8, 6, 20, int(200 * a))); im.paste(ov, (0, 0), ov)
+    # primer fotograma LUMINOSO (orden de Jager): rayos de color vivos, sin fundido a negro
+    bri = _brillo(t, tema); im.paste(bri, (0, 0), Image.new('L', (W, H), int(235 * a)))
     s = 1 + max(0, .25 - t) * .8
-    for i, (txt, c, fs, y) in enumerate([(g[0], BLANCO, 92, 760), (g[1], ROJO, 92, 880)]):
+    c2 = AMAR if tema[0] > 200 and tema[1] < 120 else ROJO
+    for i, (txt, c, fs, y) in enumerate([(g[0], BLANCO, 92, 760), (g[1], c2, 92, 880)]):
         f = F(PS, int(fs * s))
         while f.getlength(txt) > 1000: fs -= 4; f = F(PS, int(fs * s))
         texto_c(d, (540, y), txt, f, c, 9)
@@ -548,7 +561,7 @@ def render(clave, salida):
         gancho(im, d, P['gancho'], t, P['tema'])
         if t < 2.05:   # gancho: Jager enorme y sorprendido
             g = avatar('sorpresa' if (fi // 4) % 2 or rms[fi] < .03 else 'hablar', 15)
-            sal = (1 - eio(t / .3)) * 700
+            sal = (1 - eio(t / .3)) * 220
             im.paste(g, (int(540 - g.width / 2), int(1150 + sal + math.sin(t * 6) * 8)), g)
             emote(im, '!', 540 + g.width * .36, 1150 + g.height * .2 + sal, pop(t, .25))
         # temblor en sellos y golpes

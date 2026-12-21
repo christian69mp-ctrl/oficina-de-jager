@@ -36,11 +36,9 @@ PIEZAS = {
     dict(tipo='prompt', texto='Hazme un plan para ponerme en forma.', tachado=True, ya=True),
     dict(tipo='prompt', texto='Hazme un plan para ponerme en forma.'),
     dict(tipo='resp', lineas=['1. Come sano','2. Duerme bien','3. Haz ejercicio'], ats=[7,9,11], sello=('GENÉRICO',(255,80,90))),
-    dict(tipo='banner', l1='AÑADE ESTO', l2='al final de tu petición ↓', icono='flecha'),
     dict(tipo='prompt', texto='Antes de responder, hazme 3 preguntas.', resalta=True),
     dict(tipo='resp', titulo='TE PREGUNTA:', lineas=['¿Cuántos días puedes?','¿Casa o gimnasio?','¿Alguna lesión?'], ats=[3,7,13], contador=True),
     dict(tipo='resp', titulo='TU PLAN:', lineas=['L · X · V — 30 min','En casa, sin material','Sin saltos (rodilla)'], ats=[2,4,6], sello=('A TU MEDIDA',(80,220,120))),
-    dict(tipo='lista', titulo='FUNCIONA CON TODO', items=['Un viaje','Un regalo','Un currículum'], ats=[4,6,8], color=(90,200,255)),
     dict(tipo='tarjeta', texto='«Antes de responder, hazme 3 preguntas.»', l1='GUÁRDALA'),
   ]),
 }
