@@ -1,7 +1,10 @@
 import re, json, sys
 sys.path.insert(0,'.')
-from eiffel import TEXTO
-dur=68.10
+import importlib, subprocess
+mod=importlib.import_module(sys.argv[1]); TEXTO=mod.TEXTO
+VOZ=sys.argv[2]; OUT=sys.argv[3]
+dur=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',VOZ]))
+subprocess.run('ffmpeg -i '+VOZ+' -af silencedetect=n=-35dB:d=0.18 -f null - 2>&1 | grep -oE "silence_(start|end): [0-9.]+" > sil.txt',shell=True)
 L=[l.split(': ') for l in open('sil.txt').read().split('\n') if l]
 sil=[]; cur=None
 for k,v in L:
@@ -49,7 +52,7 @@ for k0,k1 in zip(keys,keys[1:]):
     ws=w[k0:k1]; S=sum(ws); c=t0
     for i,x in zip(range(k0,k1),ws):
         d=(endt-t0)*x/S; st[i]=c; en[i]=c+d*0.92; c+=d
-json.dump([{'text':a,'start':round(b,3),'end':round(c,3)} for a,b,c in zip(words,st,en)],open('voz_eiffel.words.json','w'),ensure_ascii=False)
+json.dump([{'text':a,'start':round(b,3),'end':round(c,3)} for a,b,c in zip(words,st,en)],open(OUT,'w'),ensure_ascii=False)
 print(len(anchors),'anclas de',sum(1 for i in range(1,len(words)) if re.search(r'[.,:?!"…]$',words[i-1])))
 for i in sorted(anchors)[:60]:
     if i<len(words): print(round(anchors[i],2),words[i])
