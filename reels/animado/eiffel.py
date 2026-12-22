@@ -91,6 +91,7 @@ def s_cta(E, t, u):
         if s > .7: E.tx(700, 1580, '+ SÍGUEME', 100, fill=BLANCO, stroke=8, sf=TINTA)
 
 # planos: (primeras palabras exactas donde entran, función, cámara, sfx)
+COLA = .7  # segundos tras la última palabra (en bucles, menos)
 PLANOS = [
     ('En 1925', s_hook, (1.25, 1.0), (700, 1300), (700, 1250), 'golpe'),
     ('Y no era', s_noera, (1.0, 1.35), (900, 1500), (1000, 1700), 'boing'),
@@ -199,7 +200,7 @@ def musica(dur):
 def render(voz_mp3, words_json, salida, desde=0, hasta=None, solo_video=False):
     words = json.load(open(words_json)); voz = leer(voz_mp3)
     t_in = asignar(words); t_in[0] = 0.0
-    dur = words[-1]['end'] + .7; N = int(dur * FPS)
+    dur = words[-1]['end'] + COLA; N = int(dur * FPS)
     tmp = salida + '.v.mp4'
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                           '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', tmp], stdin=subprocess.PIPE)
