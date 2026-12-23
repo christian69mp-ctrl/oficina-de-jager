@@ -109,11 +109,14 @@ function abrir(t) {
   ({ crear: vistaCrear, reels: vistaSeccion, tiktok: vistaSeccion, shorts: vistaSeccion, largo: vistaSeccion, miniaturas: vistaMiniaturas, almacen: vistaAlmacen, calendario: vistaCalendario, tareas: vistaTareas, chats: vistaChats, calidad: vistaCalidad })[t](t);
   pintarKpis();
 }
-// Primera visita: la cámara cruza la pasarela y entra en la fábrica
+// Primera visita: el recinto desde la calle, la entrada, la línea, la pasarela de cristal y el almacén
 const espera = ms => new Promise(r => setTimeout(r, ms));
 async function recorrido() {
   const V = (x, y, z) => new OFI.THREE.Vector3(x, y, z);
-  const pasos = [[V(14, 2.4, 0.2), V(30, 1.8, 0.2), 1600], [V(27, 2.2, 0.2), V(40, 2, -2), 1700], [V(40, 5, 6), V(52, 2, -10), 1900], [V(66, 7, 9), V(58, 2, -8), 1900], [fab.vistas.almacen.pos, fab.vistas.almacen.target, 2200], fab.vistas.fabrica ? [fab.vistas.fabrica.pos, fab.vistas.fabrica.target, 1200] : null].filter(Boolean);
+  const v = k => fab.vistas[k] ? [fab.vistas[k].pos, fab.vistas[k].target] : null;
+  const pasos = fab.vistas.recinto
+    ? [[...v('recinto'), 2600], [...v('fachada'), 2400], [...v('entrada'), 2200], [...v('linea'), 2200], [...v('pasarela'), 2200], [...v('almacen'), 2200], [...v('fabrica'), 1200]]
+    : [[V(14, 2.4, 0.2), V(30, 1.8, 0.2), 1600], [V(27, 2.2, 0.2), V(40, 2, -2), 1700], [V(40, 5, 6), V(52, 2, -10), 1900], [V(66, 7, 9), V(58, 2, -8), 1900], [...v('almacen'), 2200], [...v('fabrica'), 1200]];
   for (const [pos, target, ms] of pasos) { OFI.volar({ pos, target }); await espera(ms); }
 }
 function cerrar() { raiz.classList.remove('on'); desplazarVista(false); }
@@ -620,7 +623,7 @@ function vistaCalidad() {
   cuerpo.append(h('section', { class: 'fab-card' }, h('h3', {}, 'Planta de producción y control de calidad'),
     h('p', { class: 'm' }, 'La investigación y el guion se hacen en la oficina. A la planta llega la orden de producción y la pieza pasa por 8 máquinas. Lo marcado con ✓ se comprueba de verdad.'),
     h('div', { class: 'fab-fases' }, FASES.map(f => h('div', { style: `--c:${f.color}` }, h('b', {}, f.n), h('div', {}, h('strong', {}, f.nombre), h('small', {}, INFO_FASES[f.id] || f.sub))))),
-    h('div', { class: 'fab-row' }, ...[['linea', 'Ver la línea'], ['calidad', 'Ver el control de calidad']].map(([v, t]) => h('button', { type: 'button', class: 'fab-btn', onclick: () => fab?.vistas[v] && OFI.volar(fab.vistas[v]) }, t)))));
+    h('div', { class: 'fab-row' }, ...[['recinto', 'Ver el recinto'], ['fachada', 'Ver las fachadas'], ['linea', 'Ver la línea'], ['pasarela', 'Ver la pasarela'], ['calidad', 'Ver el control de calidad']].map(([v, t]) => h('button', { type: 'button', class: 'fab-btn', onclick: () => fab?.vistas[v] && OFI.volar(fab.vistas[v]) }, t)))));
   const cola = D.piezas.filter(p => p.estado === 'calidad' || (p.estado === 'vídeo' && p.videoOk));
   const retr = D.piezas.filter(p => p.estado === 'retrabajo');
   const hechos = D.piezas.filter(p => p.qc).sort((a, b) => b.qc.t - a.qc.t).slice(0, 12);

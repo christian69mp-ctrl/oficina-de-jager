@@ -246,6 +246,7 @@ export function crearLinea({ G, K, makeCharacter, onEntrega }) {
   for (let k = 0; k < 26; k++) { const c = lanzar(k % 4); if (!c) break; c.tramo = 'comun'; c.u = U_FIN - 1.5 - k * 3.4; if (c.u < 0) { c.u += U_FIN * 0.5; }
     c.st = FASES.findIndex(f => uDeX(f.x) > c.u); if (c.st < 0) c.st = FASES.length; c.prog = c.st; }
 
+  const cerca = [];
   function update(dt) {
     t += dt; dt = Math.min(dt, 0.05);
     // nuevas cajas en los ramales
@@ -277,6 +278,7 @@ export function crearLinea({ G, K, makeCharacter, onEntrega }) {
       });
     }
     // dibujar cajas
+    cerca.length = 0;
     for (const c of cajas) {
       if (!c.on) { cajaI.setMatrixAt(c.i, oculto); precI.setMatrixAt(c.i, oculto); barraI.setMatrixAt(c.i, oculto); continue; }
       let y = CY + 0.2, rx = 0;
@@ -286,6 +288,7 @@ export function crearLinea({ G, K, makeCharacter, onEntrega }) {
         c.t += dt; const qx = FASES[IQ].x; const k1 = Math.min(1, c.t / 0.5), k2 = Math.max(0, Math.min(1, (c.t - 0.5) / 0.9));
         tmpV.set(qx, 0, CZ + k1 * 0.75 + k2 * 1.35); y = CY + 0.2 - k2 * 0.62; rx = k2 * 0.33;
         if (c.t > 1.6) { c.on = false; continue; } }
+      if (Math.abs(tmpV.x - 80) < 3.5) cerca.push({ x: tmpV.x, z: tmpV.z });
       tmpV.y = y; tmpQ.setFromEuler(eu.set(rx, c.giro, 0)); tmpM.compose(tmpV, tmpQ, tmpS.set(1, 1, 1)); cajaI.setMatrixAt(c.i, tmpM);
       tmpV.y = y + 0.01; tmpM.compose(tmpV, tmpQ, tmpS); precI.setMatrixAt(c.i, tmpM);
       // barra de progreso en el frente de la caja: crece y pasa de rojo a verde fase a fase
@@ -342,7 +345,7 @@ export function crearLinea({ G, K, makeCharacter, onEntrega }) {
     calidad: { pos: new THREE.Vector3(72.0, 3.6, 10.4), target: new THREE.Vector3(71.1, 1.9, 4.2) },
   };
   const inspeccion = apto => { forzar = apto ? 'ok' : 'rech'; };
-  return { update, estado, inspeccion, vistas, fases: FASES };
+  return { update, estado, inspeccion, vistas, fases: FASES, cajasCerca: () => cerca };
 
   function dibujarPantalla(g, W, H, st) {
     const f = st.f, id = f.id, col = f.color, info = (datos.linea || {})[id.replace('-grande', '')] || {};

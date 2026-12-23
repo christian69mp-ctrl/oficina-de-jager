@@ -3,6 +3,8 @@
 // granja de render, estación de miniaturas, línea de producción con una máquina por fase (linea.js) y almacén (almacen.js).
 import * as THREE from 'three';
 import { crearAlmacen, huecoLibre, huecoTexto, ZONAS } from './almacen.js';
+import { crearFachada } from './fachada.js';
+import { crearExterior, crearPasarela, RECINTO } from './exterior.js';
 import { crearLinea, FASES } from './linea.js';
 export { huecoLibre, huecoTexto, ZONAS, FASES };
 
@@ -79,15 +81,19 @@ export const PLANTILLA = [
 
 export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
   const G = new THREE.Group(); G.name = 'fabrica'; scene.add(G);
+  // En tierra firme la planta queda justo debajo de la oficina (que está en y = 0) y el almacén pegado al lado
+  const SUELO = drop < 20, OFF = SUELO ? new THREE.Vector3(-56, -drop, 0) : new THREE.Vector3(0, 0, 0);
+  G.position.copy(OFF);
   // 1) Quita del skyline las torres que ocuparían el solar
-  if (sky) { const caja = new THREE.Box3(new THREE.Vector3(X0 - 8, -drop - 10, Z0 - 8), new THREE.Vector3(X1 + 8, 60, Z1 + 8)); const b = new THREE.Box3();
+  if (sky) { const caja = SUELO ? new THREE.Box3(new THREE.Vector3(RECINTO.x0 - 4, -drop - 10, RECINTO.z0 - 4).add(OFF), new THREE.Vector3(RECINTO.x1 + 4, 80, RECINTO.z1 + 4).add(OFF))
+      : new THREE.Box3(new THREE.Vector3(X0 - 8, -drop - 10, Z0 - 8), new THREE.Vector3(X1 + 8, 60, Z1 + 8)); const b = new THREE.Box3();
     sky.traverse(o => { if (o.isMesh && !o.isInstancedMesh) { b.setFromObject(o); if (b.intersectsBox(caja)) o.visible = false; } }); }
 
   // 2) Torre bajo la fábrica, a juego con el skyline
   const ft = fachadaTex(777); ft.map.repeat.set(4, 12); ft.em.repeat.copy(ft.map.repeat);
   const torreM = new THREE.MeshStandardMaterial({ map: ft.map, emissive: 0xffffff, emissiveMap: ft.em, emissiveIntensity: 0.85, roughness: 0.35, metalness: 0.5 });
-  box(X1 - X0, drop, Z1 - Z0, torreM, FX, -drop / 2 - 0.3, FZ, G, false);
-  box(X1 - X0 + 0.6, 0.6, Z1 - Z0 + 0.6, std(0x1a1c22, { metalness: 0.7, roughness: 0.3 }), FX, -0.3, FZ, G);
+  if (!SUELO) box(X1 - X0, drop, Z1 - Z0, torreM, FX, -drop / 2 - 0.3, FZ, G, false);
+  if (!SUELO) box(X1 - X0 + 0.6, 0.6, Z1 - Z0 + 0.6, std(0x1a1c22, { metalness: 0.7, roughness: 0.3 }), FX, -0.3, FZ, G);
 
   // 3) Planta: suelo, techo, paredes de cristal, estructura
   const suelo = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0), std(0xffffff, { map: pisoTex, roughness: 0.32, metalness: 0.2 }));
@@ -107,7 +113,9 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
   const barraLuz = glowM(0xfff4e0, 2.2);
   for (let x = X0 + 4; x < X1; x += 4) for (const z of [-9, -3, 3, 9]) box(2.6, 0.05, 0.12, barraLuz, x, ALTO - 0.55, z, techo, false);
   // remate exterior con letrero luminoso en la azotea
-  const corona = neon('MEGA FÁBRICA', null, '#5ce8ff', 14, 3.2); corona.position.set(FX, ALTO + 2.0, Z1 + 0.2); techo.add(corona);
+  // fachada industrial con su nombre (solo se ve desde fuera)
+  const fachF = crearFachada({ std, glowM, box, cyl }, frente, { cx: FX, zf: Z1 + 0.05, w: X1 - X0, alto: ALTO, nombre: 'FÁBRICA JAGER', sub: 'planta de producción de contenido', puertas: [-14, 14], acceso: 0,
+    cubierta: [[-21.5, 5, 'clima'], [-22, 14, 'ext'], [-21.5, 24, 'clima'], [21.5, 6, 'clima'], [22, 16, 'ext'], [22, 27, 'ext']] });
   // Luces de la planta
   const amb = new THREE.HemisphereLight(0xdfe8ff, 0x1a1c24, 0.65); amb.position.set(FX, 6, FZ); G.add(amb);
   const luces = [];
@@ -115,14 +123,14 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
   for (const x of [42, 58, 72]) { const l = new THREE.PointLight(0xcfe0ff, 12, 16, 1.5); l.position.set(x, ALTO - 0.8, 9); G.add(l); luces.push(l); }
 
   // 4) Pasarela de cristal desde la oficina (x=18) hasta la fábrica (x=32)
-  const pas = new THREE.Group(); G.add(pas);
+  const pas = new THREE.Group(); G.add(pas); pas.visible = !SUELO;
   box(X0 - 18.2, 0.2, 3.2, std(0x2c2f37, { metalness: 0.6, roughness: 0.35 }), (X0 + 18.2) / 2, -0.1, 0.2, pas);
   for (const z of [-1.4, 1.8]) { const m = box(X0 - 18.2, 2.9, 0.05, vidrio, (X0 + 18.2) / 2, 1.45, z, pas, false); m.renderOrder = 2; }
   const techoP = box(X0 - 18.2, 0.05, 3.2, vidrio, (X0 + 18.2) / 2, 2.95, 0.2, pas, false); techoP.renderOrder = 2;
   for (let x = 19; x < X0; x += 2.2) { box(0.08, 3, 0.08, acero, x, 1.5, -1.4, pas); box(0.08, 3, 0.08, acero, x, 1.5, 1.8, pas); box(0.08, 0.08, 3.2, acero, x, 2.95, 0.2, pas); }
   const tiraP = glowM(0x5ce8ff, 2.2); box(X0 - 18.2, 0.03, 0.06, tiraP, (X0 + 18.2) / 2, 0.02, -1.3, pas, false); box(X0 - 18.2, 0.03, 0.06, tiraP, (X0 + 18.2) / 2, 0.02, 1.7, pas, false);
-  const cartelEntrada = neon('MEGA FÁBRICA', 'planta de producción', '#5ce8ff', 6.4, 1.9); cartelEntrada.position.set(X0 + 0.15, 4.4, 0.2); cartelEntrada.rotation.y = Math.PI / 2; G.add(cartelEntrada);
-  const cartelPas = neon('FÁBRICA →', null, '#5ce8ff', 2.6, 0.75); cartelPas.position.set(18.6, 2.45, 0.2); cartelPas.rotation.y = Math.PI / 2; G.add(cartelPas);
+  const cartelEntrada = neon('FÁBRICA JAGER', 'planta de producción', '#f2c46b', 6.4, 1.9); cartelEntrada.position.set(X0 + 0.15, 4.4, 0.2); cartelEntrada.rotation.y = Math.PI / 2; G.add(cartelEntrada); cartelEntrada.visible = !SUELO;
+  const cartelPas = neon('FÁBRICA →', null, '#5ce8ff', 2.6, 0.75); cartelPas.position.set(18.6, 2.45, 0.2); cartelPas.rotation.y = Math.PI / 2; G.add(cartelPas); cartelPas.visible = !SUELO;
 
   // 5) Bahías de producción: cada destino tiene su generador. Recibe por el tubo neumático el guion aprobado
   //    en la oficina y saca el vídeo en una caja a su ramal de rodillos. En la planta no hay escritorios.
@@ -166,7 +174,9 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
     for (let k = 0; k < 9; k++) { const l = box(0.05, 0.05, 0.02, ledM[(i + k) % 3], rx - 0.4 + (k % 3) * 0.08, 0.4 + Math.floor(k / 3) * 0.55 + 0.2, rz + 0.46, G, false); leds.push(l); } }
   const sgR = neon('RENDER 3D', null, '#34d399', 2.8, 0.8); sgR.position.set(75.6, 3.4, 13.6); sgR.rotation.y = Math.PI; G.add(sgR);
   // 8) Almacén con estanterías, toritos, muelles y cintas de rodillos (ver almacen.js)
-  const alm = crearAlmacen({ G, makeCharacter, drop, sky, K: { std, glowM, box, cyl, lienzo, neon, torreM, acero, vidrio, frente, techo, ALTO } });
+  const ext = SUELO ? crearExterior({ G, K: { std, glowM, box, cyl }, makeCharacter, ALTO }) : null;
+  const pasa = SUELO ? crearPasarela({ G, K: { std, glowM, box, cyl }, ALTO }) : null;
+  const alm = crearAlmacen({ G, makeCharacter, drop: SUELO ? 0.3 : drop, sky: SUELO ? null : sky, K: { std, glowM, box, cyl, lienzo, neon, torreM, acero, vidrio, frente, techo, ALTO } });
   // 8b) Línea de producción: una máquina por fase, de las secciones a la paletizadora (ver linea.js)
   const lin = crearLinea({ G, makeCharacter, K: { std, glowM, box, cyl, lienzo }, onEntrega: () => alm.entregar() });
   // 9) Puente grúa de 30 m que recorre la nave
@@ -199,6 +209,7 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
 
   const vistas = {
     fabrica: { pos: new THREE.Vector3(77, 40, 47), target: new THREE.Vector3(77, 0, -1) },   // planta + almacén
+    fachada: { pos: new THREE.Vector3(76, 5.2, 44), target: new THREE.Vector3(76, 5.4, 15) },   // fachadas FÁBRICA JAGER y ALMACÉN JAGER
     reels:   { pos: new THREE.Vector3(39.5, 4.9, 5.5), target: new THREE.Vector3(39.5, 2.3, -12) },
     tiktok:  { pos: new THREE.Vector3(50.5, 4.9, 5.5), target: new THREE.Vector3(50.5, 2.3, -12) },
     shorts:  { pos: new THREE.Vector3(61.5, 4.9, 5.5), target: new THREE.Vector3(61.5, 2.3, -12) },
@@ -207,10 +218,27 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
     mini:    { pos: new THREE.Vector3(44.5, 3.0, 11.5), target: new THREE.Vector3(37.5, 1.6, 9.0) },
     ...alm.vistas, ...lin.vistas,
   };
+  if (SUELO) {
+    vistas.fachada = { pos: new THREE.Vector3(66, 4.2, 74), target: new THREE.Vector3(70, 5.5, 18) };
+    vistas.recinto = { pos: new THREE.Vector3(22, 19, 96), target: new THREE.Vector3(72, 3, 12) };
+    vistas.entrada = { pos: new THREE.Vector3(64, 2.4, 34), target: new THREE.Vector3(56, 3.0, 16) };
+    vistas.pasarela = { pos: new THREE.Vector3(75.4, 4.0, -6.8), target: new THREE.Vector3(80.6, 1.0, 3.6) };
+    for (const v of Object.values(vistas)) { v.pos.add(OFF); v.target.add(OFF); }
+  }
+  const oficina = window.OFI?.oficina || []; let oficinaOculta = false;
   const estado = { parrilla: null, kpi: {} };
   let t = 0;
   function update(dt) {
-    t += dt; techo.visible = frente.visible = document.body.dataset.nivel === 'edificio';
+    t += dt; const camW = window.OFI?.camera?.position, tg = window.OFI?.controls?.target;
+    const cam = camW ? camW.clone().sub(OFF) : null;
+    // desde fuera y a pie de calle se ve la fachada; desde arriba, la planta por dentro
+    const dentroHuella = !!cam && cam.x > X0 - 1 && cam.x < 121 && cam.z > Z0 - 1 && cam.z < Z1 + 1;
+    const fuera = !!cam && !dentroHuella && cam.y < (SUELO ? 34 : 11) && (SUELO || (cam.z > Z1 + 1.5 && cam.x > X0 - 12 && cam.x < 140));
+    // cuando la cámara mira la planta (debajo de la oficina) se ocultan las plantas de la oficina para ver la nave
+    if (SUELO && tg) { const ocultar = document.body.dataset.nivel !== 'edificio' && tg.y < -1.2 && !fuera;
+      if (ocultar !== oficinaOculta) { oficinaOculta = ocultar; for (const o of oficina) { if (ocultar) { o.userData._vis = o.visible; o.visible = false; } else o.visible = o.userData._vis ?? true; } } }
+    ext?.update(dt); pasa?.update(dt, lin.cajasCerca ? lin.cajasCerca() : []);
+    techo.visible = document.body.dataset.nivel === 'edificio' || (SUELO && fuera); frente.visible = techo.visible || fuera; fachF.update(dt);
     alm.update(dt); lin.update(dt);
     grua.position.x = 57 + Math.sin(t * 0.045) * 16; carro.position.z = 3 + Math.sin(t * 0.07) * 8; const hy = gruaY - 1.05 - (Math.sin(t * 0.11) * 0.5 + 0.5) * 0.4;
     gancho.position.y = hy; cable.scale.y = gruaY - 0.5 - hy; cable.position.y = (gruaY - 0.5 + hy) / 2;

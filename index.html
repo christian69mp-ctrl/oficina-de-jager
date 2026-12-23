@@ -5093,28 +5093,30 @@ plane(0.62, 0.78, new THREE.MeshBasicMaterial({ map: dirTex }), 2.45, 1.55, FZ +
 
 // ---------- CALLE Y CIUDAD ----------
 const T = B.street;
+// TIERRA FIRME: la oficina va encima de la planta de producción y todo el recinto está a pie de calle
+const SUELO = true, AV = 66;
 const paveTex = tileTex('#8f9095', 'rgba(40,40,46,.55)', 8); paveTex.repeat.set(12, 2);
 const pave = std(0xffffff, { map: paveTex, roughness: 0.85 });
-box(64, 0.08, 5.8, pave, 0, 0, 11.5, T); box(64, 0.08, 5.6, pave, 0, 0, -11.5, T);
+if (!SUELO) { box(64, 0.08, 5.8, pave, 0, 0, 11.5, T); box(64, 0.08, 5.6, pave, 0, 0, -11.5, T);
 for (const s of [-1, 1]) box(13, 0.08, 17.4, pave, s * 25.1, 0, 0, T);
-box(64, 0.16, 0.3, std(0x6c6d72, { roughness: 0.8 }), 0, 0.04, 14.45, T);
+box(64, 0.16, 0.3, std(0x6c6d72, { roughness: 0.8 }), 0, 0.04, 14.45, T); }
 const asph = std(0x1d1e22, { roughness: 0.95 });
-plane(260, 14, asph, 0, 0.0, 21.6, T, -Math.PI / 2);
-plane(260, 260, std(0x121317, { roughness: 1 }), 0, -0.05, 0, T, -Math.PI / 2);
+plane(260, 14, asph, 0, 0.0, AV, T, -Math.PI / 2);
+plane(320, 320, std(SUELO ? 0x1c2a1c : 0x121317, { roughness: 1 }), 0, -0.05, 0, T, -Math.PI / 2);
 const lineMat = new THREE.MeshBasicMaterial({ color: 0xd8d8d8 });
-for (let x = -120; x < 120; x += 6) plane(3, 0.14, lineMat, x, 0.006, 21.6, T, -Math.PI / 2);
-for (const z of [15.2, 28.0]) plane(260, 0.12, lineMat, 0, 0.006, z, T, -Math.PI / 2);
-for (let k = 0; k < 8; k++) plane(0.5, 4.2, lineMat, -24 + k * 0.9, 0.007, 21.6, T, -Math.PI / 2);
-box(260, 0.08, 4, pave, 0, 0, 30.6, T);
+for (let x = -120; x < 120; x += 6) plane(3, 0.14, lineMat, x, 0.006, AV, T, -Math.PI / 2);
+for (const z of [AV - 6.4, AV + 6.4]) plane(260, 0.12, lineMat, 0, 0.006, z, T, -Math.PI / 2);
+for (let k = 0; k < 8; k++) plane(0.5, 4.2, lineMat, -24 + k * 0.9, 0.007, AV, T, -Math.PI / 2);
+box(260, 0.08, 4, pave, 0, 0, AV + 9, T); if (SUELO) box(260, 0.08, 4, pave, 0, 0, AV - 9, T);
 const lampHeads = [], lampPools = [];
 const poolTex = canvasTex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 2, 64, 64, 64); r.addColorStop(0, 'rgba(255,214,150,.55)'); r.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
 function streetLamp(x, z) { const g = new THREE.Group(); g.position.set(x, 0, z); T.add(g); cyl(0.07, 0.1, 4.6, blackMetal, 0, 2.3, 0, g, 10); const arm = box(0.9, 0.06, 0.06, blackMetal, 0, 4.55, 0.4, g, false); arm.rotation.y = Math.PI / 2; const head = box(0.42, 0.1, 0.22, glow(0xffe0a8, 2.2), 0, 4.48, 0.8, g, false); lampHeads.push(head); const pool = plane(6, 6, new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), 0, 0.05, 0.8, g, -Math.PI / 2); lampPools.push(pool); }
-[-28, -15, 15, 28].forEach(x => streetLamp(x, 13.7));
+(SUELO ? [-90, -70, -50, -30, -10, 10, 30, 50, 70, 90] : [-28, -15, 15, 28]).forEach(x => streetLamp(x, SUELO ? AV - 8 : 13.7));
 function streetTree(x, z) { const g = new THREE.Group(); g.position.set(x, 0, z); T.add(g); box(1.1, 0.02, 1.1, blackMetal, 0, 0.05, 0, g, false); cyl(0.1, 0.16, 2.6, std(0x5a4636), 0, 1.3, 0, g, 8); for (let i = 0; i < 12; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(rand(0.6, 0.95), 12, 9), std(i % 3 ? 0x2f6b3a : 0x3d7f47, { roughness: 0.85 })); f.position.set(rand(-0.9, 0.9), rand(2.8, 4.0), rand(-0.9, 0.9)); f.castShadow = true; g.add(f); } }
-[-22, -8.5, 8.5, 22].forEach(x => streetTree(x, 12.6)); [-25, 25].forEach(x => streetTree(x, -6)); [-25, 25].forEach(x => streetTree(x, 5));
+if (SUELO) [-80, -60, -40, -20, 0, 20, 40, 60, 80].forEach(x => streetTree(x, AV + 9.5)); else { [-22, -8.5, 8.5, 22].forEach(x => streetTree(x, 12.6)); [-25, 25].forEach(x => streetTree(x, -6)); [-25, 25].forEach(x => streetTree(x, 5)); }
 function streetBench(x, z) { const g = new THREE.Group(); g.position.set(x, 0, z); T.add(g); box(1.8, 0.06, 0.45, teak, 0, 0.46, 0, g); box(1.8, 0.36, 0.05, teak, 0, 0.72, -0.2, g); for (const s of [-0.8, 0.8]) box(0.06, 0.45, 0.45, blackMetal, s, 0.22, 0, g); }
-[-12, 12].forEach(x => streetBench(x, 13.3));
-for (const x of [-4.2, -3.4, 3.4, 4.2]) { cyl(0.08, 0.09, 0.8, blackMetal, x, 0.4, 13.8, T, 10); cyl(0.09, 0.09, 0.04, brass, x, 0.8, 13.8, T, 10); }
+if (!SUELO) [-12, 12].forEach(x => streetBench(x, 13.3));
+if (!SUELO) for (const x of [-4.2, -3.4, 3.4, 4.2]) { cyl(0.08, 0.09, 0.8, blackMetal, x, 0.4, 13.8, T, 10); cyl(0.09, 0.09, 0.04, brass, x, 0.8, 13.8, T, 10); }
 function makeCar(color) {
   const g = new THREE.Group(); const paint = std(color, { metalness: 0.75, roughness: 0.28, envMapIntensity: 0.8 });
   box(4.2, 0.62, 1.8, paint, 0, 0.6, 0, g); const cab = box(2.3, 0.56, 1.62, std(0x111722, { metalness: 0.6, roughness: 0.15, envMapIntensity: 1 }), -0.25, 1.18, 0, g); cab.scale.x = 1;
@@ -5124,8 +5126,8 @@ function makeCar(color) {
   return g;
 }
 const parked = [[0x2a2d33, -18, 16.4, 0], [0x8a1f2b, 10.5, 16.4, Math.PI], [0xd9d9de, 19.5, 16.4, 0]];
-parked.forEach(([c, x, z, ry]) => { const car = makeCar(c); car.position.set(x, 0, z); car.rotation.y = ry; T.add(car); });
-const traffic = [{ g: makeCar(0x1e3a8a), z: 19.6, dir: 1, v: 7, x: -60 }, { g: makeCar(0x111111), z: 23.8, dir: -1, v: 8.5, x: 40 }, { g: makeCar(0xf4f1ea), z: 19.6, dir: 1, v: 6.2, x: 10 }];
+if (!SUELO) parked.forEach(([c, x, z, ry]) => { const car = makeCar(c); car.position.set(x, 0, z); car.rotation.y = ry; T.add(car); });
+const traffic = [{ g: makeCar(0x1e3a8a), z: SUELO ? AV - 2 : 19.6, dir: 1, v: 7, x: -60 }, { g: makeCar(0x111111), z: SUELO ? AV + 2.2 : 23.8, dir: -1, v: 8.5, x: 40 }, { g: makeCar(0xf4f1ea), z: SUELO ? AV - 2 : 19.6, dir: 1, v: 6.2, x: 10 }];
 traffic.forEach(c => { c.g.rotation.y = c.dir > 0 ? 0 : Math.PI; c.g.position.set(c.x, 0, c.z); T.add(c.g); });
 // edificios vecinos con ventanas que se encienden de noche
 function towerTex(seed) {
@@ -5135,7 +5137,7 @@ function towerTex(seed) {
   return { map, em };
 }
 const towerMats = [];
-[[-70, -70, 16, 21, 14], [-42, -78, 14, 30, 12], [-14, -82, 18, 19, 16], [14, -76, 14, 35, 14], [40, -72, 16, 24, 14], [68, -66, 14, 16, 14], [-80, -24, 14, 14, 18], [82, -14, 14, 17, 16], [-78, 30, 16, 11, 12], [80, 34, 14, 12, 12], [-50, -40, 12, 10, 12], [52, -42, 12, 11, 12]].forEach(([x, z, w, h, d], i) => {
+[[-70, -70, 16, 21, 14], [-42, -78, 14, 30, 12], [-14, -82, 18, 19, 16], [14, -76, 14, 35, 14], [40, -72, 16, 24, 14], [68, -66, 14, 16, 14], [-80, -24, 14, 14, 18], [82, -14, 14, 17, 16], [-78, 30, 16, 11, 12], [80, 34, 14, 12, 12], [-50, -40, 12, 10, 12], [52, -42, 12, 11, 12]].forEach(([x, z, w, h, d], i) => { if (SUELO && x + w / 2 > -42 && x - w / 2 < 86 && z + d / 2 > -28 && z - d / 2 < AV - 6) return;
   const tx = towerTex(1000 + i * 77); tx.map.wrapS = tx.map.wrapT = tx.em.wrapS = tx.em.wrapT = THREE.RepeatWrapping; tx.map.repeat.set(w / 12, h / 24); tx.em.repeat.copy(tx.map.repeat);
   const m = new THREE.MeshStandardMaterial({ map: tx.map, emissive: 0xffffff, emissiveMap: tx.em, emissiveIntensity: 0.9, roughness: 0.6, metalness: 0.3 });
   towerMats.push(m); const b0 = box(w, h, d, m, x, h / 2, z, T, false); b0.receiveShadow = false;
@@ -5143,7 +5145,7 @@ const towerMats = [];
   const beacon = box(0.3, 0.3, 0.3, glow(0xff3b3b, 2), x, h + 0.6, z, T, false); beacon.userData.night = true;
 });
 // ---------- ÁTICO: la oficina corona un rascacielos de 40 plantas en pleno skyline ----------
-const DROP = 150;                                   // altura de la torre bajo la oficina (m)
+const DROP = 6.95;                                  // la oficina va encima de la planta de producción (altura de la nave)
 T.position.y = -DROP;                               // la calle, los coches y las farolas quedan abajo del todo
 const SKY = new THREE.Group(); scene.add(SKY);
 let skySeed = 4242; const srand = () => (skySeed = (skySeed * 16807) % 2147483647) / 2147483647;
@@ -5167,12 +5169,13 @@ function torreMat(i, w, h, lujo = i % 2 === 0) {
 }
 // la torre de la oficina: muro cortina de cristal, aristas doradas y bandas de luz
 {
-  const tw = 37.4, td = 17.4, m = torreMat(0, tw, DROP, true); m.emissiveIntensity = 0.42;
+  if (DROP > 20) { const tw = 37.4, td = 17.4, m = torreMat(0, tw, DROP, true); m.emissiveIntensity = 0.42;
   const body = box(tw, DROP - 0.4, td, m, 0, -DROP / 2 - 0.2, 0, SKY, false); body.receiveShadow = false;
   const gold = glow(0xd8b46a, 1.6);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const e = box(0.16, DROP - 0.4, 0.16, gold, sx * (tw / 2 + 0.05), -DROP / 2 - 0.2, sz * (td / 2 + 0.05), SKY, false); e.userData.night = true; }
   for (let y = -12; y > -DROP; y -= 18) { box(tw + 0.2, 0.08, 0.08, gold, 0, y, td / 2 + 0.06, SKY, false); box(tw + 0.2, 0.08, 0.08, gold, 0, y, -td / 2 - 0.06, SKY, false); for (const sx of [-1, 1]) box(0.08, 0.08, td + 0.2, gold, sx * (tw / 2 + 0.06), y, 0, SKY, false); }
-  box(tw + 0.6, 0.5, td + 0.6, granite, 0, -0.6, 0, SKY, false);   // cornisa bajo la planta 1
+  }
+  box(37.4 + 0.6, 0.5, 17.4 + 0.6, granite, 0, -0.6, 0, SKY, false);   // cornisa bajo la planta 1
 }
 // balcón volado de cristal delante de la entrada
 {
@@ -6118,7 +6121,7 @@ const trafico = (() => {
     const avenida = i < 36, ejeX = avenida || Math.random() < 0.5, dir = Math.random() < 0.5 ? 1 : -1;
     // en la avenida de delante del edificio: faros blancos hacia un lado, pilotos rojos hacia el otro
     const faro = avenida ? dir > 0 : Math.random() < 0.55;
-    car.push({ ejeX, dir, avenida, fijo: avenida ? 21.6 + (dir > 0 ? 2.2 : -2.2) : calle() + (dir > 0 ? 1.2 : -1.2), pos: avenida ? (Math.random() - 0.5) * 260 : (Math.random() - 0.5) * 1200, v: avenida ? 9 + Math.random() * 6 : 8 + Math.random() * 10 });
+    car.push({ ejeX, dir, avenida, fijo: avenida ? AV + (dir > 0 ? 2.2 : -2.2) : calle() + (dir > 0 ? 1.2 : -1.2), pos: avenida ? (Math.random() - 0.5) * 260 : (Math.random() - 0.5) * 1200, v: avenida ? 9 + Math.random() * 6 : 8 + Math.random() * 10 });
     const c = faro ? [1, 0.92, 0.75] : [1, 0.18, 0.12]; C.set(c, i * 3);
   }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.BufferAttribute(C, 3));
@@ -6143,6 +6146,8 @@ const trafico = (() => {
 
 // ---------- MEGA FÁBRICA de contenido (edificio de al lado) ----------
 window.OFI = {
+  oficina: scene.children.filter(o => o !== SKY && o !== B.street && o !== skyDome && !o.isLight && !o.isCamera && !o.isPoints),
+  nivelActual: () => nivel,
   THREE, scene, camera, controls, renderer, host, makeCharacter, sky: SKY, drop: DROP, hasRuntime,
   samplePromise, mcpPromise, mcpFix, askServer, serverReady, srvCaps: () => srv.caps, parseJsonText, store, estudio, workers: WORKERS, formacion: FORMACION,
   volar: v => { if (typeof focusTarget !== 'undefined' && focusTarget) { focusTarget = null; renderFocus(); } setNivel('p1'); camAnim = { pos: v.pos.clone(), target: v.target.clone() }; userMovedCam = false; },

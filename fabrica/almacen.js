@@ -6,6 +6,7 @@
 // desde cada sección hasta la paletizadora robotizada.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { crearFachada } from './fachada.js';
 
 const AX0 = 80, AX1 = 120, Z0 = -16, Z1 = 16;
 const RX0 = 82.5, NB = 9, BW = 2.75, NIV = 3, HN = 1.65;          // estanterías: 9 huecos de 2,75 m, 3 niveles
@@ -54,8 +55,8 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
   // ---------- Solar, torre y suelo ----------
   if (sky) { const caja = new THREE.Box3(new THREE.Vector3(AX0 - 8, -drop - 10, Z0 - 8), new THREE.Vector3(AX1 + 8, 60, Z1 + 8)); const bb = new THREE.Box3();
     sky.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o.visible) { bb.setFromObject(o); if (bb.intersectsBox(caja)) o.visible = false; } }); }
-  box(AX1 - AX0, drop, Z1 - Z0, torreM, CX, -drop / 2 - 0.3, 0, A, false);
-  box(AX1 - AX0 + 0.6, 0.6, Z1 - Z0 + 0.6, std(0x1a1c22, { metalness: 0.7, roughness: 0.3 }), CX, -0.3, 0, A);
+  if (drop > 1) box(AX1 - AX0, drop, Z1 - Z0, torreM, CX, -drop / 2 - 0.3, 0, A, false);
+  if (drop > 1) box(AX1 - AX0 + 0.6, 0.6, Z1 - Z0 + 0.6, std(0x1a1c22, { metalness: 0.7, roughness: 0.3 }), CX, -0.3, 0, A);
   const suelo = new THREE.Mesh(new THREE.PlaneGeometry(AX1 - AX0, Z1 - Z0), std(0xffffff, { map: sueloTex(), roughness: 0.42, metalness: 0.15 }));
   suelo.rotation.x = -Math.PI / 2; suelo.position.set(CX, 0.006, 0); suelo.receiveShadow = true; A.add(suelo);
 
@@ -74,7 +75,8 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
   // techo de la nave (se oculta igual que el de la fábrica)
   box(AX1 - AX0, 0.25, Z1 - Z0, std(0x15171d, { roughness: 0.8 }), CX, ALTO + 0.12, 0, techo, false);
   for (let x = AX0 + 2; x < AX1; x += 4) box(0.18, 0.5, Z1 - Z0, acero, x, ALTO - 0.25, 0, techo, false);
-  const coronaA = neon('ALMACÉN', null, '#ffb020', 10, 2.4); coronaA.position.set(CX, ALTO + 1.6, Z1 + 0.2); techo.add(coronaA);
+  const fachA = crearFachada({ std, glowM, box, cyl }, frente, { cx: CX, zf: Z1 + 0.05, w: AX1 - AX0, alto: ALTO, nombre: 'ALMACÉN JAGER', sub: 'logística y expedición', color: '#ffb020', puertas: [-10, 4, 12], acceso: -3,
+    cubierta: [[-14, 7, 'ext'], [-6, 10, 'clima'], [8, 8, 'ext'], [15, 4, 'clima']] });
 
   // ---------- Luz: campanas industriales ----------
   const campanaM = std(0x30343d, { metalness: 0.8, roughness: 0.3 }), bombillaM = glowM(0xfff3dc, 3.2);
@@ -119,7 +121,7 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
     }
     if (dest === 'largo') { const s = cartel('PASILLO 4', 'LARGO', z.color, 2.4, 0.9); s.position.set(CRUCE - 1.4, 5.4, 13.5); s.rotation.y = Math.PI / 2; A.add(s); }
   }
-  const sgAl = neon('ALMACÉN', 'programados · un palet por vídeo', '#ffb020', 5.2, 1.5); sgAl.position.set(95, 5.65, Z0 + 0.25); A.add(sgAl);
+  const sgAl = neon('ALMACÉN JAGER', 'programados · un palet por vídeo', '#ffb020', 5.2, 1.5); sgAl.position.set(95, 5.65, Z0 + 0.25); A.add(sgAl);
 
   // ---------- Muelles de carga ----------
   const portonM = std(0xffffff, { map: portonTex(), roughness: 0.5, metalness: 0.4 });
@@ -413,6 +415,7 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
     return mov;
   }
   function update(dt) {
+    fachA.update(dt);
     tiempo += dt; dt = Math.min(dt, 0.05);
     for (const v of vehiculos) {
       const m = paso(v, dt);
