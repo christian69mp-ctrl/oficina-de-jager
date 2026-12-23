@@ -1,0 +1,21 @@
+from over_comun import *
+def over(img,nom,lt,final):
+    d=ImageDraw.Draw(img)
+    if nom=='s_hook': tit(d,540,230,'SOBREVIVIÓ A',110,BLANCO,1); tit(d,540,370,'2 BOMBAS',170,AMAR,1)
+    elif nom=='s_otra': tit(d,540,300,cuenta('# DÍAS DESPUÉS',3,lt/.8),120,AMAR,back(lt/.25))
+    elif nom=='s_nombre': dos(d,lt,'TSUTOMU','YAMAGUCHI',110,140)
+    elif nom=='s_viaje': dos(d,lt,'AGOSTO 1945','HIROSHIMA',100,150)
+    elif nom=='s_destello': tit(d,540,300,'¡FLASH!',190,AMAR,back(lt/.2))
+    elif nom=='s_3km': tit(d,540,300,cuenta('# KM',3,lt/.8),200,AMAR,back(lt/.25))
+    elif nom=='s_herido': tit(d,540,300,'QUEMADO',150,(255,120,60),back(lt/.25))
+    elif nom=='s_vivo': tit(d,540,300,'¡VIVO!',200,AMAR,back(lt/.2))
+    elif nom=='s_tren': tit(d,540,300,'DE VUELTA A CASA',100,AMAR,back(lt/.3))
+    elif nom=='s_nagasaki': sello(img,540,420,'NAGASAKI',back((lt-.5)/.3),s=120)
+    elif nom=='s_trabajo': tit(d,540,300,cuenta('# DÍAS',2,lt/.8),190,AMAR,back(lt/.25))
+    elif nom=='s_loco': tit(d,540,300,'«ESTÁS LOCO»',130,AMAR,back(lt/.3))
+    elif nom=='s_otro': tit(d,540,300,'OTRA VEZ',170,(255,120,60),back((lt-.4)/.25))
+    elif nom=='s_sigueme': pildora(img,lt)
+    elif nom=='s_increible': tit(d,540,300,'LO MÁS INCREÍBLE…',100,AMAR,back(lt/.3))
+    elif nom=='s_sobrevive': tit(d,540,300,'¡SOBREVIVIÓ!',150,AMAR,back(lt/.25))
+    elif nom=='s_93': tit(d,540,300,cuenta('# AÑOS',93,lt/1.2),190,AMAR,back(lt/.25))
+EXTRA={'impacto':['s_destello','s_otro','s_otra','s_nagasaki'],'riser':['s_avion','s_cuenta','s_increible']}
