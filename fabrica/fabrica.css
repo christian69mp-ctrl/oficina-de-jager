@@ -107,3 +107,5 @@
 .fab details summary { cursor: pointer; color: #c9d3ee; font-weight: 700; font-size: 13px; }
 .fab pre.ins { white-space: pre-wrap; font: 500 12px/1.5 Figtree, sans-serif; color: #aab4d6; margin: 8px 0 0; max-height: 260px; overflow-y: auto; }
 @media (max-width: 600px) { .fab-kpis .fab-kpi:nth-child(n+3) { display: none; } .fab-steps { flex-wrap: nowrap; overflow-x: auto; } }
+.fab-pieza.resaltada { outline: 2px solid var(--c, #5ce8ff); box-shadow: 0 0 24px color-mix(in srgb, var(--c, #5ce8ff) 45%, transparent); }
+.fab-pieza small.hueco { display: block; color: #ffb020; margin-top: 2px; }

@@ -1,6 +1,6 @@
 // Mega Fábrica de contenido: estudio de creación, chats con el equipo, tareas, calendario y miniaturas.
 // Todo piensa con Claude a través de la página (tu plan de claude.ai) y todo se fabrica en tu navegador.
-import { crearFabrica, SECCIONES, PLANTILLA } from './edificio.js';
+import { crearFabrica, SECCIONES, PLANTILLA, huecoLibre as huecoEstante, huecoTexto, ZONAS } from './edificio.js';
 import { DESTINOS, CANALES_LARGO, NORMAS_COMUNES, contexto } from './canales.js';
 
 let OFI, fab, motorP = null, FICHAS = {};
@@ -39,7 +39,7 @@ const local = () => { if (!db) try { localStorage.setItem('fabrica', JSON.string
 const limpio = o => JSON.parse(JSON.stringify(o));
 async function guardarPieza(p) {
   p.upd = Date.now(); const i = D.piezas.findIndex(x => x.id === p.id); if (i >= 0) D.piezas[i] = p; else D.piezas.unshift(p);
-  if (db) { const { id, _video, _mini, ...d } = p; try { await db.collection('fab_piezas').doc(id).set(limpio(d)); } catch (e) { aviso('No he podido guardar la pieza: abre la oficina como editor.'); } } else local();
+  if (db) { const { id, _video, _mini, _url, ...d } = p; try { await db.collection('fab_piezas').doc(id).set(limpio(d)); } catch (e) { aviso('No he podido guardar la pieza: abre la oficina como editor.'); } } else local();
   pintarKpis(); sincronizar3D();
 }
 async function borrarPieza(p) { D.piezas = D.piezas.filter(x => x.id !== p.id); if (db) { try { await db.collection('fab_piezas').doc(p.id).delete(); } catch (e) {} } else local(); pintarKpis(); }
@@ -80,7 +80,7 @@ const ctxDestino = (dest, canal) => contexto(dest, canal, D.notas, fichaRepo);
 let raiz, cuerpo, pestana = 'crear';
 const TABS = [
   ['crear', '⚡ Crear'], ['reels', 'Reels'], ['tiktok', 'TikTok'], ['shorts', 'Shorts'], ['largo', 'Largo'],
-  ['miniaturas', 'Miniaturas'], ['calendario', 'Calendario'], ['tareas', 'Tareas'], ['chats', 'Chats'],
+  ['almacen', 'Almacén'], ['miniaturas', 'Miniaturas'], ['calendario', 'Calendario'], ['tareas', 'Tareas'], ['chats', 'Chats'],
 ];
 function montarUI() {
   if (!document.querySelector('link[data-fab]')) document.head.append(h('link', { rel: 'stylesheet', href: new URL('./fabrica.css', import.meta.url).href, 'data-fab': '1' }));
@@ -95,7 +95,7 @@ function montarUI() {
   document.body.append(raiz);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && raiz.classList.contains('on') && !document.querySelector('.fab-tele')) cerrar(); });
 }
-const VISTA_TAB = { crear: 'fabrica', reels: 'reels', tiktok: 'tiktok', shorts: 'shorts', largo: 'largo', miniaturas: 'mini', calendario: 'control', tareas: 'control', chats: 'fabrica' };
+const VISTA_TAB = { crear: 'fabrica', reels: 'reels', tiktok: 'tiktok', shorts: 'shorts', largo: 'largo', miniaturas: 'mini', calendario: 'control', tareas: 'control', chats: 'fabrica', almacen: 'almacen' };
 function abrir(t) {
   const misma = pestana === t && raiz.classList.contains('on'), y = cuerpo.scrollTop;
   pestana = t; raiz.classList.add('on'); requestAnimationFrame(() => desplazarVista(true));
@@ -103,7 +103,7 @@ function abrir(t) {
   const v = fab?.vistas[VISTA_TAB[t]]; if (v && !misma) OFI.volar(v);
   cuerpo.replaceChildren(); cuerpo.scrollTop = 0;
   if (misma) requestAnimationFrame(() => { if (!S.irA) cuerpo.scrollTop = y; });
-  ({ crear: vistaCrear, reels: vistaSeccion, tiktok: vistaSeccion, shorts: vistaSeccion, largo: vistaSeccion, miniaturas: vistaMiniaturas, calendario: vistaCalendario, tareas: vistaTareas, chats: vistaChats })[t](t);
+  ({ crear: vistaCrear, reels: vistaSeccion, tiktok: vistaSeccion, shorts: vistaSeccion, largo: vistaSeccion, miniaturas: vistaMiniaturas, almacen: vistaAlmacen, calendario: vistaCalendario, tareas: vistaTareas, chats: vistaChats })[t](t);
   pintarKpis();
 }
 // Primera visita: la cámara cruza la pasarela y entra en la fábrica
@@ -404,9 +404,39 @@ function vistaSeccion(dest) {
 function filaPieza(p) {
   const est = h('span', { class: 'fab-est ' + (p.estado || '') }, p.estado || 'idea');
   const sel = h('select', { onclick: e => e.stopPropagation(), onchange: async e => { p.estado = e.target.value; await guardarPieza(p); est.textContent = p.estado; est.className = 'fab-est ' + p.estado; } }, ESTADOS.map(s => h('option', { value: s, selected: s === p.estado }, s)));
-  return h('div', { class: 'fab-pieza', style: `--c:${COLOR[p.dest]}`, onclick: () => { S = { ...nuevaSesion(), dest: p.dest, canal: p.canal || 'jaggerbomb', tema: p.tema, plan: p.plan, pieza: p }; abrir('crear'); } },
+  const fila = h('div', { class: 'fab-pieza' + (S.resaltar === p.id ? ' resaltada' : ''), style: `--c:${COLOR[p.dest]}`, onclick: () => { S = { ...nuevaSesion(), dest: p.dest, canal: p.canal || 'jaggerbomb', tema: p.tema, plan: p.plan, pieza: p }; abrir('crear'); } },
     h('div', { class: 'ph' }), h('div', {}, h('b', {}, p.titulo || p.tema), h('small', {}, `${DESTINOS[p.dest]?.nombre || ''}${p.canal ? ' · ' + (CANALES_LARGO.find(c => c.id === p.canal)?.nombre || '') : ''}${p.fecha ? ' · ' + fmtFecha(p.fecha) + ' ' + (p.hora || '') : ''}`)),
     h('div', { style: 'display:flex;flex-direction:column;gap:4px;align-items:flex-end' }, est, sel));
+  if (p.hueco && p.estado === 'programado') fila.children[1].append(h('small', { class: 'hueco' }, '📦 ' + huecoTexto(p.hueco)));
+  if (S.resaltar === p.id) { S.resaltar = null; setTimeout(() => fila.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }
+  return fila;
+}
+
+/* ---------------- Almacén ---------------- */
+const ORDEN_EST = { listo: 0, programado: 1, publicado: 2 };
+function vistaAlmacen() {
+  const ps = D.piezas.filter(p => ORDEN_EST[p.estado] !== undefined);
+  cuerpo.append(h('section', { class: 'fab-card' }, h('h3', {}, 'Almacén de contenido'),
+    h('p', { class: 'm' }, 'Cada vídeo es un palet. Los listos esperan en la zona de expedición junto a la paletizadora; al programarlos, un torito los guarda en su pasillo (TikTok 1, Reels 2, Shorts 3, Largo 4) y, al publicarlos, salen por su muelle. Toca un palet en la nave para abrir su pieza.'),
+    h('div', { class: 'fab-row' }, ...[['almacen', 'Ver la nave'], ['muelles', 'Muelles'], ['cintas', 'Cintas y paletizadora']].map(([v, t]) => h('button', { type: 'button', class: 'fab-btn', onclick: () => fab?.vistas[v] && OFI.volar(fab.vistas[v]) }, t)))));
+  for (const [dest, z] of Object.entries(ZONAS)) {
+    const mios = ps.filter(p => p.dest === dest).sort((a, b) => (ORDEN_EST[a.estado] - ORDEN_EST[b.estado]) || String(a.fecha || '').localeCompare(String(b.fecha || '')));
+    cuerpo.append(h('section', { class: 'fab-card', style: `--c:${z.color}` }, h('h3', {}, `Pasillo ${z.pasillo} · ${z.nombre} · muelle ${z.muelle}`),
+      mios.length ? null : h('p', { class: 'm' }, 'Vacío.'), ...mios.map(p => filaPieza(p))));
+  }
+}
+function abrirPieza(id) { const p = D.piezas.find(x => x.id === id); if (!p) return; S.resaltar = id; abrir(p.dest); }
+// Huecos de estantería: cada pieza programada tiene el suyo en el pasillo de su destino
+function asignarHuecos() {
+  const ocup = new Set(); const cambios = [];
+  for (const p of D.piezas) {
+    if (p.estado !== 'programado') { if (p.hueco && p.estado !== 'publicado') { delete p.hueco; cambios.push(p); } continue; }
+    if (p.hueco && !ocup.has(p.hueco) && p.hueco.split('-')[0] && ZONAS[p.dest]?.caras.includes(p.hueco.split('-')[0])) { ocup.add(p.hueco); continue; }
+    p.hueco = null;
+  }
+  for (const p of D.piezas) if (p.estado === 'programado' && !p.hueco) { p.hueco = huecoEstante(p.dest, ocup); if (p.hueco) ocup.add(p.hueco); cambios.push(p); }
+  for (const p of cambios) { if (db) { const { id, _video, _mini, _url, ...d } = p; db.collection('fab_piezas').doc(id).set(limpio(d)).catch(() => {}); } }
+  if (cambios.length && !db) local();
 }
 
 /* ---------------- Miniaturas ---------------- */
@@ -565,6 +595,8 @@ async function enviar(texto) {
 /* ---------------- 3D: pantallas y monitores reflejan el trabajo real ---------------- */
 function sincronizar3D() {
   if (!fab) return;
+  asignarHuecos();
+  fab.almacen?.inventario(D.piezas.filter(p => ['listo', 'programado', 'publicado'].includes(p.estado)).sort((a, b) => (b.upd || 0) - (a.upd || 0)).map(p => ({ id: p.id, dest: p.dest, titulo: p.titulo || p.tema, fecha: p.fecha, hora: p.hora, estado: p.estado, hueco: p.hueco })));
   fab.parrilla(D.piezas.filter(p => p.fecha).map(p => ({ fecha: p.fecha + 'T12:00', hora: p.hora, titulo: p.titulo || p.tema, estado: p.estado, seccion: p.dest })));
   for (const s of SECCIONES) { const ps = D.piezas.filter(p => p.dest === s.id); ps.slice(0, 3).forEach((p, i) => fab.monitor(s.id, i, `${p.estado.toUpperCase()} · ${p.titulo || p.tema}`)); }
 }
@@ -575,6 +607,14 @@ export async function iniciar(ofi) {
   try { FICHAS = await (await fetch(new URL('./fichas.json', import.meta.url))).json(); } catch (e) { FICHAS = {}; }
   fab = crearFabrica({ scene: OFI.scene, makeCharacter: OFI.makeCharacter, sky: OFI.sky, drop: OFI.drop });
   OFI.fabrica = fab;
+  // Tocar un palet en la nave abre su pieza
+  const lienzo3D = OFI.renderer?.domElement; let pd = null;
+  lienzo3D?.addEventListener('pointerdown', e => { pd = [e.clientX, e.clientY]; });
+  lienzo3D?.addEventListener('pointerup', e => {
+    if (!pd || Math.hypot(e.clientX - pd[0], e.clientY - pd[1]) > 6 || !fab.almacen) return;
+    const r = lienzo3D.getBoundingClientRect(); const ndc = new OFI.THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    const id = fab.almacen.pick(ndc, OFI.camera); if (id) abrirPieza(id);
+  });
   // La Sala YouTube manda aquí los vídeos largos aprobados: entran como pieza del canal con su guion
   OFI.fabricaPieza = async ({ canal, tema, titulo, guion }) => {
     const c = CANALES_LARGO.find(x => x.id === canal) ? canal : 'jaggerbomb';

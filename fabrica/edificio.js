@@ -2,6 +2,8 @@
 // Secciones: Reels · TikTok · Shorts (verticales) y Largo (un puesto por canal), sala de control,
 // granja de render, estación de miniaturas y cinta transportadora con los vídeos terminados.
 import * as THREE from 'three';
+import { crearAlmacen, huecoLibre, huecoTexto, ZONAS } from './almacen.js';
+export { huecoLibre, huecoTexto, ZONAS };
 
 export const FX = 56, FZ = 0;            // centro de la planta de la fábrica
 const X0 = 32, X1 = 80, Z0 = -16, Z1 = 16, ALTO = 6.4;
@@ -93,10 +95,10 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
   const acero = std(0x2a2e38, { metalness: 0.85, roughness: 0.32 });
   const frente = new THREE.Group(); G.add(frente);
   const vg = (w, d, x, z, p = G) => { const m = box(w, ALTO, d, vidrio, x, ALTO / 2, z, p, false); m.receiveShadow = false; m.renderOrder = 2; };
-  vg(X1 - X0, 0.06, FX, Z1, frente); vg(X1 - X0, 0.06, FX, Z0); vg(0.06, Z1 - Z0, X1, FZ);
+  vg(X1 - X0, 0.06, FX, Z1, frente); vg(X1 - X0, 0.06, FX, Z0);   // al este, abierta a la nave del almacén
   vg(0.06, (Z1 - Z0) / 2 - 2, X0, Z0 + ((Z1 - Z0) / 2 - 2) / 2); vg(0.06, (Z1 - Z0) / 2 - 2, X0, Z1 - ((Z1 - Z0) / 2 - 2) / 2);
   for (let x = X0; x <= X1 + 0.01; x += 4) for (const z of [Z0, Z1]) box(0.16, ALTO, 0.16, acero, x, ALTO / 2, z, z === Z1 ? frente : G);
-  for (let z = Z0; z <= Z1 + 0.01; z += 4) box(0.16, ALTO, 0.16, acero, X1, ALTO / 2, z, G);
+  for (let z = Z0; z <= Z1 + 0.01; z += 4) if (Math.abs(z - 4.2) > 1) box(0.16, ALTO, 0.16, acero, X1, ALTO / 2, z, G);
   // Techo con cerchas y lucernario
   const techo = new THREE.Group(); G.add(techo);
   box(X1 - X0, 0.25, Z1 - Z0, std(0x15171d, { roughness: 0.8 }), FX, ALTO + 0.12, FZ, techo, false);
@@ -165,16 +167,8 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
     box(1.1, 2.3, 0.9, std(0x0f1116, { metalness: 0.7, roughness: 0.3 }), rx, 1.15, rz, G);
     for (let k = 0; k < 9; k++) { const l = box(0.05, 0.05, 0.02, ledM[(i + k) % 3], rx - 0.4 + (k % 3) * 0.08, 0.4 + Math.floor(k / 3) * 0.55 + 0.2, rz + 0.46, G, false); leds.push(l); } }
   const sgR = neon('RENDER 3D', null, '#34d399', 2.8, 0.8); sgR.position.set(75.6, 3.4, 13.6); sgR.rotation.y = Math.PI; G.add(sgR);
-  // 8) Cinta transportadora con los vídeos terminados (de Largo a Publicación)
-  const cinta = new THREE.Group(); G.add(cinta);
-  box(40, 0.12, 1.1, std(0x16181e, { metalness: 0.4, roughness: 0.5 }), 56, 0.75, 4.2, cinta);
-  for (const z of [3.62, 4.78]) box(40, 0.08, 0.06, glowM(0x5ce8ff, 1.4), 56, 0.83, z, cinta, false);
-  for (let x = 37; x <= 75; x += 3) { box(0.1, 0.75, 0.1, acero, x, 0.37, 3.75, cinta); box(0.1, 0.75, 0.1, acero, x, 0.37, 4.65, cinta); }
-  const arco = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.12, 12, 40, Math.PI), glowM(0x34d399, 2.4)); arco.position.set(36.4, 0.8, 4.2); arco.rotation.y = Math.PI / 2; G.add(arco);
-  const sgP = neon('PUBLICAR', null, '#34d399', 2.2, 0.62); sgP.position.set(36.4, 2.75, 4.2); sgP.rotation.y = Math.PI / 2; G.add(sgP);
-  const cajasCol = SECCIONES.map(s => s.color);
-  const cajas = []; const cajaGeo = new THREE.BoxGeometry(0.32, 0.56, 0.06);
-  for (let i = 0; i < 14; i++) { const c = new THREE.Mesh(cajaGeo, glowM(new THREE.Color(cajasCol[i % 4]).getHex(), 1.3)); c.position.set(75 - i * 2.85, 1.12, 4.2); c.rotation.y = Math.PI / 2; G.add(c); cajas.push(c); }
+  // 8) Almacén con estanterías, toritos, muelles y cintas de rodillos (ver almacen.js)
+  const alm = crearAlmacen({ G, makeCharacter, drop, sky, K: { std, glowM, box, cyl, lienzo, neon, torreM, acero, vidrio, frente, techo, ALTO } });
   // 9) Zona de descanso + plantas
   for (const [x, z] of [[33.5, -14], [33.5, 14], [78.5, -14], [78.5, 2], [47, 14.2], [69, 14.2]]) planta(G, x, z);
   const sofaM = std(0x2a2d3a, { roughness: 0.9 });
@@ -204,12 +198,13 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
     largo:   { pos: new THREE.Vector3(73, 6.2, 8), target: new THREE.Vector3(73, 2.3, -12) },
     control: { pos: new THREE.Vector3(58, 4.4, 1.5), target: new THREE.Vector3(58, 2.4, 15) },
     mini:    { pos: new THREE.Vector3(45, 3.2, 9.5), target: new THREE.Vector3(37, 2.2, 9.5) },
+    ...alm.vistas,
   };
   const estado = { parrilla: null, kpi: {} };
   let t = 0;
   function update(dt) {
     t += dt; techo.visible = frente.visible = document.body.dataset.nivel === 'edificio';
-    for (const c of cajas) { c.position.x -= dt * 1.1; if (c.position.x < 36.4) c.position.x += 14 * 2.85; c.visible = c.position.x > 36.6; }
+    alm.update(dt);
     for (let i = 0; i < leds.length; i++) leds[i].visible = Math.sin(t * (3 + (i % 5)) + i * 1.7) > -0.3;
     ctl.material.emissiveIntensity = 2 + Math.sin(t * 2) * 0.6;
     for (const { c, fase } of gente) {
@@ -234,6 +229,7 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
     monitor(sec, i, texto) { const m = monitores[sec]?.[i]; if (!m) return; const L = m.userData.lienzo; dibujarMonitor(L.g, L.c.width, L.c.height, texto, SECCIONES.find(x => x.id === sec)?.color || '#b38cff'); L.t.needsUpdate = true; },
     parrilla(items) { estado.parrilla = items; ML.re(items); },
     kpis(k) { estado.kpi = k; },
+    almacen: alm,
   };
 }
 
