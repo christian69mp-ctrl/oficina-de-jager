@@ -198,7 +198,7 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
   }
 
   const vistas = {
-    fabrica: { pos: new THREE.Vector3(56, 30, 36), target: new THREE.Vector3(56, 0, -0.5) },
+    fabrica: { pos: new THREE.Vector3(77, 40, 47), target: new THREE.Vector3(77, 0, -1) },   // planta + almacén
     reels:   { pos: new THREE.Vector3(39.5, 4.9, 5.5), target: new THREE.Vector3(39.5, 2.3, -12) },
     tiktok:  { pos: new THREE.Vector3(50.5, 4.9, 5.5), target: new THREE.Vector3(50.5, 2.3, -12) },
     shorts:  { pos: new THREE.Vector3(61.5, 4.9, 5.5), target: new THREE.Vector3(61.5, 2.3, -12) },

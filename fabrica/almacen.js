@@ -2,7 +2,7 @@
 // · Las piezas PROGRAMADAS se guardan en las estanterías, cada destino en su pasillo (sin mezclar).
 // · Las LISTAS (vídeo hecho, sin fecha) esperan en la zona de expedición junto a la paletizadora.
 // · Las PUBLICADAS salen por su muelle (TikTok, Reels, Shorts, Largo).
-// Toritos (carretillas elevadoras) con conductor, transpaletas eléctricas con operario, cintas de rodillos
+// Toritos (carretillas elevadoras) con conductor, transpaletas eléctricas con el operario subido en su plataforma, cintas de rodillos
 // desde cada sección hasta la paletizadora robotizada.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -266,9 +266,13 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
     for (const sx of [-0.2, 0.2]) box(0.17, 0.08, 1.15, metal, sx, 0.08, 0.72, g);
     const timon = new THREE.Group(); timon.position.set(0, 1.0, -0.32); timon.rotation.x = -0.75; g.add(timon);
     box(0.05, 0.05, 0.75, metal, 0, 0, -0.37, timon); box(0.34, 0.08, 0.1, std(0x222222), 0, 0, -0.75, timon);
+    // transpaleta eléctrica con plataforma: el operario va subido detrás, protegido por los brazos laterales
+    box(0.74, 0.06, 0.5, std(0x2a2d33, { metalness: 0.6 }), 0, 0.13, -0.62, g);
+    for (const sx of [-0.4, 0.4]) { box(0.05, 0.05, 0.55, metal, sx, 0.95, -0.6, g); box(0.05, 0.8, 0.05, metal, sx, 0.55, -0.35, g); }
+    const luzA = cyl(0.05, 0.05, 0.08, std(0xff8a00, { emissive: 0xff8a00, emissiveIntensity: 2 }), 0.28, 1.1, -0.1, g, 10);
     const op = persona(look, 0x9cff2a);
-    if (op) { op.g.position.set(0, 0, -1.25); g.add(op.g); if (op.armL) op.armL.rotation.x = -0.9; if (op.armR) op.armR.rotation.x = -0.9; }
-    const v = { tipo: 'transpaleta', g, op, x, z, th, y: 0, v: 0, carga: null, pasos: [], fase: Math.random() * 6 };
+    if (op) { op.g.position.set(0, 0.16, -0.66); g.add(op.g); if (op.armL) op.armL.rotation.x = -0.75; if (op.armR) op.armR.rotation.x = -0.75; }
+    const v = { tipo: 'transpaleta', g, op: null, subido: op, faro: luzA, x, z, th, y: 0, v: 0, carga: null, pasos: [], fase: Math.random() * 6 };
     v.setY = y => { v.y = y; }; vehiculos.push(v); return v;
   }
   const T1 = torito(112.5, 12.0, Math.PI, LOOKS[0]);     // palets vacíos al cargador de la paletizadora

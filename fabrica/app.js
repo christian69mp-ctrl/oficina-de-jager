@@ -113,7 +113,7 @@ function abrir(t) {
 const espera = ms => new Promise(r => setTimeout(r, ms));
 async function recorrido() {
   const V = (x, y, z) => new OFI.THREE.Vector3(x, y, z);
-  const pasos = [[V(14, 2.4, 0.2), V(30, 1.8, 0.2), 1600], [V(27, 2.2, 0.2), V(40, 2, -2), 1700], [V(40, 5, 6), V(52, 2, -10), 1900], [V(66, 7, 9), V(58, 2, -8), 1900], fab.vistas.fabrica ? [fab.vistas.fabrica.pos, fab.vistas.fabrica.target, 1200] : null].filter(Boolean);
+  const pasos = [[V(14, 2.4, 0.2), V(30, 1.8, 0.2), 1600], [V(27, 2.2, 0.2), V(40, 2, -2), 1700], [V(40, 5, 6), V(52, 2, -10), 1900], [V(66, 7, 9), V(58, 2, -8), 1900], [fab.vistas.almacen.pos, fab.vistas.almacen.target, 2200], fab.vistas.fabrica ? [fab.vistas.fabrica.pos, fab.vistas.fabrica.target, 1200] : null].filter(Boolean);
   for (const [pos, target, ms] of pasos) { OFI.volar({ pos, target }); await espera(ms); }
 }
 function cerrar() { raiz.classList.remove('on'); desplazarVista(false); }
