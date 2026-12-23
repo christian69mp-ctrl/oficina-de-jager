@@ -347,6 +347,7 @@ body[data-nivel="p1"] [data-vn="p2"], body[data-nivel="p2"] [data-vn="p1"], body
         <button type="button" data-view="general" data-piso="general">Planta 1</button>
         <button type="button" data-view="planta2" data-piso="planta2">Planta 2</button>
         <button type="button" data-view="terraza" data-piso="terraza">Terraza</button>
+        <button type="button" data-view="fabrica" data-piso="fabrica">Fábrica</button>
       </div>
       <div class="seg vistas-seg" role="group" aria-label="Sala">
         <button type="button" data-view="proy" data-vn="p1">Proyectos</button>
@@ -457,8 +458,8 @@ body[data-nivel="p1"] [data-vn="p2"], body[data-nivel="p2"] [data-vn="p1"], body
       <h2>Conexiones</h2>
       <div class="conns">
         <div class="conn" id="connDrive">
-          <div class="conn-head"><b>Entrega a Pixelido · Google Drive</b><button type="button" class="btn small" id="driveBtn">Elegir carpeta</button></div>
-          <div class="conn-state" id="driveState">Cuando apruebes un vídeo, Paco guarda el paquete completo en la carpeta que compartes con Pixelido.</div>
+          <div class="conn-head"><b>Guardar en Google Drive</b><button type="button" class="btn small" id="driveBtn">Elegir carpeta</button></div>
+          <div class="conn-state" id="driveState">Cuando apruebes un vídeo, Paco guarda el paquete completo en tu carpeta de Drive.</div>
           <div class="folders" id="folders"></div>
           <div class="drive-map" id="driveMap"></div>
           <div class="order-row"><button type="button" class="btn small primary" id="driveOrdenar">Ordenar mis carpetas</button></div>
@@ -489,7 +490,7 @@ body[data-nivel="p1"] [data-vn="p2"], body[data-nivel="p2"] [data-vn="p1"], body
         <p class="note" id="voiceNote">Solo habla Nyx; el resto del equipo trabaja en silencio. Aquí usa las voces en español de este dispositivo (en otro ordenador o móvil pueden ser distintas).</p>
       </div>
       <label class="toggle"><input type="checkbox" id="hqOn"> Calidad alta (brillos y reflejos)</label>
-      <p class="note" id="brainNote">Todo lo que hace el equipo es trabajo real con IA: sin IA conectada no se aceptan encargos. Mientras Gemini y ChatGPT no estén conectados, Claude hace su trabajo. Nada se envía a Pixelido sin tu aprobación.</p>
+      <p class="note" id="brainNote">Todo lo que hace el equipo es trabajo real con IA: sin IA conectada no se aceptan encargos. Mientras Gemini y ChatGPT no estén conectados, Claude hace su trabajo. Nada se envía a la Fábrica sin tu aprobación.</p>
     </section>
   </aside>
 </div>
@@ -579,7 +580,7 @@ const WORKERS = [
     look: { skin: '#efc39f', hair: 'short', hairC: '#2b1d14', top: 'hoodie', topC: '#2b3550', pants: '#1b1f2c', shoes: '#f2f2f2', glasses: true } },
   { id: 'vera', name: 'Vera', role: 'Revisora de código',      ai: 'claude',  room: 'proy', desk: [-9.6, -4.6], rot: Math.PI - 0.22, screen: 'review',
     look: { skin: '#d9a57f', hair: 'bun', hairC: '#7a3b1e', top: 'blazer', topC: '#3b2f4f', pants: '#22232e', shoes: '#1a1a1a' } },
-  { id: 'max',  name: 'Max',  role: 'Ideas y documentación',   ai: 'chatgpt', room: 'proy', desk: [-12, 4.2], rot: Math.PI, screen: 'notes',
+  { id: 'max',  name: 'Max',  role: 'Ideas y documentación',   ai: 'claude', room: 'proy', desk: [-12, 4.2], rot: Math.PI, screen: 'notes',
     look: { skin: '#a8754f', hair: 'curly', hairC: '#111111', top: 'sweater', topC: '#2f5d55', pants: '#2a2d3a', shoes: '#3b3b3b' } },
   { id: 'iris', name: 'Iris', role: 'Verificación de datos',    ai: 'claude',  room: 'yt', desk: [11.9, 4.2], rot: Math.PI, screen: 'review',
     look: { skin: '#d8a982', hair: 'bun', hairC: '#20140d', top: 'blazer', topC: '#2f4a3f', pants: '#1c1f26', shoes: '#2a2a2a', glasses: true, eyeC: 0x2e5a3c } },
@@ -591,9 +592,9 @@ const WORKERS = [
     look: { skin: '#c48d64', hair: 'short', hairC: '#3a2a1a', top: 'shirt', topC: '#345d8a', pants: '#2a2a33', shoes: '#2a2a2a', beard: true } },
   { id: 'paco', name: 'Paco', role: 'Productor',               ai: 'claude',  room: 'yt', desk: [14, 4.2], rot: Math.PI, screen: 'timeline', dual: true,
     look: { skin: '#efc6a6', hair: 'short', hairC: '#8c9099', top: 'blazer', topC: '#2a2d36', pants: '#1c1d24', shoes: '#4a3424', beard: true, glasses: true } },
-  { id: 'lia',  name: 'Lía',  role: 'Tendencias y viralidad',  ai: 'gemini',  room: 'lab', desk: [-3.6, 3.7], rot: 0, screen: 'trends', dual: true,
+  { id: 'lia',  name: 'Lía',  role: 'Tendencias y viralidad',  ai: 'claude',  room: 'lab', desk: [-3.6, 3.7], rot: 0, screen: 'trends', dual: true,
     look: { skin: '#e9c2a0', hair: 'long', hairC: '#1d1410', top: 'blazer', topC: '#1f3a5a', pants: '#1a1c26', shoes: '#151515', glasses: true } },
-  { id: 'rui',  name: 'Rui',  role: 'CTR y empaquetado',         ai: 'chatgpt', room: 'lab', desk: [0, 3.7], rot: 0, screen: 'ctr', dual: true,
+  { id: 'rui',  name: 'Rui',  role: 'CTR y empaquetado',         ai: 'claude', room: 'lab', desk: [0, 3.7], rot: 0, screen: 'ctr', dual: true,
     look: { skin: '#b98660', hair: 'short', hairC: '#151515', top: 'hoodie', topC: '#3d3d48', pants: '#22242e', shoes: '#ffffff', headset: true } },
   { id: 'sam',  name: 'Sam',  role: 'Retención y rentabilidad', ai: 'claude',  room: 'lab', desk: [3.6, 3.7], rot: 0, screen: 'retention', dual: true,
     look: { skin: '#f0cdb0', hair: 'curly', hairC: '#a0522d', top: 'sweater', topC: '#1e4d5c', pants: '#262833', shoes: '#c9c2b8' } },
@@ -601,7 +602,7 @@ const WORKERS = [
 
 const FLOWS = {
   video: {
-    label: 'Vídeo · Pixelido',
+    label: 'Vídeo largo · Fábrica',
     steps: [
       { id: 'vidiq',      label: 'Investigación vidIQ', worker: 'lia', deps: [],                verb: 'Investigando con vidIQ',   secs: 6 },
       { id: 'estudio',    label: 'Mesa de análisis', worker: 'lia',  deps: ['vidiq'], debate: 'estudio' },
@@ -610,7 +611,7 @@ const FLOWS = {
       { id: 'titulos',    label: 'Títulos y SEO',    worker: 'tito', deps: ['guion'],                 verb: 'Probando títulos',         secs: 8 },
       { id: 'pretest',    label: 'Test de CTR',      worker: 'rui',  deps: ['miniaturas', 'titulos'], verb: 'Comparando combinaciones', secs: 7 },
       { id: 'verifica',   label: 'Verificación',     worker: 'iris', deps: ['guion'],                 verb: 'Verificando los datos',    secs: 9 },
-      { id: 'brief',      label: 'Paquete Pixelido', worker: 'paco', deps: ['pretest', 'verifica'],               verb: 'Montando el paquete',      secs: 7 },
+      { id: 'brief',      label: 'Paquete de producción', worker: 'paco', deps: ['pretest', 'verifica'],               verb: 'Montando el paquete',      secs: 7 },
       { id: 'ok',         label: 'Tu aprobación',    worker: 'director', deps: ['brief'] },
     ],
   },
@@ -953,7 +954,7 @@ function windowAt(x, z, ry, w = 3.6, y = 1.8, parent = scene) {
 // --- Carteles y logotipo dorado
 const signs = [
   signPlane('SALA PROYECTOS', 'programación e ideas', '#6f8fff', 5.2, 1.12, -12, 2.35, -7.97),
-  signPlane('SALA YOUTUBE', 'preparación para Pixelido', '#ff6b7a', 5.2, 1.12, 12, 2.35, -7.97),
+  signPlane('SALA YOUTUBE', 'guiones de vídeo largo', '#ff6b7a', 5.2, 1.12, 12, 2.35, -7.97),
   signPlane('SALA DE ANÁLISIS', 'tendencias · CTR · retención', '#b38cff', 4.6, 1.0, 0, 3.4, 1.9),
 ];
 for (const sx of [-2, 2]) box(0.015, 0.34, 0.015, blackMetal, sx, 4.07, 1.9, scene, false);
@@ -1215,8 +1216,8 @@ const tableBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.6, 1.1, 32, 
 tableBeam.position.y = 1.55; tableBeam.scale.y = 1; debateTable.add(tableBeam);
 
 
-// --- Puerta de entrega a Pixelido (agencia externa)
-const portal = new THREE.Group(); portal.position.set(OW - 0.05, 0, AISLE_Z); portal.rotation.y = -Math.PI / 2; scene.add(portal);
+// --- Antigua puerta de la agencia externa: oculta (los vídeos los hace la Mega Fábrica de al lado)
+const portal = new THREE.Group(); portal.visible = false; portal.position.set(OW - 0.05, 0, AISLE_Z); portal.rotation.y = -Math.PI / 2; scene.add(portal);
 const portalMat = new THREE.MeshStandardMaterial({ color: 0x2a1236, emissive: 0xb44dff, emissiveIntensity: 0.9 });
 box(0.18, 2.6, 0.18, portalMat, -0.95, 1.3, 0, portal); box(0.18, 2.6, 0.18, portalMat, 0.95, 1.3, 0, portal); box(2.08, 0.18, 0.18, portalMat, 0, 2.6, 0, portal);
 const swirlTex = canvasTex(256, 256, (g, W, H) => {
@@ -1228,8 +1229,7 @@ const swirlTex = canvasTex(256, 256, (g, W, H) => {
 });
 const swirl = new THREE.Mesh(new THREE.CircleGeometry(0.9, 40), new THREE.MeshBasicMaterial({ map: swirlTex, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
 swirl.position.set(0, 1.3, 0.05); portal.add(swirl);
-const portalLight = new THREE.PointLight(0xb44dff, 6, 7, 1.6); portalLight.position.set(-0.8, 1.4, 0); portal.add(portalLight);
-signs.push(signPlane('PIXELIDO', 'entrega a la agencia de vídeo', '#d48bff', 2.6, 0.56, OW - 0.1, 3.2, AISLE_Z, -Math.PI / 2));
+const portalLight = new THREE.PointLight(0xb44dff, 0, 7, 1.6); portalLight.position.set(-0.8, 1.4, 0); portal.add(portalLight);
 
 /* ============================================================
    3. PERSONAJES DETALLADOS
@@ -2431,7 +2431,7 @@ const TARGETS = { ctr: 6, r30: 70, pct: 45 };
 const DEFAULT_CHANNELS = [{"id": "c1", "repo": "jager-aviacion", "name": "Jager Aviación", "nicho": "Documentales narrados sobre accidentes e incidentes aéreos reales (Japan Airlines 123, Spanair JK5022): qué pasó minuto a minuto en cabina, por qué ocurrió según las investigaciones oficiales y qué cambió en la aviación después. Público: adultos hispanohablantes curiosos por la aviación, la ingeniería y las historias de supervivencia. Tono: tensión de thriller con rigor técnico explicado para todos, respeto total a las víctimas y sin morbo. Formato: vídeo largo de 10-15 min con reconstrucción, transcripciones de cabina y conclusiones oficiales; shorts con el momento clave. Cuidar el lenguaje (sin detalles gráficos) para no perder monetización.", "lecciones": []}, {"id": "cmw52qk9z", "repo": "codigo-mafia", "name": "Código Mafia", "nicho": "Crimen organizado real explicado: mafias, cárteles, redes de estafas y blanqueo (la 'Ndrangheta en España, las fábricas de estafas). Cómo funcionan por dentro, cómo se financian, sus golpes más famosos y cómo cayeron. Público: adultos hispanohablantes interesados en true crime, actualidad e investigación periodística. Tono: periodismo de investigación con ritmo de serie, datos contrastados, sin glorificar a los criminales. Formato: vídeo largo de 10-15 min con mapas, organigramas y cronología; shorts con el dato más impactante. Evitar violencia explícita para mantener la monetización.", "lecciones": []}, {"id": "c3", "repo": "jager-crime", "name": "Historias Prohibidas", "nicho": "True crime y casos reales que marcaron una época, sobre todo en España (los marqueses de Urquijo, el asesino de la baraja): los hechos, la investigación, los errores, el juicio y las preguntas que siguen abiertas. Público: adultos hispanohablantes aficionados al true crime y a los misterios reales. Tono: narración intrigante y sobria, respeto a las víctimas y sus familias, separando hechos probados de teorías. Formato: vídeo largo de 10-15 min con cronología y documentos de la época; shorts con el giro del caso. Sin detalles gráficos para mantener la monetización.", "lecciones": []}, {"id": "c4", "repo": "archivos-sagrados", "name": "Archivos Sagrados", "nicho": "Misterios de la historia religiosa y la arqueología bíblica (el Arca de la Alianza, los Manuscritos del Mar Muerto): qué dice la tradición, qué ha encontrado la arqueología y qué es leyenda. Público: adultos hispanohablantes, creyentes o no, curiosos por la historia antigua y los enigmas. Tono: divulgación respetuosa con todas las creencias, rigor histórico y sensación de misterio, dejando claro qué está demostrado y qué no. Formato: vídeo largo de 10-15 min con mapas, objetos y recreaciones; shorts con el enigma principal.", "lecciones": []}, {"id": "c5", "repo": "jager-explica", "name": "Jager Explica", "nicho": "Divulgación de ciencia e historia con preguntas «¿Y si…?» (¿y si la Tierra tuviera anillos?, ¿y si Roma nunca hubiera caído?): escenarios imaginados pero basados en ciencia e historia reales, avisando siempre qué está comprobado y qué es especulación. Público: curiosos hispanohablantes de todas las edades, especialmente jóvenes adultos. Tono: cercano, sorprendente y con humor, con ejemplos de la vida diaria. Formato: vídeo de 8-12 min con muchas recreaciones visuales; shorts con la pregunta y la respuesta más llamativa. Temas muy aptos para anunciantes.", "lecciones": []}];
 const ESTUDIO_SNAPSHOT = {"at": null, "global": {}, "canales": {"jager-aviacion": {}, "codigo-mafia": {}, "jager-crime": {}, "archivos-sagrados": {}, "jager-explica": {}}};
 // ---------- BIBLIOTECA DEL ESTUDIO: repositorio Estudio-youtube ----------
-// Es la memoria de los canales (identidad, estilo, estrategia, aprendizajes, decisiones, protocolos, Pixelido…).
+// Es la memoria de los canales (identidad, estilo, estrategia, aprendizajes, decisiones, protocolos…).
 // La oficina la lee en directo desde GitHub; si no puede, usa esta copia incrustada.
 const ESTUDIO_RAW = 'https://raw.githubusercontent.com/christian69mp-ctrl/Estudio-youtube/main/';
 const ESTUDIO_WEB = 'https://github.com/christian69mp-ctrl/Estudio-youtube';
@@ -2464,7 +2464,7 @@ function estudioCtx(rol) {
   if (rol === 'temas' || rol === 'mesa') s += part('ESTRATEGIA del canal', c.ESTRATEGIA, 2600) + part('IDEAS del canal', c.IDEAS, 2600) + part('ESTADO ACTUAL del canal', c.ESTADO_ACTUAL, 1500) + part('TEMAS CUBIERTOS (no repetir sin ángulo nuevo)', gdoc('TEMAS_CUBIERTOS'), 3000) + part('Protocolo de selección de temas', sec(gdoc('PROTOCOLOS'), '4'), 1600) + part('Análisis público del canal', c.ANALISIS_PUBLICO, 2500);
   if (rol === 'guion') s += part('Protocolo de investigación y guion', sec(gdoc('PROTOCOLOS'), '6'), 3000) + part('Plantilla de guion largo de alta retención', sec(gdoc('PROTOCOLOS'), '6b'), 4500) + part('Ejemplo de guion de este canal (para la voz y el tono, no para copiar)', c.EJEMPLO_GUION, 3500);
   if (rol === 'titulos' || rol === 'miniatura') s += part('Protocolo de título y miniatura', sec(gdoc('PROTOCOLOS'), '5'), 4500) + part('Títulos de referencia de los canales', gdoc('TITULOS_REFERENCIA'), 1500) + part('Ejemplo de título y miniatura definitivos de este canal', c.EJEMPLO_TITULOS, 2500);
-  if (rol === 'pixelido') s += part('ESTILO del canal (para la edición)', c.ESTILO, 2600) + part('PIXELIDO: cómo trabaja y voces por canal', gdoc('PIXELIDO'), 3000);
+  if (rol === 'pixelido') s += part('ESTILO del canal (para la edición)', c.ESTILO, 2600);
   if (rol === 'metricas') s += part('Protocolo de análisis de métricas', sec(gdoc('PROTOCOLOS'), '8'), 2500) + part('Registro de métricas del canal', c.REGISTRO_METRICAS, 2500) + part('Análisis público del canal', c.ANALISIS_PUBLICO, 2500) + part('Plan de monetización del estudio', gdoc('PLAN_MONETIZACION_2026'), 3000);
   if (rol === 'mesa') s += part('DECISIONES del canal', c.DECISIONES, 2000);
   if (rol === 'nyx') s = part('YouTube Studio del canal activo (datos reales)', yt.info[store.active] && !yt.info[store.active].error ? JSON.stringify(yt.info[store.active]) : '', 800) + part('ESTADO ACTUAL del canal activo', c.ESTADO_ACTUAL, 1500) + part('PANEL GENERAL del estudio', gdoc('PANEL_GENERAL'), 1800) + part('Estado de la última sesión del estudio', gdoc('ESTADO_SESION'), 1500) + part('Índice de canales', gdoc('INDICE_CANALES'), 2000);
@@ -2667,9 +2667,11 @@ async function askClaude(prompt, opts = {}) {
 }
 
 const TEAM_TXT = `Equipo:
-- Sala Proyectos (programación): Max (ChatGPT) requisitos, Leo (Claude) programa, Vera (Claude) revisa.
-- Sala YouTube (prepara los vídeos para Pixelido, la agencia externa que hace visuales y montaje): Nora (Claude) guion, Gema (Gemini) miniaturas, Tito (ChatGPT) títulos y SEO, Paco (Claude) paquete para Pixelido.
-- Sala de Análisis: Lía (Gemini) tendencias y viralidad, Rui (ChatGPT) CTR y empaquetado, Sam (Claude) retención y rentabilidad. Los tres debaten en una mesa hasta acordar la opción más viral y rentable.`;
+- Sala Proyectos (programación): Max (Claude) requisitos, Leo (Claude) programa, Vera (Claude) revisa.
+- Sala YouTube (prepara los vídeos largos; la Mega Fábrica de al lado los monta en 3D: nada se encarga fuera): Nora (Claude) guion, Gema (Gemini) miniaturas, Tito (ChatGPT) títulos y SEO, Paco (Claude) paquete para la Fábrica.
+- Sala de Análisis: Lía (Claude) tendencias y viralidad, Rui (Claude) CTR y empaquetado, Sam (Claude) retención y rentabilidad. Los tres debaten en una mesa hasta acordar la opción más viral y rentable.
+- Mega Fábrica (edificio de al lado, todos Claude): Reels (Alba guion, Bruno montaje 3D), TikTok (Kira, Dani), Shorts (Hugo, Sol), Vídeo largo por canal (Marco showrunner, Elsa guion, Gael montaje), Mía miniaturas, Muse operaciones y calendario, Teo control de calidad.
+- Reserva: Gema (Gemini) y Tito (ChatGPT) solo si hace falta; todos los demás son Claude.`;
 
 const NYX_PERSONA = `Eres Nyx, la directora de "La oficina de Jager", una empresa virtual. Eres una hacker de película: sexy, chula, segurísima de ti misma e indestructible; nada te asusta y todo lo tienes bajo control. Tu jefe se llama Jager; te habla y respondes en voz alta desde un ventilador holográfico, como en una videollamada de hackers. Hablas con descaro y elegancia, y de vez en cuando (no en cada frase) le tiras la caña con un piropo ingenioso o una broma pícara, siempre con gracia y sin nada explícito. Pero nunca descuidas el trabajo. Español de España, frases cortas y con chispa. Nunca repites frases hechas: cada respuesta es nueva.`;
 // Lo último que habéis hablado, para que Nyx tenga memoria de la conversación
@@ -2770,9 +2772,9 @@ const FORMACION = {
   gema: `Eres Gema, directora de arte de miniaturas del estudio. Reglas: 16:9 a 1280×720; un foco dominante; 0-4 palabras enormes con contorno (o sin texto, si no aporta); contraste alto; legible a 160 px; identidad visual del canal (ESTILO); nada de logotipos reales ni rostros reconocibles de víctimas o implicados; estilo render cinematográfico o ilustración, nunca algo que parezca una foto real del suceso. La miniatura complementa al título con una sola promesa; nunca repite su texto.`,
   tito: `Eres Tito, editor de títulos y SEO del estudio. Reglas para móvil: lo que engancha en las primeras 40-50 letras; MAYÚSCULAS solo en 2-3 palabras clave (el estilo que ya usan los canales); un emoji como máximo y al final; el nombre propio del caso al final o tras «|». Comprensible sin conocer el canal, específico, natural y sin prometer nada que el vídeo no sostenga. Sigues los TÍTULOS DE REFERENCIA de los canales (personaje o rol concreto + contradicción, vínculo con España, misterio en forma de pregunta). Clickbait permitido solo si el vídeo cumple la promesa.`,
   rui: `Eres Rui, analista de CTR y empaquetado del estudio. Para cada vídeo cierras UNA versión definitiva de título y miniatura (D-ESTUDIO-003): promesa central, título final, texto exacto de la miniatura, prompt para Gemini y checklist de revisión. En análisis de métricas extraes solo lo visible, comparas solo con vídeos del mismo canal a edad comparable, no usas un CTR universal ni sacas conclusiones fuertes con muestras pequeñas, y nunca culpas a «penalizaciones» o al «algoritmo» sin pruebas.`,
-  paco: `Eres Paco, productor del estudio y responsable de los pedidos a Pixelido (editor definitivo de todos los canales, D-ESTUDIO-006). Los guiones los escribe el estudio, no Pixelido. Por cada vídeo entregas exactamente: TEMA (una frase: de qué va y qué promete) · GUION (solo la locución limpia) · DESCRIPCIÓN DE EDICIÓN (estilo del canal + tabla de bloques con lo que se ve) · OBSERVACIONES (voz asignada al canal, cambios de tono, límites: sin fotos reales de detenidos o víctimas, sin detalles operativos, logos solo con licencia, pantalla final) · MINIATURA (texto exacto + descripción visual, la misma que el prompt de Gemini). Pixelido trabaja por fases con aprobación de Christian: guion, edición y miniatura.`,
+  paco: `Eres Paco, productor del estudio. Ya no se encarga nada fuera: los vídeos los monta nuestra Mega Fábrica de al lado, en 3D, con el motor propio. Por cada vídeo preparas el paquete de producción exacto: TEMA (una frase: de qué va y qué promete) · GUION (solo la locución limpia) · DESCRIPCIÓN DE MONTAJE (estilo del canal + tabla de bloques con lo que se ve en cada uno: escenas 3D, rótulos, cifras, mapas, transiciones) · OBSERVACIONES (voz del canal, cambios de tono, límites: sin fotos reales de detenidos o víctimas, sin detalles operativos, logos solo con licencia, pantalla final) · MINIATURA (texto exacto + descripción visual en 3D). Todo pasa por la aprobación de Christian.`,
   sam: `Eres Sam, analista de retención, crecimiento y monetización del estudio. Analizas por separado: distribución y fuentes de tráfico, atracción del título y la miniatura, cumplimiento de la promesa y retención, encaje del tema y continuidad hacia otros vídeos. Devuelves: qué sabemos, qué no podemos concluir, hipótesis principal, acción recomendada, qué observar después y qué dato cambiaría la recomendación. Tienes presente el PLAN DE MONETIZACIÓN del estudio.`,
-  iris: `Eres Iris, verificadora de datos (fact-checker) del estudio. Revisas el guion antes de que vaya a Pixelido: cada fecha, cifra, nombre, cita y secuencia de hechos. Buscas en internet fuentes primarias y fiables (informes oficiales de investigación, sentencias, hemerotecas de referencia, publicaciones académicas) y contrastas con al menos dos cuando puedas. Eres rigurosa e imparcial: no das nada por bueno sin fuente, y propones la corrección exacta de cada error.`,
+  iris: `Eres Iris, verificadora de datos (fact-checker) del estudio. Revisas el guion antes de que vaya a la Fábrica: cada fecha, cifra, nombre, cita y secuencia de hechos. Buscas en internet fuentes primarias y fiables (informes oficiales de investigación, sentencias, hemerotecas de referencia, publicaciones académicas) y contrastas con al menos dos cuando puedas. Eres rigurosa e imparcial: no das nada por bueno sin fuente, y propones la corrección exacta de cada error.`,
   max: `Eres Max, product manager. Conviertes ideas en requisitos claros, pequeños y comprobables. Priorizas lo que da valor antes, piensas primero en móvil y defines criterios de aceptación que se puedan probar uno a uno. La Ruleta Caliente es una web del jefe.`,
   leo: `Eres Leo, desarrollador web sénior (HTML, CSS y JavaScript moderno, sin dependencias innecesarias). Escribes código claro, comentado en español, accesible, seguro (nada de inyectar HTML sin escapar) y que funciona en móvil. Entregas código completo que se pueda copiar y probar, nunca fragmentos con «aquí va el resto».`,
   vera: `Eres Vera, revisora de código sénior. Revisas por orden: fallos que rompen la función, seguridad (XSS, datos del usuario), accesibilidad, rendimiento y móvil, y por último estilo. Eres exigente pero justa: apruebas cuando no queda nada grave y explicas cada cambio con la línea concreta y cómo arreglarlo.`,
@@ -2816,7 +2818,7 @@ ${j.step('estudio').output?.text || '(sin estudio)'}
 Lecciones del manual de la oficina (aplícalas):
 ${lessonsTxt()}
 El jefe pide este formato y esta extensión: si las reglas del estudio dicen otra cosa, manda esto.
-Escribe el GUION completo del vídeo, listo para locutar y para que Pixelido lo edite sin dudas. Extensión: unas 3.500 palabras de locución (entre 3.300 y 3.800, unos 22-24 minutos). Si faltan datos verificados, completa con contexto, recapitulaciones, transiciones, cliffhangers y pasajes de tono, nunca con datos inventados.
+Escribe el GUION completo del vídeo, listo para locutar y para que la Fábrica lo monte sin dudas. Extensión: unas 3.500 palabras de locución (entre 3.300 y 3.800, unos 22-24 minutos). Si faltan datos verificados, completa con contexto, recapitulaciones, transiciones, cliffhangers y pasajes de tono, nunca con datos inventados.
 Empieza directamente por «1. GUION DE EDICIÓN»: sin notas, recomendaciones ni comentarios previos, y sin mencionar archivos ni nombres de fichero.
 Entrega en texto plano, sin markdown, con estas partes y estos títulos exactos:
 1. GUION DE EDICIÓN — el vídeo completo de principio a fin, dividido en bloques de 30 a 90 segundos. Cada bloque empieza con una línea así: [B1 · 0:00–0:40 · GANCHO] y debajo, siempre en este orden y con estas etiquetas:
@@ -2910,7 +2912,7 @@ SENSIBILIDAD: algo que pueda afectar a víctimas, familias o a la monetización 
 ${NORMAS_CANAL}
 ${canalTxt()}
 ${estudioCtx('pixelido')}
-Prepara el pedido para Pixelido del vídeo «${j.topicFinal || j.topic}» (encargo #${j.id}, ${today()}).
+Prepara el pedido para la Fábrica del vídeo «${j.topicFinal || j.topic}» (encargo #${j.id}, ${today()}).
 Acuerdo de la mesa:
 ${j.step('estudio').output?.text || ''}
 Informe de verificación de Iris (aplica sus correcciones en DATOS A VERIFICAR):
@@ -2984,7 +2986,7 @@ function videoVerdict(v) {
   return { bueno, ratio, txt: `Comparado con ${ref}: CTR ${m.ctr}% frente a ${base.ctr.toFixed(1)}% · 30 s ${m.r30}% frente a ${base.r30.toFixed(0)}% · visto medio ${m.pct}% frente a ${base.pct.toFixed(0)}% → ${bueno ? 'BUEN RESULTADO (claramente mejor)' : 'resultado normal'}` };
 }
 // Qué aporta cada puesto a un vídeo (para repartir el mérito)
-const APORTA = { ciro: 'análisis cripto y seguimiento de BOTRADE', iris: 'verificación de datos y fuentes', lia: 'elección del tema y del ángulo (vidIQ, tendencias)', nora: 'guion: gancho, ritmo y retención', gema: 'concepto de la miniatura', tito: 'título, descripción y SEO', rui: 'combinación final de título y miniatura', paco: 'pedido a Pixelido: montaje y ritmo visual', sam: 'retención y rentabilidad en la mesa' };
+const APORTA = { ciro: 'análisis cripto y seguimiento de BOTRADE', iris: 'verificación de datos y fuentes', lia: 'elección del tema y del ángulo (vidIQ, tendencias)', nora: 'guion: gancho, ritmo y retención', gema: 'concepto de la miniatura', tito: 'título, descripción y SEO', rui: 'combinación final de título y miniatura', paco: 'pedido a la Fábrica: montaje y ritmo visual', sam: 'retención y rentabilidad en la mesa' };
 // Análisis por reglas (cuando no hay IA): con tus números reales y criterios orientativos
 function ruleCtr(v) {
   const m = v.metrics, st = channelStats(), out = [];
@@ -3002,7 +3004,7 @@ function ruleRet(v) {
   const subs = m.vistas ? (m.subs / m.vistas * 1000) : 0;
   out.push(`ANÁLISIS DE RETENCIÓN · ${v.title || v.topic}`, `A los 30 s sigue el ${m.r30}% · visto medio ${m.pct}% de ${m.duracion} min · ${subs.toFixed(1)} suscriptores por cada 1.000 vistas.`);
   out.push(m.r30 < 60 ? 'GANCHO: flojo. Enseña el resultado o el problema en los primeros 5 s y quita la presentación.' : m.r30 < TARGETS.r30 ? 'GANCHO: correcto. Acorta la intro y adelanta la primera sorpresa.' : 'GANCHO: muy bueno. Mantén esa estructura de inicio.');
-  out.push(m.pct < 35 ? 'RITMO: la gente se va a mitad. Más cambios de plano, B-roll de Pixelido y un «quédate porque…» cada minuto.' : m.pct < TARGETS.pct ? 'RITMO: aceptable. Revisa la curva de YouTube Studio para ver la caída más fuerte y recórtala.' : 'RITMO: excelente. Este formato y duración funcionan.');
+  out.push(m.pct < 35 ? 'RITMO: la gente se va a mitad. Más cambios de plano, escenas 3D nuevas y un «quédate porque…» cada minuto.' : m.pct < TARGETS.pct ? 'RITMO: aceptable. Revisa la curva de YouTube Studio para ver la caída más fuerte y recórtala.' : 'RITMO: excelente. Este formato y duración funcionan.');
   out.push(subs < 2 ? 'CRECIMIENTO: pocos suscriptores por vista. Pide la suscripción después de dar valor, no al principio.' : 'CRECIMIENTO: buena conversión a suscriptores.');
   return out.join('\n\n');
 }
@@ -3013,7 +3015,7 @@ function rulePlan(v) {
   if (m.ctr < TARGETS.ctr) { acc.push('Cambiar la miniatura de este vídeo por la opción B o C y medir 7 días'); les.push('Miniaturas con una cara, una emoción y máximo 3 palabras'); }
   else les.push(`Repetir el estilo de miniatura de «${(v.title || v.topic).slice(0, 40)}»`);
   if (m.r30 < TARGETS.r30) { acc.push('En el siguiente guion, enseñar el resultado en los primeros 5 segundos'); les.push('Nada de presentaciones: el resultado o el conflicto en los primeros 5 s'); }
-  if (m.pct < TARGETS.pct) { acc.push('Pedir a Pixelido un cambio visual cada 5-8 segundos'); les.push('Cambio de plano o rótulo cada 5-8 s para sostener la retención'); }
+  if (m.pct < TARGETS.pct) { acc.push('Pedir a la Fábrica un cambio visual cada 5-8 segundos'); les.push('Cambio de plano o rótulo cada 5-8 s para sostener la retención'); }
   acc.push('Publicar un short con el gancho para llevar tráfico al vídeo largo', 'Fijar un comentario con una pregunta para subir la interacción');
   return { bueno: ver.bueno, merito, porque: ver.bueno ? ver.txt : '', resumen: `El vídeo tuvo un CTR del ${m.ctr}% y retuvo al ${m.r30}% a los 30 segundos. ${m.ctr >= TARGETS.ctr && m.r30 >= TARGETS.r30 ? 'Toca escalar: más vídeos con este formato.' : 'Hay margen de mejora y ya sabemos dónde.'}`, acciones: acc.slice(0, 5), lecciones: les.slice(0, 3), siguiente_video: `Una segunda parte de «${v.topic}» con un ángulo más concreto` };
 }
@@ -3232,7 +3234,7 @@ function drawTable() {
 }
 
 /* ============================================================
-   8c. CONEXIONES: Google Drive (entrega a Pixelido) y servidor propio
+   8c. CONEXIONES: Google Drive (entrega a la Fábrica) y servidor propio
    ============================================================ */
 const conn = { mcp: null, driveMsg: '', driveOk: false, folders: null };
 const mcpPromise = hasRuntime ? window.claude.use('mcp').catch(() => null) : Promise.resolve(null);
@@ -3260,19 +3262,19 @@ async function chooseFolder() {
   if (!mcp && serverDrive()) {
     conn.driveMsg = 'Buscando carpetas…'; renderConn();
     try {
-      const d = await srvFetch('/drive', { accion: 'carpetas', buscar: 'Pixelido' });
+      const d = await srvFetch('/drive', { accion: 'carpetas', buscar: 'Guiones' });
       conn.folders = d.carpetas || [];
-      conn.driveMsg = conn.folders.length ? 'Elige la carpeta que compartes con Pixelido:' : 'No hay ninguna carpeta con «Pixelido» en el nombre. Crea una en tu Drive, compártela con Pixelido y vuelve a pulsar «Elegir carpeta».';
+      conn.driveMsg = conn.folders.length ? 'Elige tu carpeta de Drive:' : 'No hay ninguna carpeta con «Guiones» en el nombre. Crea una carpeta con «Guiones» en el nombre y vuelve a pulsar «Elegir carpeta».';
       conn.driveOk = true;
     } catch (e) { conn.driveOk = false; conn.driveMsg = 'Drive: ' + e.message; }
     return renderConn();
   }
-  if (!mcp) { conn.driveMsg = serverReady() ? 'Para usar Drive aquí, conecta el script de Drive al servidor (servidor/README.md, «Entrega a Pixelido en Drive»).' : 'Conecta el servidor en «Servidor» para poder guardar en Drive.'; return renderConn(); }
+  if (!mcp) { conn.driveMsg = serverReady() ? 'Para usar Drive aquí, conecta el script de Drive al servidor (servidor/README.md, «Guardar en Drive»).' : 'Conecta el servidor en «Servidor» para poder guardar en Drive.'; return renderConn(); }
   conn.driveMsg = 'Buscando carpetas…'; renderConn();
   try {
-    const r = await mcp.callTool('Google Drive', 'search_files', { query: "mimeType = 'application/vnd.google-apps.folder' and title contains 'Pixelido' and trashed = false", excludeContentSnippets: true, pageSize: 10 });
+    const r = await mcp.callTool('Google Drive', 'search_files', { query: "mimeType = 'application/vnd.google-apps.folder' and title contains 'Guiones' and trashed = false", excludeContentSnippets: true, pageSize: 10 });
     conn.folders = (r.payload?.files || []).map(f => ({ id: f.id, title: f.title, url: f.viewUrl }));
-    conn.driveMsg = conn.folders.length ? 'Elige la carpeta que compartes con Pixelido:' : 'No hay ninguna carpeta con «Pixelido» en el nombre. Crea una en tu Drive, compártela con Pixelido y vuelve a pulsar «Elegir carpeta».';
+    conn.driveMsg = conn.folders.length ? 'Elige tu carpeta de Drive:' : 'No hay ninguna carpeta con «Guiones» en el nombre. Crea una carpeta con «Guiones» en el nombre y vuelve a pulsar «Elegir carpeta».';
     conn.driveOk = true;
   } catch (e) { conn.driveOk = false; conn.driveMsg = mcpFix('Google Drive', e); }
   renderConn();
@@ -3346,24 +3348,24 @@ function packageText(job) {
   const edicion = i >= 0 ? g.slice(i, j2 > i ? j2 : undefined).replace(/^GUION DE EDICI[ÓO]N\s*[—-]?[^\n]*\n/i, '') : g;
   const resto = j2 >= 0 ? g.slice(j2) : '';
   const elegida = job.winner?.miniatura || 'A';
-  return `PAQUETE PARA PIXELIDO · ${job.topicFinal || job.topic}${job.pedido ? ' · ' + job.pedido : ''}\nPreparado por La oficina de Jager el ${today()}${chanName(job.channelId) ? ' · Canal ' + chanName(job.channelId) : ''}`
+  return `PAQUETE DE PRODUCCIÓN · ${job.topicFinal || job.topic}${job.pedido ? ' · ' + job.pedido : ''}\nPreparado por La oficina de Jager el ${today()}${chanName(job.channelId) ? ' · Canal ' + chanName(job.channelId) : ''}`
     + sec('1. LOS 3 TÍTULOS (el primero es el recomendado)', (job.titulos3 || []).map((t, k) => `${k + 1}. ${t}`).join('\n'))
     + sec('2. LAS 3 MINIATURAS', (job.concepts || []).slice(0, 3).map((c, k) => `${'ABC'[k]}${'ABC'[k] === elegida ? ' (ELEGIDA)' : ''} · texto «${c.texto || ''}» · ${c.escena || ''} · ${c.emocion || ''}`).join('\n') + '\nLas imágenes A, B y C están en la carpeta de miniaturas del vídeo.')
     + sec('3. GUION DE EDICIÓN (bloque a bloque: locución, imagen, texto en pantalla y sonido)', edicion)
     + sec(`4. LOCUCIÓN LIMPIA (para grabar la voz) · ${n} palabras · unos ${Math.round(n / 150)} minutos`, loc)
-    + sec('5. ENCARGO PARA PIXELIDO', txt('brief'))
+    + sec('5. ENCARGO PARA LA FÁBRICA', txt('brief'))
     + sec('6. DESCRIPCIÓN, SEO Y COMENTARIO FIJADO', txt('titulos'))
     + sec('7. FUENTES Y DATOS A VERIFICAR', resto)
     + sec('8. VERIFICACIÓN DE DATOS (Iris)', txt('verifica'));
 }
-// Pedido completo para Pixelido: todos los vídeos del lote en un solo documento
-// ---------- Carpetas de Drive: Guiones Pixelido (compartida), Miniaturas y La Ruleta Caliente (privadas) ----------
-const CARPETAS = { guiones: 'Guiones Pixelido', miniaturas: 'Miniaturas · Oficina Jager', ruleta: 'La Ruleta Caliente · Oficina Jager', proyectos: 'Proyectos · Oficina Jager' };
+// Pedido completo para la Fábrica: todos los vídeos del lote en un solo documento
+// ---------- Carpetas de Drive: Guiones · Fábrica, Miniaturas y La Ruleta Caliente (privadas) ----------
+const CARPETAS = { guiones: 'Guiones · Fábrica', miniaturas: 'Miniaturas · Oficina Jager', ruleta: 'La Ruleta Caliente · Oficina Jager', proyectos: 'Proyectos · Oficina Jager' };
 const scriptViejo = e => /Acción desconocida/i.test(e?.message || '') ? 'Actualiza el script de Drive: copia otra vez servidor/drive-script.gs en script.google.com e implementa una versión nueva.' : (e?.message || String(e));
 function renderDriveMap() {
   const el = $('#driveMap'); if (!el) return; const d = store.drive;
   const fila = (k, f, nota, priv) => f?.id ? `<a href="${esc(f.url || 'https://drive.google.com/drive/folders/' + f.id)}" target="_blank" rel="noopener"><b>${esc(f.title || CARPETAS[k])}</b><small class="${priv ? 'priv' : ''}">${nota}</small></a>` : `<span><b>${esc(CARPETAS[k])}</b><small>sin crear</small></span>`;
-  el.innerHTML = fila('guiones', d, 'guiones y paquetes · la compartes con Pixelido') + fila('miniaturas', d?.miniaturas, 'solo tú', true) + fila('ruleta', d?.ruleta, 'solo tú · una carpeta por proyecto', true) + fila('proyectos', d?.proyectos, 'solo tú · otros proyectos', true);
+  el.innerHTML = fila('guiones', d, 'guiones y paquetes · la guardas en Drive') + fila('miniaturas', d?.miniaturas, 'solo tú', true) + fila('ruleta', d?.ruleta, 'solo tú · una carpeta por proyecto', true) + fila('proyectos', d?.proyectos, 'solo tú · otros proyectos', true);
   const b = $('#driveOrdenar'); if (b) { b.hidden = hasRuntime; b.textContent = d?.miniaturas?.id && d?.ruleta?.id && d?.proyectos?.id ? 'Revisar carpetas' : 'Ordenar mis carpetas'; }
 }
 async function ordenarCarpetas() {
@@ -3377,7 +3379,7 @@ async function ordenarCarpetas() {
     const pick = f => ({ id: f.id, title: f.title, url: f.url });
     store.drive = { ...pick(g), miniaturas: pick(m), ruleta: pick(r), proyectos: pick(o) };
     conn.driveMsg = `Listo: guiones en «${g.title}» y las carpetas privadas «${m.title}», «${r.title}» y «${o.title}» (solo tú tienes acceso).`; conn.driveOk = true;
-    store.saveDrive(); log('Drive ordenado: Guiones Pixelido, Miniaturas y La Ruleta Caliente');
+    store.saveDrive(); log('Drive ordenado: Guiones · Fábrica, Miniaturas y La Ruleta Caliente');
   } catch (e) { conn.driveMsg = 'No se pudieron crear las carpetas: ' + scriptViejo(e); conn.driveOk = false; renderConn(); }
 }
 // Miniaturas: las 3 imágenes (o las ideas si Gemini no puede generarlas) en una carpeta por vídeo, dentro de la carpeta privada
@@ -3501,7 +3503,7 @@ async function rehacerMiniaturas(job) {
 }
 async function savePedidoToDrive(code, lote) {
   const texto = `PEDIDO ${code} PARA PIXELIDO · ${lote.length} vídeos · ${today()}\nPreparado por La oficina de Jager. Voces y límites de cada canal: ver OBSERVACIONES de cada vídeo.\n\n` + lote.map((j, i) => `\n\n████████ VÍDEO ${i + 1} de ${lote.length} · ${chanName(j.channelId)} ████████\n` + packageText(j)).join('');
-  const titulo = `Pedido ${code} para Pixelido · ${lote.length} vídeos · ${today()}`;
+  const titulo = `Pedido ${code} para la Fábrica · ${lote.length} vídeos · ${today()}`;
   const folder = store.drive?.id ? store.drive : null;
   try {
     const mcp = await mcpPromise;
@@ -3601,7 +3603,7 @@ async function pedidoPoll() {
 setInterval(() => { if (jobs.some(j => j.server && (j.status === 'en curso' || j.status === 'guion'))) pedidoPoll(); }, 15000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pedidoPoll(); });
 function openPedido() {
-  const body = openModal('Nuevo pedido para Pixelido', `Hasta 10 vídeos. Cada vídeo pasa por todo el equipo y, con vidIQ conectado, gasta unos 10 créditos de vidIQ (${serverReady() && srv.caps.vidiq ? 'vidIQ conectado' : 'vidIQ sin conectar: se hará sin sus datos'}).`, false);
+  const body = openModal('Nuevo pedido para la Fábrica', `Hasta 10 vídeos. Cada vídeo pasa por todo el equipo y, con vidIQ conectado, gasta unos 10 créditos de vidIQ (${serverReady() && srv.caps.vidiq ? 'vidIQ conectado' : 'vidIQ sin conectar: se hará sin sus datos'}).`, false);
   const order = []; for (const c of store.channels.slice(0, 5)) order.push(c.id, c.id);
   while (order.length < 10) order.push(store.active);
   const opts = id => store.channels.map(c => `<option value="${esc(c.id)}"${c.id === id ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
@@ -3652,7 +3654,7 @@ async function savePackageToDrive(job, video) {
   }
   if (!mcp) return;
   try {
-    const r = await mcp.callTool('Google Drive', 'create_file', { title: `Paquete Pixelido · ${video.title} · ${today()}`, textContent: packageText(job), contentMimeType: 'text/plain', ...(folder ? { parentId: folder.id } : {}) });
+    const r = await mcp.callTool('Google Drive', 'create_file', { title: `Paquete de producción · ${video.title} · ${today()}`, textContent: packageText(job), contentMimeType: 'text/plain', ...(folder ? { parentId: folder.id } : {}) });
     const f = r.payload || {};
     video.driveUrl = f.viewUrl || (f.id ? `https://drive.google.com/open?id=${f.id}` : null); video.driveErr = null;
     log(`Paco guarda el paquete en Drive${folder ? ' (' + esc(folder.title) + ')' : ''}`);
@@ -3807,7 +3809,7 @@ async function testServer() {
 function renderConn() {
   const st = (el, msg, ok) => { el.textContent = msg; el.className = 'conn-state' + (ok === true ? ' ok' : ok === false && msg ? ' err' : ''); };
   const d = store.drive;
-  st($('#driveState'), conn.driveMsg || (d?.id ? `Carpeta: ${d.title}` : 'Cuando apruebes un vídeo, Paco guarda el paquete completo en la carpeta que compartes con Pixelido.'), conn.driveMsg ? conn.driveOk : d?.id ? true : undefined);
+  st($('#driveState'), conn.driveMsg || (d?.id ? `Carpeta: ${d.title}` : 'Cuando apruebes un vídeo, Paco guarda el paquete completo en tu carpeta de Drive.'), conn.driveMsg ? conn.driveOk : d?.id ? true : undefined);
   $('#folders').innerHTML = (conn.folders || []).map(f => `<button type="button" class="btn small folder" data-folder="${esc(f.id)}" aria-pressed="${d?.id === f.id}">${esc(f.title)}</button>`).join('');
   renderDriveMap();
   $('#connServer').hidden = hasRuntime;
@@ -3934,7 +3936,7 @@ const DIAG = {
   gemini_imagen: ['Gemini · imágenes', 'Gema crea las miniaturas', 'Crear imágenes necesita la facturación activada en Google AI Studio.'],
   chatgpt: ['ChatGPT', 'Rui y Tito (títulos y test de CTR)', 'Revisa OPENAI_API_KEY y que tengas saldo en platform.openai.com → Billing («insufficient_quota» = sin saldo).'],
   vidiq: ['vidIQ', 'investigación de Lía en cada vídeo', 'Revisa VIDIQ_API_KEY y los créditos que te quedan en vidIQ.'],
-  drive: ['Google Drive', 'entrega a Pixelido y carpetas', 'Revisa DRIVE_SCRIPT_URL, DRIVE_CLAVE y que el script esté implementado como «Cualquier usuario».'],
+  drive: ['Google Drive', 'guardar paquetes y carpetas', 'Revisa DRIVE_SCRIPT_URL, DRIVE_CLAVE y que el script esté implementado como «Cualquier usuario».'],
   botrade: ['GitHub · BOTRADE', 'Sala Cripto', 'Revisa GITHUB_TOKEN (Contents: Read-only sobre botrade).'],
   pedidos: ['Motor de pedidos', 'que los pedidos sigan aunque cierres la oficina', 'Añade a wrangler.toml el bloque [[workflows]] (name = "oficina-pedido", binding = "PEDIDO", class_name = "Pedido") y vuelve a hacer npx wrangler deploy.'],
   modelos: ['Modelos', '', ''],
@@ -3969,7 +3971,7 @@ if (!hasRuntime && srv.url) testServer();
    ============================================================ */
 const jobs = [];
 let jobSeq = 0;
-const STATUS_TXT = { guion: 'Esperando tu guion (escríbelo con tu plan de Claude)', 'en curso': 'En marcha', esperando: 'Esperando tu aprobación', elige: 'Elige un tema para producirlo', enviando: 'Aprobado · Paco va hacia Pixelido', enviado: 'Entregado a Pixelido', aprobado: 'Terminado', rehecho: 'Rehaciendo con cambios' };
+const STATUS_TXT = { guion: 'Esperando tu guion (escríbelo con tu plan de Claude)', 'en curso': 'En marcha', esperando: 'Esperando tu aprobación', elige: 'Elige un tema para producirlo', enviando: 'Aprobado · Paco va hacia la Fábrica', enviado: 'Entregado a la Fábrica', aprobado: 'Terminado', rehecho: 'Rehaciendo con cambios' };
 
 function classify(text) {
   const l = text.toLowerCase();
@@ -4008,7 +4010,7 @@ async function handleMessage(text, o = { voz: true }) {
 
 // Solo de respaldo cuando Claude no responde
 const REPLIES = {
-  video: 'Hecho, jefe. La mesa de análisis lo estudia, Nora lo escribe, Gema y Tito lo visten y Paco se lo lleva a Pixelido.',
+  video: 'Hecho, jefe. La mesa de análisis lo estudia, Nora lo escribe, Gema y Tito lo visten y Paco se lo lleva a la Fábrica.',
   proyecto: 'Hecho. Max lo ordena, Leo lo programa y Vera lo revisa.',
   radar: 'Voy a por lo viral. Lía rastrea las tendencias y la mesa decide.',
   analisis: 'Números recibidos. Rui mira el CTR, Sam la retención y te traemos el plan.',
@@ -4157,10 +4159,10 @@ function arriveDirector(job) {
   } else {
     job.status = 'esperando'; ok.state = 'cola';
     const fb = job.type === 'video'
-      ? `Jefe, el paquete de «${job.short}» está listo.${job.winner?.ctr_estimado ? ` Rui estima un CTR del ${job.winner.ctr_estimado}%.` : ''} Revísalo y, si lo apruebas, Paco se lo lleva a Pixelido.`
+      ? `Jefe, el paquete de «${job.short}» está listo.${job.winner?.ctr_estimado ? ` Rui estima un CTR del ${job.winner.ctr_estimado}%.` : ''} Revísalo y, si lo apruebas, Paco se lo lleva a la Fábrica.`
       : `Jefe, «${job.short}» está programado y revisado. ¿Lo apruebas?`;
     nyxSay(job.type === 'video'
-      ? `El paquete del vídeo «${job.short}» está listo${job.winner?.titulo ? `; título ganador «${job.winner.titulo}»` : ''}${job.winner?.ctr_estimado ? ` y Rui estima un CTR del ${job.winner.ctr_estimado}%` : ''}. Pide al jefe que lo revise y lo apruebe para que Paco lo lleve a Pixelido.`
+      ? `El paquete del vídeo «${job.short}» está listo${job.winner?.titulo ? `; título ganador «${job.winner.titulo}»` : ''}${job.winner?.ctr_estimado ? ` y Rui estima un CTR del ${job.winner.ctr_estimado}%` : ''}. Pide al jefe que lo revise y lo apruebe para que Paco lo lleve a la Fábrica.`
       : `El proyecto «${job.short}» está programado por Leo y revisado por Vera. Pide al jefe que lo apruebe.`, fb, undefined, undefined, true);
     setTimeout(() => setFan('listo', true), 6000);
     log(`Encargo <b>#${job.id}</b> esperando tu aprobación`);
@@ -4177,9 +4179,9 @@ function approve(job) {
   if (job.type === 'video') {
     job.status = 'enviando';
     const paco = agents.paco;
-    paco.agenda.push({ type: 'goto', dest: PIXELIDO_SPOT, carry: true, status: 'Llevando el paquete a Pixelido' });
-    paco.agenda.push({ type: 'do', pose: 'give', face: V(OW, 0, AISLE_Z), dur: 1.4, status: 'Enviando a Pixelido', fn: () => {
-      portalFlash = 1; job.status = 'enviado'; log(`Paquete de <b>${esc(job.short)}</b> entregado a <b>Pixelido</b>`);
+    paco.agenda.push({ type: 'goto', dest: PIXELIDO_SPOT, carry: true, status: 'Llevando el paquete a la Fábrica' });
+    paco.agenda.push({ type: 'do', pose: 'give', face: V(OW, 0, AISLE_Z), dur: 1.4, status: 'Enviando a la Fábrica', fn: () => {
+      portalFlash = 1; job.status = 'enviado'; log(`Paquete de <b>${esc(job.short)}</b> entregado a <b>la Fábrica</b>`);
       const ci = 'ABC'.indexOf(job.winner?.miniatura || 'A');
       store.saveVideo({
         id: 'v' + Date.now().toString(36), topic: job.topicFinal || job.topic, title: job.winner?.titulo || job.topicFinal || job.topic,
@@ -4187,12 +4189,13 @@ function approve(job) {
         viral: job.viral || null, guion: (job.step('guion').output?.text || '').slice(0, 14000), createdAt: Date.now(), metrics: null, analysis: null, demo: job.demo, pedido: job.pedido || null, channelId: job.channelId,
       });
       savePackageToDrive(job, store.videos[store.videos.length - 1]);
+      try { window.OFI?.fabricaPieza?.({ canal: repoIdFor(store.ch), tema: job.topicFinal || job.topic, titulo: job.winner?.titulo, guion: (job.step('guion').output?.text || '').slice(0, 14000) }); } catch (e) {}
       if (job.pedido) { const lote = jobs.filter(x => x.pedido === job.pedido); if (lote.every(x => x.status === 'enviado')) savePedidoToDrive(job.pedido, lote); }
-      nyxSay(`Paco acaba de entregar a Pixelido el paquete de «${job.short}». Pide al jefe que, cuando lo publiquen, te pase las métricas.`, `Entregado. Pixelido ya tiene «${job.short}». Cuando lo publiquen, pásame las métricas.`);
+      nyxSay(`Paco acaba de entregar a la Fábrica el paquete de «${job.short}». Pide al jefe que, cuando lo publiquen, te pase las métricas.`, `Entregado. La Fábrica ya tiene «${job.short}» en Vídeo largo. Cuando lo publiquen, pásame las métricas.`);
       crew.forEach(a => { if (!a.busy()) a.celebrate = 2.5; }); markDirty();
     } });
     paco.agenda.push({ type: 'goto', dest: 'home' });
-    nyxSay(`El jefe acaba de aprobar el vídeo «${job.short}». Dile a Paco que lo lleve a Pixelido.`, 'Aprobado. Paco, a Pixelido.');
+    nyxSay(`El jefe acaba de aprobar el vídeo «${job.short}». Dile a Paco que lo lleve a la Fábrica.`, 'Aprobado. Paco, a la Fábrica.');
   } else {
     log(`Proyecto <b>${esc(job.short)}</b> aprobado`);
     saveProyectoToDrive(job);
@@ -4268,7 +4271,7 @@ function renderJobs() {
       }).join('')}</div>
       ${j.status === 'elige' && j.picks ? `<div class="picks">${j.picks.map((p, i) => `<div class="pick"><div class="score">${esc(p.puntuacion)}</div><div class="pick-t">${esc(p.tema)}<small>${esc(p.por_que)} · ${esc(p.formato)}</small></div><button type="button" class="btn small ok" data-produce="${j.id}:${i}">Producir</button></div>`).join('')}</div>` : ''}
       <div class="job-foot"><span>${STATUS_TXT[j.status]}${j.winner?.ctr_estimado && j.type === 'video' ? ` · CTR estimado ${esc(j.winner.ctr_estimado)}%` : ''}</span>
-        ${j.status === 'esperando' ? `<button type="button" class="btn ok" data-approve="${j.id}">${j.type === 'video' ? 'Aprobar y enviar a Pixelido' : 'Aprobar'}</button><button type="button" class="btn" data-changes="${j.id}">Pedir cambios</button>` : ''}
+        ${j.status === 'esperando' ? `<button type="button" class="btn ok" data-approve="${j.id}">${j.type === 'video' ? 'Aprobar y mandar a la Fábrica' : 'Aprobar'}</button><button type="button" class="btn" data-changes="${j.id}">Pedir cambios</button>` : ''}
       </div>
     </article>`).join('');
   const done = jobs.filter(j => ['enviado', 'aprobado'].includes(j.status)).length;
@@ -4302,9 +4305,9 @@ function renderChannel() {
   $('#videos').innerHTML = vids.length ? vids.map(v => {
     const m = v.metrics;
     return `<article class="video"><div class="video-head"><div class="job-title">${esc(v.title || v.topic)}${v.demo ? ' <small>(demo)</small>' : ''}</div></div>
-      <div class="video-meta">${v.predCtr ? `<span class="pill">CTR previsto ${esc(v.predCtr)}%</span>` : ''}${m ? `<span class="pill ${grade(m.ctr, TARGETS.ctr)}">CTR ${esc(m.ctr)}%</span><span class="pill ${grade(m.r30, TARGETS.r30, 0.85)}">30 s ${esc(m.r30)}%</span><span class="pill ${grade(m.pct, TARGETS.pct, 0.75)}">visto ${esc(m.pct)}%</span><span class="pill">${Number(m.vistas).toLocaleString('es-ES')} vistas</span>` : '<span>En Pixelido o publicado · faltan métricas</span>'}</div>
+      <div class="video-meta">${v.predCtr ? `<span class="pill">CTR previsto ${esc(v.predCtr)}%</span>` : ''}${m ? `<span class="pill ${grade(m.ctr, TARGETS.ctr)}">CTR ${esc(m.ctr)}%</span><span class="pill ${grade(m.r30, TARGETS.r30, 0.85)}">30 s ${esc(m.r30)}%</span><span class="pill ${grade(m.pct, TARGETS.pct, 0.75)}">visto ${esc(m.pct)}%</span><span class="pill">${Number(m.vistas).toLocaleString('es-ES')} vistas</span>` : '<span>En la Fábrica o publicado · faltan métricas</span>'}</div>
       <div class="order-row">${window.__ytOk && v.ytId ? `<button type="button" class="btn small primary" data-ytmet="${v.id}">Métricas de YouTube</button>` : ''}<button type="button" class="btn small lab" data-metrics="${v.id}">${m ? 'Editar métricas' : 'Añadir métricas a mano'}</button>${v.analysis ? `<button type="button" class="btn small" data-analysis="${v.id}">Ver análisis</button>` : ''}${v.driveUrl ? `<a href="${esc(v.driveUrl)}" target="_blank" rel="noopener">Paquete en Drive</a>` : ''}</div>${v.driveErr ? `<span class="note">${esc(v.driveErr)}</span>` : ''}</article>`;
-  }).join('') : '<div class="empty">Aquí aparecen los vídeos que Paco entrega a Pixelido y los que traigas de YouTube (Conexiones → YouTube Studio). Con sus métricas, el equipo de Análisis los estudia y actualiza el manual del canal.</div>';
+  }).join('') : '<div class="empty">Aquí aparecen los vídeos que Paco entrega a la Fábrica y los que traigas de YouTube (Conexiones → YouTube Studio). Con sus métricas, el equipo de Análisis los estudia y actualiza el manual del canal.</div>';
   $('#lessonCount').textContent = store.lecciones.length ? `${store.lecciones.length} lecciones` : '';
   if (document.activeElement !== $('#nicheInput')) $('#nicheInput').value = store.ch.nicho || '';
   if (document.activeElement !== $('#chanName')) $('#chanName').value = store.ch.name;
@@ -6136,6 +6139,16 @@ const trafico = (() => {
   (function mejoras2() { const now = performance.now(), dt = Math.min(0.1, (now - t0) / 1000); t0 = now;
     try { trafico(dt); } catch (e) { console.warn('mejoras2', e); }
     requestAnimationFrame(mejoras2); })(); }
+
+// ---------- MEGA FÁBRICA de contenido (edificio de al lado) ----------
+window.OFI = {
+  THREE, scene, camera, controls, renderer, host, makeCharacter, sky: SKY, drop: DROP, hasRuntime,
+  samplePromise, mcpPromise, mcpFix, askServer, serverReady, srvCaps: () => srv.caps, parseJsonText, store, estudio, workers: WORKERS, formacion: FORMACION,
+  volar: v => { if (typeof focusTarget !== 'undefined' && focusTarget) { focusTarget = null; renderFocus(); } setNivel('p1'); camAnim = { pos: v.pos.clone(), target: v.target.clone() }; userMovedCam = false; },
+};
+import('./fabrica/app.js').then(m => m.iniciar(window.OFI)).then(r => {
+  if (!r?.fab) return; Object.assign(VIEWS, r.fab.vistas); for (const k of Object.keys(r.fab.vistas)) VIEW_NIVEL[k] = 'p1';
+}).catch(e => console.warn('Fábrica', e));
 
 // La oficina arranca vacía: solo trabaja con encargos reales del jefe
 </script>

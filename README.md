@@ -3,16 +3,26 @@
 Empresa virtual en 3D donde trabajadores IA se reparten el trabajo de tus canales de YouTube y de tus proyectos (como la Ruleta Caliente):
 
 - **Nyx** (Claude) es la directora y la única que habla. Aparece en el ventilador holográfico con su avatar (`nyx.png`) como en una videollamada de hackers: nunca está quieta, gesticula (ladea la cabeza, se acerca, gira, asiente), parpadea y mueve la boca al ritmo de su voz, mientras la señal se llena de interferencias azules. No tiene frases fijas: todo lo que dice lo piensa Claude en el momento, responde a cualquier cosa que le preguntes y recuerda la conversación. Recibe las órdenes de Jager (el jefe) y reparte el trabajo. El resto del equipo trabaja en silencio.
-- **Sala Proyectos**: Max (ChatGPT) ordena la idea, Leo (Claude) programa y Vera (Claude) revisa el código. Si Vera pide cambios, se lo devuelve a Leo.
-- **Sala YouTube**: Nora (Claude) escribe el guion, Gema (Gemini) hace las miniaturas, Tito (ChatGPT) los títulos y el SEO, y Paco (Claude) monta el paquete y se lo lleva a **Pixelido**, la agencia que hace los visuales.
-- **Sala de Análisis**: Lía (Gemini, tendencias y viralidad), Rui (ChatGPT, CTR y empaquetado) y Sam (Claude, retención y rentabilidad). Se reúnen en la **mesa de debate**: cada uno propone desde su especialidad, se responden en una segunda ronda y votan el acuerdo más viral y rentable. Debaten el enfoque de cada vídeo, qué tema viral producir y el plan de mejora tras ver las métricas.
+- **Sala Proyectos**: Max (Claude) ordena la idea, Leo (Claude) programa y Vera (Claude) revisa el código. Si Vera pide cambios, se lo devuelve a Leo.
+- **Sala YouTube**: Nora (Claude) escribe el guion de los vídeos largos, Gema (Gemini, reserva) las miniaturas, Tito (ChatGPT, reserva) los títulos y el SEO, y Paco (Claude) prepara el paquete de producción y lo lleva por la pasarela a la **Mega Fábrica**, donde se monta el vídeo en 3D. Ya no se encarga nada fuera.
+- **Sala de Análisis**: Lía (Claude, tendencias y viralidad), Rui (Claude, CTR y empaquetado) y Sam (Claude, retención y rentabilidad). Se reúnen en la **mesa de debate**: cada uno propone desde su especialidad, se responden en una segunda ronda y votan el acuerdo más viral y rentable. Debaten el enfoque de cada vídeo, qué tema viral producir y el plan de mejora tras ver las métricas.
+
+## Mega Fábrica de contenido
+
+Rascacielos de al lado, unido a la oficina por una pasarela de cristal (botón **Fábrica** abajo o **⚡ Mega Fábrica**). Todo el equipo es Claude; solo Gema (Gemini) y Tito (ChatGPT) quedan de reserva.
+
+- **Secciones**: Reels (@elputochriis, solo con tus clips), TikTok (@elputojager), Shorts (Jaggerbomb) y Vídeo largo, con un puesto por canal (Jaggerbomb, Jager Aviación, Código Mafia, HistoriasProhibidas, Archivos Sagrados, Jager Explica). Cada destino y cada canal tiene sus propias instrucciones (`fabrica/canales.js` + la ficha del repositorio Estudio-youtube en `fabrica/fichas.json`) y tus notas, sin mezclar nada.
+- **Crear en un clic**: eliges destino → tema (o «Sorpréndeme»: temas virales buscados en internet) → voz (sin voz, la lees tú con el teleprompter, o subes un audio) → Claude escribe un guion de alta retención con bucle perfecto → el vídeo se fabrica en 3D en tu navegador (`fabrica/motor.js`), con música, efectos y transiciones distintas en cada pieza → título, texto del post y 3 miniaturas → descargar, subir a Drive y poner en el calendario.
+- **Miniaturas**: generador de 3 portadas 3D por título (opcionalmente con tu foto de fondo, que no sale de tu navegador).
+- **Calendario**, **Tareas** y **Chats**: hablas con cualquier empleado como en Claude; pueden crear tareas, empezar piezas y programarlas.
+- Claude funciona con tu plan de claude.ai (la oficina publicada en claude.ai). Los vídeos y miniaturas se hacen en tu navegador, sin créditos. Publicar en TikTok, Instagram y YouTube lo haces tú (o con vidIQ si tienes créditos).
 
 ## Ciclo de mejora
 
 1. Lía estudia el tema (o propone temas virales).
 2. Nora, Gema y Tito preparan guion, miniaturas y títulos usando el **manual del canal**.
 3. Rui estima el CTR de cada combinación y elige la ganadora.
-4. Tú apruebas y Paco entrega el paquete a Pixelido.
+4. Tú apruebas y Paco lleva el paquete a la Mega Fábrica (sección Vídeo largo del canal).
 5. Cuando el vídeo esté publicado, añades sus métricas de YouTube Studio.
 6. Rui y Sam las analizan, comparan lo previsto con lo real y añaden lecciones al manual, que el equipo aplica en los siguientes vídeos.
 
@@ -32,7 +42,7 @@ El ventilador no admite HDMI, así que no puede mostrar a Jager en directo. En *
 
 - Sin simulación: la oficina arranca vacía y solo trabaja con encargos reales. Sin IA conectada, Nyx no acepta encargos; si una IA falla, se avisa en lugar de inventar.
 - Nyx solo habla cuando el jefe le pregunta (por escrito o con el micro) o pulsa «Escuchar a Nyx». Los avisos de la oficina salen por escrito, sin gastar voz.
-- Cada puesto tiene su formación (constante `FORMACION` en `index.html`): estrategia de tendencias, guion documental con retención, miniaturas, títulos y SEO, test de CTR, encargo para Pixelido, retención y rentabilidad, y desarrollo web.
+- Cada puesto tiene su formación (constante `FORMACION` en `index.html`): estrategia de tendencias, guion documental con retención, miniaturas, títulos y SEO, test de CTR, paquete de producción para la Fábrica, retención y rentabilidad, y desarrollo web.
 
 ## Siguientes pasos
 
@@ -42,16 +52,16 @@ El ventilador no admite HDMI, así que no puede mostrar a Jager en directo. En *
 
 ## Conexiones
 
-- **Google Drive**: al aprobar un vídeo, Paco guarda el paquete completo (encargo, guion, títulos, test de CTR y acuerdo de la mesa) en la carpeta que compartes con Pixelido.
+- **Google Drive**: al aprobar un vídeo, Paco guarda el paquete completo (encargo, guion, títulos, test de CTR y acuerdo de la mesa) en tu carpeta de guiones en Drive.
 - **Servidor propio** (carpeta `servidor/`): con tus claves, Nyx piensa con Claude y habla con su voz real de ElevenLabs, Lía y Gema usan Gemini (con miniaturas reales) y Rui, Tito y Max usan ChatGPT. Ver `servidor/README.md`.
 
 Drive funciona en la versión publicada en claude.ai. El servidor propio solo funciona en la versión del repositorio abierta en tu ordenador.
 
 ## Biblioteca del estudio (repositorio Estudio-youtube)
 
-La oficina usa el repositorio [Estudio-youtube](https://github.com/christian69mp-ctrl/Estudio-youtube) como memoria de los 5 canales: identidad, estilo, estrategia, ideas, aprendizajes, decisiones, métricas, protocolos, temas cubiertos y cómo trabajar con Pixelido (voces por canal incluidas).
+La oficina usa el repositorio [Estudio-youtube](https://github.com/christian69mp-ctrl/Estudio-youtube) como memoria de los 5 canales: identidad, estilo, estrategia, ideas, aprendizajes, decisiones, métricas, protocolos, temas cubiertos y cómo trabajar con la Fábrica (voces por canal incluidas).
 
-- Cada trabajador recibe lo que necesita de la ficha del canal activo: Lía la estrategia, las ideas y los temas cubiertos; Nora la plantilla de guion largo y un guion de ejemplo del canal; Gema, Tito y Rui el protocolo de título y miniatura; Paco la ficha de Pixelido; Rui y Sam el protocolo de métricas y el plan de monetización; Nyx el estado del estudio.
+- Cada trabajador recibe lo que necesita de la ficha del canal activo: Lía la estrategia, las ideas y los temas cubiertos; Nora la plantilla de guion largo y un guion de ejemplo del canal; Gema, Tito y Rui el protocolo de título y miniatura; Paco la ficha de la Fábrica; Rui y Sam el protocolo de métricas y el plan de monetización; Nyx el estado del estudio.
 - Se lee en directo desde GitHub al abrir la oficina (se refresca cada hora o con «Actualizar desde GitHub»). Lo que cambies en Estudio-youtube lo usa la oficina en la siguiente lectura.
 - En el panel, **Ver ficha del canal** enseña la ficha y los proyectos de vídeo del canal elegido.
 

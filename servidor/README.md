@@ -67,9 +67,9 @@ npx wrangler deploy
 
 En **Conexiones → Servidor** saldrá «Sincronizado». Cada dispositivo envía sus cambios al momento y recoge los de los demás cada minuto y al volver a abrir la oficina.
 
-## Entrega a Pixelido en Drive
+## Guardar en Drive
 
-Con esto, cuando apruebas un vídeo, Paco guarda el paquete (guion, títulos, miniaturas y acuerdo de la mesa) en la carpeta de tu Drive que compartes con Pixelido. No hace falta ninguna clave de Google: usa un pequeño script en tu propia cuenta.
+Con esto, cuando apruebas un vídeo, Paco guarda el paquete (guion, títulos, miniaturas y acuerdo de la mesa) en la carpeta de tu Drive de guiones. No hace falta ninguna clave de Google: usa un pequeño script en tu propia cuenta.
 
 1. Entra en [script.google.com](https://script.google.com) con tu cuenta de Google y pulsa **Nuevo proyecto**.
 2. Borra lo que hay, pega todo el contenido de `servidor/drive-script.gs` y cambia `CAMBIA_ESTA_CLAVE` por una contraseña inventada.
@@ -84,15 +84,15 @@ npx wrangler secret put DRIVE_CLAVE        # la misma contraseña del paso 2
 npx wrangler deploy
 ```
 
-7. En la oficina, **Conexiones → Entrega a Pixelido → Elegir carpeta** y elige la carpeta con «Pixelido» en el nombre.
+7. En la oficina, **Conexiones → Guardar en Google Drive → Elegir carpeta** y elige la carpeta con «Guiones» en el nombre.
 
 ### Tres carpetas ordenadas
 
-En **Ajustes → Conexiones → Entrega a Pixelido**, pulsa **Ordenar mis carpetas**:
+En **Ajustes → Conexiones → Guardar en Google Drive**, pulsa **Ordenar mis carpetas**:
 
 | Carpeta | Qué guarda | Quién la ve |
 |---|---|---|
-| **Guiones Pixelido** (o la que hayas elegido) | Un archivo por vídeo con guion y paquete, en una subcarpeta por pedido (`Pedido PX-02`); los vídeos sueltos, en una por canal | Tú y Pixelido (compártela tú) |
+| **Guiones · Fábrica** (o la que hayas elegido) | Un archivo por vídeo con guion y paquete, en una subcarpeta por pedido (`Pedido PX-02`); los vídeos sueltos, en una por canal | Tú (compártela tú) |
 | **Miniaturas · Oficina Jager** | Una subcarpeta por vídeo con las miniaturas A, B y C de Gemini (y la elegida marcada) y sus ideas | **Solo tú** |
 | **La Ruleta Caliente · Oficina Jager** | Una carpeta por proyecto aprobado de la Ruleta: requisitos, cada archivo de código por separado y revisión | **Solo tú** |
 | **Proyectos · Oficina Jager** | Lo mismo para el resto de proyectos | **Solo tú** |
@@ -121,7 +121,7 @@ npx wrangler deploy
 
 ## vidIQ (investigación en cada pedido)
 
-En cada vídeo de un pedido, Lía hace 2 consultas a vidIQ (unos 10 créditos): palabras clave en España (volumen y competencia) y vídeos outlier en español sobre el tema. La mesa de análisis, Tito y Rui usan esos datos, y van en el paquete para Pixelido. Un pedido de 10 vídeos gasta unos 100 créditos (el plan gratuito da 150 al mes).
+En cada vídeo de un pedido, Lía hace 2 consultas a vidIQ (unos 10 créditos): palabras clave en España (volumen y competencia) y vídeos outlier en español sobre el tema. La mesa de análisis, Tito y Rui usan esos datos, y van en el paquete para la Fábrica. Un pedido de 10 vídeos gasta unos 100 créditos (el plan gratuito da 150 al mes).
 
 1. Crea una clave de API en vidiq.com/mcp (pestaña de un cliente como Cursor).
 2. Guárdala en el servidor: `npx wrangler secret put VIDIQ_API_KEY`
@@ -133,7 +133,7 @@ Nora escribe cada guion con Claude y la búsqueda web de Anthropic: investiga el
 
 ## Pedidos que siguen aunque cierres la oficina
 
-Con el motor de pedidos (Cloudflare Workflows, incluido en el plan gratuito), cada vídeo de un pedido trabaja en el servidor: vidIQ, mesa de análisis, guion con búsqueda web, miniaturas, títulos, test de CTR y pedido para Pixelido. Puedes cerrar la oficina o apagar el ordenador; al volver, verás lo que lleven hecho y los vídeos listos para aprobar.
+Con el motor de pedidos (Cloudflare Workflows, incluido en el plan gratuito), cada vídeo de un pedido trabaja en el servidor: vidIQ, mesa de análisis, guion con búsqueda web, miniaturas, títulos, test de CTR y pedido para la Fábrica. Puedes cerrar la oficina o apagar el ordenador; al volver, verás lo que lleven hecho y los vídeos listos para aprobar.
 
 Añade al final de tu `wrangler.toml`:
 

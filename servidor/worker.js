@@ -36,7 +36,7 @@ export default {
       return json(unido);
     }
     if (req.method !== 'POST') return json({ error: 'Usa POST' }, 405);
-    // Entrega a Pixelido: el script de Google (Apps Script) de tu cuenta guarda los paquetes en tu Drive
+    // Guardar paquetes: el script de Google (Apps Script) de tu cuenta guarda los paquetes en tu Drive
     if (path === '/drive') {
       if (!env.DRIVE_SCRIPT_URL) return json({ error: 'Falta DRIVE_SCRIPT_URL en el servidor' }, 400);
       const entra = await req.json().catch(() => ({}));
@@ -265,7 +265,7 @@ async function oir(env, req) {
     fd.append('model_id', env.ELEVENLABS_STT_MODEL || 'scribe_v1');
     fd.append('language_code', 'es');
     // Palabras que debe reconocer bien: su nombre y el saludo del jefe
-    if (conClaves) for (const k of ['Nyx', 'Qué pasa Nyx', 'Jager', 'Pixelido']) fd.append('keyterms', k);
+    if (conClaves) for (const k of ['Nyx', 'Qué pasa Nyx', 'Jager', 'Fábrica']) fd.append('keyterms', k);
     fd.append('file', new Blob([audio], { type }), 'voz.' + ext);
     return fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', headers: { 'xi-api-key': env.ELEVENLABS_API_KEY }, body: fd });
   };
@@ -497,7 +497,7 @@ ${out.estudioTxt || '(sin estudio)'}
 Lecciones del manual de la oficina (aplícalas):
 ${c.lessons}
 El jefe pide este formato y esta extensión: si las reglas del estudio dicen otra cosa, manda esto.
-Escribe el GUION completo del vídeo, listo para locutar y para que Pixelido lo edite sin dudas. Extensión: unas 3.500 palabras de locución (entre 3.300 y 3.800, unos 22-24 minutos). Si faltan datos verificados, completa con contexto, recapitulaciones, transiciones, cliffhangers y pasajes de tono, nunca con datos inventados.
+Escribe el GUION completo del vídeo, listo para locutar y para que la Fábrica lo monte sin dudas. Extensión: unas 3.500 palabras de locución (entre 3.300 y 3.800, unos 22-24 minutos). Si faltan datos verificados, completa con contexto, recapitulaciones, transiciones, cliffhangers y pasajes de tono, nunca con datos inventados.
 Empieza directamente por «1. GUION DE EDICIÓN»: sin notas, recomendaciones ni comentarios previos, y sin mencionar archivos ni nombres de fichero.
 Entrega en texto plano, sin markdown, con estas partes y estos títulos exactos:
 1. GUION DE EDICIÓN — el vídeo completo de principio a fin, dividido en bloques de 30 a 90 segundos. Cada bloque empieza con una línea así: [B1 · 0:00–0:40 · GANCHO] y debajo, siempre en este orden y con estas etiquetas:
@@ -554,7 +554,7 @@ Devuelve SOLO JSON: {"titulos_finales":["título ganador","alternativa 2","alter
 ${c.normas}
 ${c.canal}
 ${c.pixelido}
-Prepara el pedido para Pixelido del vídeo «${out.tema}» (pedido ${job.pedido}, ${c.hoy}).
+Prepara el paquete de producción para la Fábrica del vídeo «${out.tema}» (pedido ${job.pedido}, ${c.hoy}).
 Acuerdo de la mesa:
 ${out.estudioTxt || ''}
 Guion de edición de Nora (inicio):
@@ -762,7 +762,7 @@ export class Pedido extends WorkflowEntrypoint {
           const otra = jsonDe(await pensar(env, 'chatgpt', P.pretest(job, c, out) + `\n\nTu propuesta anterior estimaba un CTR del ${d.ganador.ctr_estimado ?? '?'} %: no llega al 5 %. Propuesta anterior: ${JSON.stringify(d).slice(0, 2500)}\nMejora el título y el concepto de miniatura (más contraste, curiosidad concreta, emoción) hasta superar el 5 % de forma creíble.`, { json: true, uso: U }).catch(() => null));
           if (otra?.ganador) d = otra; else break;
         } await guardar('brief', { pretest: d }); return d; });
-      // 7. Paco: pedido para Pixelido
+      // 7. Paco: paquete de producción para la Fábrica
       await sd('brief', R, async () => { const t = await claude(env, P.brief(job, c, out), false, false, { uso: U, esfuerzo: 'low' }); await guardar('listo', { brief: t }); return true; });
     } catch (e) {
       const cur = JSON.parse((await env.DATOS.get(key)) || '{}');

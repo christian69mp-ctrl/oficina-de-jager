@@ -1,4 +1,4 @@
-// La oficina de Jager · Entrega a Pixelido en Google Drive
+// La oficina de Jager · Guardar paquetes en Google Drive
 // Pega todo esto en script.google.com (ver servidor/README.md).
 // Cambia CLAVE por una contraseña inventada: la misma que guardes como DRIVE_CLAVE en el servidor.
 const CLAVE = 'CAMBIA_ESTA_CLAVE';
@@ -7,7 +7,7 @@ function doPost(e) {
   try {
     const d = JSON.parse((e.postData && e.postData.contents) || '{}');
     if (d.clave !== CLAVE) return salida({ error: 'Clave de Drive incorrecta' });
-    if (d.accion === 'carpetas') return salida({ carpetas: carpetas(d.buscar || 'Pixelido') });
+    if (d.accion === 'carpetas') return salida({ carpetas: carpetas(d.buscar || 'Guiones') });
     if (d.accion === 'guardar') return salida(guardar(d));
     if (d.accion === 'imagen') return salida(imagen(d));
     if (d.accion === 'carpeta') return salida(carpeta(d));
@@ -65,7 +65,7 @@ function destino(d) {
 function guardar(d) {
   const c = destino(d);
   const ext = /^\.[\w]{1,8}$/.test(d.ext || '') ? d.ext : '.txt';
-  const f = c.createFile(limpio(d.titulo || 'Paquete Pixelido') + ext, String(d.texto || ''), MimeType.PLAIN_TEXT);
+  const f = c.createFile(limpio(d.titulo || 'Paquete de producción') + ext, String(d.texto || ''), MimeType.PLAIN_TEXT);
   return { ok: true, id: f.getId(), url: f.getUrl(), carpetaUrl: c.getUrl() };
 }
 
@@ -93,7 +93,7 @@ function documento(d) {
   };
   const T = x => { const v = String(x == null ? '' : x); return v.trim() ? v : ' '; };
   const c = destino(d);
-  const doc = DocumentApp.create(limpio(d.titulo || 'Paquete Pixelido', 150));
+  const doc = DocumentApp.create(limpio(d.titulo || 'Paquete de producción', 150));
   const body = doc.getBody();
   body.setMarginLeft(42).setMarginRight(42).setMarginTop(42).setMarginBottom(42);
   const p = (texto, o) => { const x = body.appendParagraph(T(texto)); x.setSpacingAfter(o && o.after != null ? o.after : 4); return estilo(x, Object.assign({ font: 'Arial', size: 11, color: '#1f2937' }, o || {})); };
@@ -106,7 +106,7 @@ function documento(d) {
   titulo('1 · Los 3 títulos', '#7c3aed');
   (d.titulos || []).forEach((t, i) => p(`${i + 1}.  ${t}${i === 0 ? '   ← recomendado' : ''}`, { size: 12, bold: i === 0, color: i === 0 ? '#111827' : '#374151' }));
   if (d.miniaturas) { titulo('2 · Las 3 miniaturas', '#7c3aed'); String(d.miniaturas).split('\n').forEach(l => p(l, { size: 11 })); }
-  if (d.encargo) { titulo('3 · Encargo para Pixelido', '#7c3aed'); String(d.encargo).split('\n').forEach(l => p(l, { size: 11 })); }
+  if (d.encargo) { titulo('3 · Encargo para la Fábrica', '#7c3aed'); String(d.encargo).split('\n').forEach(l => p(l, { size: 11 })); }
   // 2. guion de edición en dos columnas
   body.appendPageBreak();
   titulo('4 · Guion de edición', '#b45309');
