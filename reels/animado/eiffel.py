@@ -92,6 +92,7 @@ def s_cta(E, t, u):
 
 # planos: (primeras palabras exactas donde entran, función, cámara, sfx)
 COLA = .7  # segundos tras la última palabra (en bucles, menos)
+LOOP = False  # bucle perfecto: el último fotograma = el primero, audio continuo
 PLANOS = [
     ('En 1925', s_hook, (1.25, 1.0), (700, 1300), (700, 1250), 'golpe'),
     ('Y no era', s_noera, (1.0, 1.35), (900, 1500), (1000, 1700), 'boing'),
@@ -208,26 +209,38 @@ def render(voz_mp3, words_json, salida, desde=0, hasta=None, solo_video=False):
         t = n / FPS; k = max(i for i, x in enumerate(t_in) if x <= t)
         a = t_in[k]; b = t_in[k + 1] if k + 1 < len(t_in) else dur; u = (t - a) / (b - a)
         _, fn, z, c0, c1, _ = PLANOS[k]; c1 = c1 or c0
-        E = Esc(); fn(E, t, u)
+        E = Esc()
+        if LOOP and k == len(PLANOS) - 1:  # plano de cierre: vuelve al primer fotograma
+            _, f0, z0, p0, _, _ = PLANOS[0]; f0(E, t - dur, 0.0); z = (z[0], z0[0]); c1 = p0
+        else: fn(E, t, u)
         e = eio(u); zz = z[0] + (z[1] - z[0]) * e
-        if t - a < .18: zz *= 1 + .08 * (1 - (t - a) / .18)  # golpe de entrada
+        if t - a < .18 and not (LOOP and k == 0): zz *= 1 + .08 * (1 - (t - a) / .18)  # golpe de entrada
         img = camara(E, zz, (c0[0] + (c1[0] - c0[0]) * e, c0[1] + (c1[1] - c0[1]) * e))
         subt(img, words, t)
-        ImageDraw.Draw(img).rectangle([0, 0, W * t / dur, 12], fill=NARANJA)
+        if not LOOP: ImageDraw.Draw(img).rectangle([0, 0, W * t / dur, 12], fill=NARANJA)
         if t - a < .07 and k > 0: img = Image.blend(img, Image.new('RGB', (W, H), BLANCO), .5 * (1 - (t - a) / .07))
         p.stdin.write(img.tobytes())
     p.stdin.close(); p.wait()
     if solo_video: return
-    L = int(dur * SR); v = np.zeros(L); v[:min(L, len(voz))] = voz[:L]; v *= .92 / (np.abs(v).max() + 1e-6)
-    fx = np.zeros(L)
-    for (fr, fn, z, c0, c1, kind), ti in zip(PLANOS, t_in):
-        s = sfx(kind); i = int(max(0, ti - .05) * SR); fx[i:i + len(s)] += s[:max(0, L - i)]
-    m = musica(dur)
+    L = int(dur * SR); X = int(2.0 * SR)
+    v = np.zeros(L + X); v[:min(L + X, len(voz))] = voz[:L + X]; v *= .92 / (np.abs(v[:L]).max() + 1e-6)
+    if not LOOP: v[L:] = 0
+    fx = np.zeros(L + X)
+    for n_pl, ((fr, fn, z, c0, c1, kind), ti) in enumerate(zip(PLANOS, t_in)):
+        if LOOP and n_pl == 0: continue  # nada de golpe justo en el empalme
+        s = sfx(kind); i = int(max(0, ti - .05) * SR); fx[i:i + len(s)] += s[:max(0, L + X - i)]
+    m = musica(dur + 2.5)[:L + X]
+    if LOOP:  # lo que sonaría después del final se pliega sobre el principio: el salto final→inicio es continuo
+        fo = np.cos(np.linspace(0, np.pi / 2, X)) ** 2
+        m[:X] = m[:X] * (1 - fo) + m[L:L + X] * fo; fx[:X] += fx[L:L + X]; v[:X] += v[L:L + X]
+    v, fx, m = v[:L], fx[:L], m[:L]
     env = np.convolve(np.abs(v), np.ones(4410) / 4410, 'same'); duck = np.where(env > .02, .55, 1.0)
     a = v + fx * .45 + m * duck
+    if LOOP:  # ganancia fija (loudnorm dinámico cambiaría el nivel justo en el empalme)
+        a = a * (.2 / (np.sqrt(np.mean(a ** 2)) + 1e-9)); a = np.tanh(a * 1.1) / np.tanh(1.1)
     a = np.clip(a, -1, 1)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k',
-                    '-af', 'loudnorm=I=-14:TP=-1', '-shortest', '-movflags', '+faststart', salida], input=(a * 32767).astype(np.int16).tobytes(), check=True)
+                    '-af', 'anull' if LOOP else 'loudnorm=I=-14:TP=-1', '-shortest', '-movflags', '+faststart', salida], input=(a * 32767).astype(np.int16).tobytes(), check=True)
     os.remove(tmp); print('ok', salida, round(dur, 1))
 
 if __name__ == '__main__':

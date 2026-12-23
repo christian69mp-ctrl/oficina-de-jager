@@ -138,7 +138,7 @@ PLANOS = [
     ('Y solo entonces', s_entrega, (1.0, 1.2), (700, 1500), (800, 1550), 'caja'),
     ('Y ahora', s_loop, (1.0, 1.25), (700, 1300), None, 'tension'),
 ]
-base.PLANOS = PLANOS; base.TEXTO = TEXTO; base.COLA = .2
+base.PLANOS = PLANOS; base.TEXTO = TEXTO; base.COLA = .12; base.LOOP = True
 
 if __name__ == '__main__':
     if sys.argv[1] == 'prueba':
