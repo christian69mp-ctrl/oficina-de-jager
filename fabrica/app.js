@@ -64,8 +64,9 @@ async function claude(prompt, { json = false, web = false, tier = 'default' } = 
   let puedeWeb = false; if (web) { try { puedeWeb = !!(await s.limits?.())?.webSearch; } catch (e) {} }
   const opts = { modelTier: tier, ...(puedeWeb ? { webSearch: true } : {}) };
   try {
-    if (json) { if (puedeWeb) { const r = await s(prompt + '\n\nResponde SOLO con el JSON, sin texto alrededor.', opts); return OFI.parseJsonText(r.text); } return await s.json(prompt, opts); }
-    return (await s(prompt, opts)).text;
+    if (json) { if (puedeWeb) { try { const r = await s(prompt + '\n\nResponde SOLO con el JSON, sin texto alrededor.', opts); return OFI.parseJsonText(r.text); } catch (e) { if (e?.code === 'rate_limited') throw e; } } return await s.json(prompt, { modelTier: tier }); }
+    if (puedeWeb) { try { return (await s(prompt, opts)).text; } catch (e) { if (e?.code === 'rate_limited') throw e; } }
+    return (await s(prompt, { modelTier: tier })).text;
   } catch (e) { throw new Error(e?.code === 'rate_limited' ? 'Has llegado al límite de uso de Claude por ahora. Espera un poco y vuelve a intentarlo.' : e?.code === 'not_granted' ? 'Falta tu permiso para que la oficina use Claude: acepta el aviso.' : (e?.message || 'Claude no ha respondido.')); }
 }
 function fichaRepo(repo) {
@@ -551,7 +552,10 @@ async function enviar(texto) {
       while (unidos.length && unidos[0].role !== 'user') unidos.shift();
       unidos[0] = { role: 'user', content: `${persona(e)}\n\n---\n${unidos[0].content}` }; hist.length = 0; hist.push(...unidos);
       let puedeWeb = false; if (chatWeb) { try { puedeWeb = !!(await s.limits?.())?.webSearch; } catch (er) {} }
-      const r = await s(hist, { cache: false, modelTier: 'default', ...(puedeWeb ? { webSearch: true } : { tools: HERRAMIENTAS() }), onText: ({ text }) => { resp.texto = text; if (bur) bur.textContent = text; if (hiloEl) hiloEl.scrollTop = hiloEl.scrollHeight; } });
+      const onText = ({ text }) => { resp.texto = text; if (bur) bur.textContent = text; if (hiloEl) hiloEl.scrollTop = hiloEl.scrollHeight; };
+      let r = null;
+      if (puedeWeb) { try { r = await s(hist, { cache: false, modelTier: 'default', webSearch: true, onText }); } catch (er) { if (er?.code === 'rate_limited') throw er; } }
+      if (!r) r = await s(hist, { cache: false, modelTier: 'default', tools: HERRAMIENTAS(), onText });
       resp.texto = r.text || resp.texto; if (r.sources?.length) resp.fuentes = r.sources;
     }
   } catch (er) { resp.de = 'sis'; resp.texto = er?.code === 'rate_limited' ? 'Has llegado al límite de uso de Claude por ahora. Prueba en un rato.' : (er?.message || 'No ha respondido.'); }
