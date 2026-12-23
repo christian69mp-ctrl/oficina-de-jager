@@ -262,7 +262,7 @@ def render(voz_mp3, words_json, salida, desde=0, hasta=None, solo_video=False):
     env = np.convolve(np.abs(v), np.ones(4410) / 4410, 'same'); duck = np.where(env > .02, .55, 1.0)
     a = v + fx * .45 + m * duck
     if LOOP:  # ganancia fija (loudnorm dinámico cambiaría el nivel justo en el empalme)
-        a = a * (.2 / (np.sqrt(np.mean(a ** 2)) + 1e-9)); a = np.tanh(a * 1.1) / np.tanh(1.1)
+        a = a * (.165 / (np.sqrt(np.mean(a ** 2)) + 1e-9)); a = np.tanh(a * 1.1) / np.tanh(1.1) * .8  # ~-14 LUFS, pico < -1,5 dBTP
     a = np.clip(a, -1, 1)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k',
                     '-af', 'anull' if LOOP else 'loudnorm=I=-14:TP=-1', '-shortest', '-movflags', '+faststart', salida], input=(a * 32767).astype(np.int16).tobytes(), check=True)
