@@ -180,41 +180,8 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
   const pila2 = paletVacio(6); pila2.position.set(115.0, 0, 15.1); A.add(pila2);
   const cargador = paletVacio(6); cargador.position.set(ALMACEN_VACIOS[0], 0, ALMACEN_VACIOS[1]); A.add(cargador);
 
-  // ---------- Cintas de rodillos: ramales desde cada sección + línea principal hasta la paletizadora ----------
-  const tramos = [{ x0: 38, z0: CINTA_Z, x1: CINTA_FIN, z1: CINTA_Z }];
-  const RAMALES = [[39.5, '#ff4fa3'], [50.5, '#25f4ee'], [61.5, '#ff3b3b'], [73, '#f7b955']];
-  for (const [x] of RAMALES) tramos.push({ x0: x, z0: -3.0, x1: x, z1: CINTA_Z - 0.55 });
-  const rod = [], bast = [], pat = [];
-  const lateralM = std(0x2b5fb3, { metalness: 0.6, roughness: 0.35 }), rodM = std(0xc9ced6, { metalness: 0.9, roughness: 0.25 }), patM = std(0x3a3f4a, { metalness: 0.7, roughness: 0.4 });
-  for (const t of tramos) {
-    const lx = t.x1 - t.x0, lz = t.z1 - t.z0, L = Math.hypot(lx, lz), ux = lx / L, uz = lz / L, nx = -uz, nz = ux; const ry = Math.atan2(lx, lz);
-    for (let s = 0.15; s < L; s += 0.24) rod.push(M4(t.x0 + ux * s, CINTA_Y - 0.03, t.z0 + uz * s, 1, 1, 1, 0, ry, Math.PI / 2));
-    for (const k of [-1, 1]) bast.push(M4(t.x0 + ux * L / 2 + nx * k * 0.56, CINTA_Y + 0.02, t.z0 + uz * L / 2 + nz * k * 0.56, 1, 1, L, 0, ry, 0));
-    for (let s = 0.4; s < L; s += 2.2) for (const k of [-1, 1]) pat.push(M4(t.x0 + ux * s + nx * k * 0.5, (CINTA_Y - 0.1) / 2, t.z0 + uz * s + nz * k * 0.5, 1, CINTA_Y - 0.1, 1));
-  }
-  // los rodillos se giran con el eje perpendicular a la marcha
-  const rodI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.045, 0.045, 1.0, 10), rodM, rod.length);
-  rod.forEach((m, i) => rodI.setMatrixAt(i, m)); rodI.castShadow = true; G.add(rodI);
-  const bastI = new THREE.InstancedMesh(new THREE.BoxGeometry(0.06, 0.16, 1), lateralM, bast.length); bast.forEach((m, i) => bastI.setMatrixAt(i, m)); bastI.castShadow = true; G.add(bastI);
-  const patI = new THREE.InstancedMesh(new THREE.BoxGeometry(0.07, 1, 0.07), patM, pat.length); pat.forEach((m, i) => patI.setMatrixAt(i, m)); G.add(patI);
-  // bandas de seguridad amarillas en el suelo a ambos lados de la línea principal
-  for (const k of [-1, 1]) box(CINTA_FIN - 38, 0.01, 0.08, std(0xf2c200, { emissive: 0x3a2e00 }), (CINTA_FIN + 38) / 2, 0.012, CINTA_Z + k * 0.85, G, false);
-  // cajas de cartón con precinto del color de la sección
-  const NC = 46, cajaGeo = new THREE.BoxGeometry(0.46, 0.34, 0.4), cintaGeo = new THREE.BoxGeometry(0.47, 0.06, 0.41);
-  const cajaI = new THREE.InstancedMesh(cajaGeo, std(0xc8975a, { roughness: 0.9 }), NC), precI = new THREE.InstancedMesh(cintaGeo, std(0xffffff, { roughness: 0.6, emissive: 0x111111 }), NC);
-  cajaI.castShadow = true; G.add(cajaI); G.add(precI);
-  const cajas = []; const oculto = new THREE.Matrix4().makeScale(0, 0, 0);
-  for (let i = 0; i < NC; i++) { cajas.push({ on: false }); cajaI.setMatrixAt(i, oculto); precI.setMatrixAt(i, oculto); }
-  const prox = RAMALES.map((r, i) => 1 + i * 1.7);
-  const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpV = new THREE.Vector3(), uno = new THREE.Vector3(1, 1, 1);
-  // pre-llenado para que la línea arranque con cajas
-  function lanzarCaja(r, avance = 0) {
-    const i = cajas.findIndex(c => !c.on); if (i < 0) return; const c = cajas[i];
-    c.on = true; c.x = RAMALES[r][0]; c.z = -3.0 + avance; c.fase = 'ramal'; c.giro = (Math.random() - 0.5) * 0.15;
-    precI.setColorAt(i, new THREE.Color(RAMALES[r][1])); if (precI.instanceColor) precI.instanceColor.needsUpdate = true;
-    if (avance > CINTA_Z + 3) { c.fase = 'linea'; c.z = CINTA_Z; c.x = RAMALES[r][0] + (avance - CINTA_Z - 3); }
-  }
-  for (let r = 0; r < RAMALES.length; r++) for (let k = 0; k < 6; k++) lanzarCaja(r, 1 + k * 3.1 + r);
+  // Las cintas de rodillos y las cajas viven en linea.js (línea de producción); aquí solo llegan al final
+  let llegadas = 0;
 
   // ---------- Paletizadora robotizada ----------
   const robot = new THREE.Group(); robot.position.set(90.2, 0, 6.2); A.add(robot);
@@ -452,16 +419,7 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
     }
     for (const { c, fase } of muellistas) { if (c.head) c.head.rotation.y = Math.sin(tiempo * 0.5 + fase) * 0.5; if (c.armR) c.armR.rotation.x = -0.7 + Math.sin(tiempo * 1.3 + fase) * 0.15; }
     for (const [d, s] of Object.entries(semaforos)) { const ok = tiempo < s.hasta; s.verde.material.emissiveIntensity = ok ? 2.6 : 0.15; s.rojo.material.emissiveIntensity = ok ? 0.15 : 2.2; }
-    // cajas en las cintas
-    for (let r = 0; r < RAMALES.length; r++) { prox[r] -= dt; if (prox[r] <= 0) { lanzarCaja(r); prox[r] = 4.5 + Math.random() * 4; } }
-    let llegada = false;
-    for (let i = 0; i < NC; i++) { const c = cajas[i]; if (!c.on) continue;
-      if (c.fase === 'ramal') { c.z += dt * 0.9; if (c.z >= CINTA_Z) { c.z = CINTA_Z; c.fase = 'linea'; } }
-      else { c.x += dt * 1.0; if (c.x >= CINTA_FIN - 0.3) { c.on = false; cajaI.setMatrixAt(i, oculto); precI.setMatrixAt(i, oculto); llegada = true; continue; } }
-      tmpV.set(c.x, CINTA_Y + 0.2, c.z); tmpQ.setFromEuler(new THREE.Euler(0, c.giro, 0)); tmpM.compose(tmpV, tmpQ, uno); cajaI.setMatrixAt(i, tmpM);
-      tmpV.y += 0.0; precI.setMatrixAt(i, tmpM);
-    }
-    cajaI.instanceMatrix.needsUpdate = true; precI.instanceMatrix.needsUpdate = true;
+    const llegada = llegadas > 0; if (llegada && !robotCarga) llegadas--;
     // robot: coge la caja al final de la cinta y la deja en el palet
     if (llegada && !robotCarga) { robotCarga = true; robotT = 0; }
     if (robotCarga) { robotT += dt / 2.4; const k = Math.min(1, robotT);
@@ -488,7 +446,8 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
     cintas: { pos: new THREE.Vector3(83.2, 3.6, 0.4), target: new THREE.Vector3(91.5, 0.9, 5.4) },
   };
   const estadoDebug = () => ({ v: vehiculos.map(v => ({ t: v.tipo, x: +v.x.toFixed(1), z: +v.z.toFixed(1), y: +v.y.toFixed(2), pasos: v.pasos.length, carga: !!v.carga, trabajo: !!v.trabajo })), camino: [...paletes.values()].filter(e => e.enCamino).map(e => e.item.id), sitios: [...paletes.values()].map(e => e.item.id + ':' + JSON.stringify(e.sitio)) });
-  return { update, inventario, pick, vistas, huecoLibre, huecosDe, estadoDebug };
+  const entregar = () => { llegadas = Math.min(3, llegadas + 1); };
+  return { update, inventario, pick, vistas, huecoLibre, huecosDe, estadoDebug, entregar };
 }
 
 // ---------- Texturas y geometrías ----------

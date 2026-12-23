@@ -1,9 +1,10 @@
 // Mega Fábrica de contenido: el rascacielos de al lado, unido a la oficina por una pasarela de cristal.
 // Secciones: Reels · TikTok · Shorts (verticales) y Largo (un puesto por canal), sala de control,
-// granja de render, estación de miniaturas y cinta transportadora con los vídeos terminados.
+// granja de render, estación de miniaturas, línea de producción con una máquina por fase (linea.js) y almacén (almacen.js).
 import * as THREE from 'three';
 import { crearAlmacen, huecoLibre, huecoTexto, ZONAS } from './almacen.js';
-export { huecoLibre, huecoTexto, ZONAS };
+import { crearLinea, FASES } from './linea.js';
+export { huecoLibre, huecoTexto, ZONAS, FASES };
 
 export const FX = 56, FZ = 0;            // centro de la planta de la fábrica
 const X0 = 32, X1 = 80, Z0 = -16, Z1 = 16, ALTO = 6.4;
@@ -62,18 +63,18 @@ const pisoTex = (() => { const c = document.createElement('canvas'); c.width = c
 
 // Aspecto de los empleados de la fábrica (todos Claude)
 export const PLANTILLA = [
-  { id: 'alba',  nombre: 'Alba',  puesto: 'Guionista de Reels',        sec: 'reels',  look: { skin: '#f0c8a8', hair: 'long', hairC: '#3b1f12', top: 'sweater', topC: '#c2417f', pants: '#1f1f2a', shoes: '#f5f5f5' } },
-  { id: 'bruno', nombre: 'Bruno', puesto: 'Montador 3D de Reels',      sec: 'reels',  look: { skin: '#c99872', hair: 'short', hairC: '#151515', top: 'hoodie', topC: '#3a2440', pants: '#20222c', shoes: '#ffffff', headset: true } },
-  { id: 'kira',  nombre: 'Kira',  puesto: 'Guionista de TikTok',       sec: 'tiktok', look: { skin: '#e9c0a0', hair: 'ponytail', hairC: '#111111', top: 'shirt', topC: '#1fb5b0', pants: '#1c1e28', shoes: '#111111' } },
-  { id: 'dani',  nombre: 'Dani',  puesto: 'Montador 3D de TikTok',     sec: 'tiktok', look: { skin: '#b07c58', hair: 'curly', hairC: '#1a1a1a', top: 'hoodie', topC: '#c8264a', pants: '#22242e', shoes: '#f0f0f0', glasses: true } },
-  { id: 'hugo',  nombre: 'Hugo',  puesto: 'Guionista de Shorts',       sec: 'shorts', look: { skin: '#f2cfb3', hair: 'short', hairC: '#6b4423', top: 'blazer', topC: '#7a1f1f', pants: '#1a1c22', shoes: '#2a2a2a', beard: true } },
-  { id: 'sol',   nombre: 'Sol',   puesto: 'Montadora 3D de Shorts',    sec: 'shorts', look: { skin: '#d9a57f', hair: 'bun', hairC: '#b5651d', top: 'sweater', topC: '#2b2b33', pants: '#202330', shoes: '#efe7dc', headset: true } },
-  { id: 'marco', nombre: 'Marco', puesto: 'Showrunner de vídeo largo', sec: 'largo',  look: { skin: '#c48d64', hair: 'short', hairC: '#2a2a2a', top: 'blazer', topC: '#3b3226', pants: '#1c1d24', shoes: '#4a3424', glasses: true } },
-  { id: 'elsa',  nombre: 'Elsa',  puesto: 'Guionista de vídeo largo',  sec: 'largo',  look: { skin: '#efc39f', hair: 'long', hairC: '#c9a227', top: 'blazer', topC: '#5a4a2a', pants: '#1f1f2a', shoes: '#1a1a1a' } },
-  { id: 'gael',  nombre: 'Gael',  puesto: 'Montador 3D de vídeo largo', sec: 'largo', look: { skin: '#a8754f', hair: 'curly', hairC: '#111111', top: 'hoodie', topC: '#4a3a18', pants: '#22242e', shoes: '#ffffff', headset: true } },
-  { id: 'mia',   nombre: 'Mía',   puesto: 'Miniaturas y portadas',     sec: 'mini',   look: { skin: '#e8b996', hair: 'ponytail', hairC: '#5a2d82', top: 'shirt', topC: '#e6e0d4', pants: '#34405e', shoes: '#ffffff' } },
+  { id: 'alba',  nombre: 'Alba',  puesto: 'Guionista de Reels',        sec: 'reels',  oficina: true,  look: { skin: '#f0c8a8', hair: 'long', hairC: '#3b1f12', top: 'sweater', topC: '#c2417f', pants: '#1f1f2a', shoes: '#f5f5f5' } },
+  { id: 'bruno', nombre: 'Bruno', puesto: 'Operador del generador de Reels', sec: 'reels',  look: { skin: '#c99872', hair: 'short', hairC: '#151515', top: 'hoodie', topC: '#3a2440', pants: '#20222c', shoes: '#ffffff', headset: true } },
+  { id: 'kira',  nombre: 'Kira',  puesto: 'Guionista de TikTok',       sec: 'tiktok', oficina: true, look: { skin: '#e9c0a0', hair: 'ponytail', hairC: '#111111', top: 'shirt', topC: '#1fb5b0', pants: '#1c1e28', shoes: '#111111' } },
+  { id: 'dani',  nombre: 'Dani',  puesto: 'Operador del generador de TikTok', sec: 'tiktok', look: { skin: '#b07c58', hair: 'curly', hairC: '#1a1a1a', top: 'hoodie', topC: '#c8264a', pants: '#22242e', shoes: '#f0f0f0', glasses: true } },
+  { id: 'hugo',  nombre: 'Hugo',  puesto: 'Guionista de Shorts',       sec: 'shorts', oficina: true, look: { skin: '#f2cfb3', hair: 'short', hairC: '#6b4423', top: 'blazer', topC: '#7a1f1f', pants: '#1a1c22', shoes: '#2a2a2a', beard: true } },
+  { id: 'sol',   nombre: 'Sol',   puesto: 'Operadora del generador de Shorts', sec: 'shorts', look: { skin: '#d9a57f', hair: 'bun', hairC: '#b5651d', top: 'sweater', topC: '#2b2b33', pants: '#202330', shoes: '#efe7dc', headset: true } },
+  { id: 'marco', nombre: 'Marco', puesto: 'Jefe de producción de vídeo largo', sec: 'largo',  look: { skin: '#c48d64', hair: 'short', hairC: '#2a2a2a', top: 'blazer', topC: '#3b3226', pants: '#1c1d24', shoes: '#4a3424', glasses: true } },
+  { id: 'elsa',  nombre: 'Elsa',  puesto: 'Guionista de vídeo largo',  sec: 'largo',  oficina: true,  look: { skin: '#efc39f', hair: 'long', hairC: '#c9a227', top: 'blazer', topC: '#5a4a2a', pants: '#1f1f2a', shoes: '#1a1a1a' } },
+  { id: 'gael',  nombre: 'Gael',  puesto: 'Operador del generador de vídeo largo', sec: 'largo', look: { skin: '#a8754f', hair: 'curly', hairC: '#111111', top: 'hoodie', topC: '#4a3a18', pants: '#22242e', shoes: '#ffffff', headset: true } },
+  { id: 'mia',   nombre: 'Mía',   puesto: 'Impresora de miniaturas',   sec: 'mini',   look: { skin: '#e8b996', hair: 'ponytail', hairC: '#5a2d82', top: 'shirt', topC: '#e6e0d4', pants: '#34405e', shoes: '#ffffff' } },
   { id: 'muse',  nombre: 'Muse',  puesto: 'Operaciones y calendario',  sec: 'control', look: { skin: '#f0cdb0', hair: 'bun', hairC: '#20140d', top: 'blazer', topC: '#1e3a5f', pants: '#1a1c26', shoes: '#151515', glasses: true } },
-  { id: 'teo',   nombre: 'Teo',   puesto: 'Control de calidad',        sec: 'control', look: { skin: '#d8a982', hair: 'short', hairC: '#3a2a1a', top: 'sweater', topC: '#2f4a3f', pants: '#1c1f26', shoes: '#2a2a2a' } },
+  { id: 'teo',   nombre: 'Teo',   puesto: 'Control de calidad',        sec: 'calidad', look: { skin: '#d8a982', hair: 'short', hairC: '#3a2a1a', top: 'sweater', topC: '#2f4a3f', pants: '#1c1f26', shoes: '#2a2a2a' } },
 ];
 
 export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
@@ -120,33 +121,30 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
   const techoP = box(X0 - 18.2, 0.05, 3.2, vidrio, (X0 + 18.2) / 2, 2.95, 0.2, pas, false); techoP.renderOrder = 2;
   for (let x = 19; x < X0; x += 2.2) { box(0.08, 3, 0.08, acero, x, 1.5, -1.4, pas); box(0.08, 3, 0.08, acero, x, 1.5, 1.8, pas); box(0.08, 0.08, 3.2, acero, x, 2.95, 0.2, pas); }
   const tiraP = glowM(0x5ce8ff, 2.2); box(X0 - 18.2, 0.03, 0.06, tiraP, (X0 + 18.2) / 2, 0.02, -1.3, pas, false); box(X0 - 18.2, 0.03, 0.06, tiraP, (X0 + 18.2) / 2, 0.02, 1.7, pas, false);
-  const cartelEntrada = neon('MEGA FÁBRICA', 'de contenido', '#5ce8ff', 6.4, 1.9); cartelEntrada.position.set(X0 + 0.15, 4.4, 0.2); cartelEntrada.rotation.y = Math.PI / 2; G.add(cartelEntrada);
+  const cartelEntrada = neon('MEGA FÁBRICA', 'planta de producción', '#5ce8ff', 6.4, 1.9); cartelEntrada.position.set(X0 + 0.15, 4.4, 0.2); cartelEntrada.rotation.y = Math.PI / 2; G.add(cartelEntrada);
   const cartelPas = neon('FÁBRICA →', null, '#5ce8ff', 2.6, 0.75); cartelPas.position.set(18.6, 2.45, 0.2); cartelPas.rotation.y = Math.PI / 2; G.add(cartelPas);
 
-  // 5) Secciones verticales + largo
-  const pantallasSec = {}, monitores = {}, carteles = {};
+  // 5) Bahías de producción: cada destino tiene su generador. Recibe por el tubo neumático el guion aprobado
+  //    en la oficina y saca el vídeo en una caja a su ramal de rodillos. En la planta no hay escritorios.
+  const pantallasSec = {}, monitores = {}, carteles = {}, maq = { volantes: [], capsulas: [], ventanas: [], pistones: [], balizas: [] };
   for (const s of SECCIONES) {
     const cx = (s.x0 + s.x1) / 2, col = new THREE.Color(s.color);
-    // franja de luz en el suelo y moqueta de sección
-    const moq = new THREE.Mesh(new THREE.PlaneGeometry(s.x1 - s.x0 - 0.6, 14), std(new THREE.Color(s.color).multiplyScalar(0.07).getHex(), { roughness: 0.95 }));
-    moq.rotation.x = -Math.PI / 2; moq.position.set(cx, 0.012, -7.6); moq.receiveShadow = true; G.add(moq);
+    const zs = zonaSuelo(s.x1 - s.x0 - 1.2, 9.5, s.color); zs.position.set(cx, 0.012, -7.4); G.add(zs);
     box(s.x1 - s.x0 - 0.6, 0.02, 0.08, glowM(col.getHex(), 2.4), cx, 0.02, -0.55, G, false);
-    // pared de fondo de sección con pantalla vertical gigante
+    // pared de fondo de la bahía con la pantalla industrial (muestra lo que sale del generador)
     box(s.x1 - s.x0 - 0.2, ALTO - 0.6, 0.2, std(0x14161c, { roughness: 0.7 }), cx, (ALTO - 0.6) / 2, Z0 + 0.25, G);
     const vert = s.id !== 'largo';
-    const P = pantalla(vert ? 2.3 : 5.2, vert ? 4.1 : 2.9, vert ? 540 : 1280, vert ? 960 : 720, (g, W, H) => dibujarEspera(g, W, H, s));
-    P.position.set(cx, vert ? 2.75 : 3.0, Z0 + 0.42); G.add(P); pantallasSec[s.id] = P;
-    const sg = neon(s.nombre, s.sub, s.color, 4.2, 1.25); sg.position.set(cx, ALTO - 1.0, Z0 + 0.4); G.add(sg); carteles[s.id] = sg;
+    const P = pantalla(vert ? 1.8 : 4.6, vert ? 3.2 : 2.6, vert ? 540 : 1280, vert ? 960 : 720, (g, W, H) => dibujarEspera(g, W, H, s));
+    P.position.set(cx, vert ? 3.7 : 3.9, Z0 + 0.42); G.add(P); pantallasSec[s.id] = P;
+    const sg = neon(s.nombre, s.sub, s.color, 3.4, 1.0); sg.position.set(cx + (vert ? 3.0 : 4.4), vert ? 3.9 : 4.4, Z0 + 0.4); if (!vert) sg.scale.setScalar(0.6); G.add(sg); carteles[s.id] = sg;
     const glowL = new THREE.PointLight(col.getHex(), 7, 9, 1.8); glowL.position.set(cx, 3, Z0 + 2); G.add(glowL);
-    // puestos
-    const puestos = s.id === 'largo' ? [[-3.6, -9.5], [0, -9.5], [3.6, -9.5], [-3.6, -5], [0, -5], [3.6, -5]] : [[-2.4, -8], [2.4, -8], [0, -4.2]];
-    monitores[s.id] = puestos.map(([dx, dz], i) => mesa(G, cx + dx, dz, s.color, vert, i));
+    monitores[s.id] = generador(G, cx, s, maq);
   }
   // 6) Estación de miniaturas (frente, izquierda) y sala de control (frente, centro)
   const miniP = pantalla(3.2, 1.8, 1280, 720, (g, W, H) => dibujarEspera(g, W, H, { nombre: 'MINIATURAS', color: '#b38cff', sub: 'Portadas 16:9 y 9:16' }));
   miniP.position.set(37.5, 2.4, 9.5); miniP.rotation.y = Math.PI / 2; G.add(miniP);
   const sgM = neon('MINIATURAS', null, '#b38cff', 3.2, 0.9); sgM.position.set(X0 + 0.3, 4.6, 9.5); sgM.rotation.y = Math.PI / 2; G.add(sgM);
-  monitores.mini = [mesa(G, 39.5, 9.5, '#b38cff', false, 0, Math.PI / 2)];
+  monitores.mini = [impresora(G, 38.55, 9.5, miniP, maq)];
   // muro de vídeo curvo de la sala de control
   const muro = new THREE.Group(); muro.position.set(58, 0, 15.2); G.add(muro);
   const ML = lienzo(2048, 600, (g, W, H) => dibujarParrilla(g, W, H, null));
@@ -169,17 +167,25 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
   const sgR = neon('RENDER 3D', null, '#34d399', 2.8, 0.8); sgR.position.set(75.6, 3.4, 13.6); sgR.rotation.y = Math.PI; G.add(sgR);
   // 8) Almacén con estanterías, toritos, muelles y cintas de rodillos (ver almacen.js)
   const alm = crearAlmacen({ G, makeCharacter, drop, sky, K: { std, glowM, box, cyl, lienzo, neon, torreM, acero, vidrio, frente, techo, ALTO } });
-  // 9) Zona de descanso + plantas
-  for (const [x, z] of [[33.5, -14], [33.5, 14], [78.5, -14], [78.5, 2], [47, 14.2], [69, 14.2]]) planta(G, x, z);
-  const sofaM = std(0x2a2d3a, { roughness: 0.9 });
-  box(3.2, 0.45, 1, sofaM, 44, 0.3, 13.4, G); box(3.2, 0.6, 0.25, sofaM, 44, 0.75, 13.85, G);
-  box(3.2, 0.45, 1, sofaM, 72, 0.3, 13.4, G); box(3.2, 0.6, 0.25, sofaM, 72, 0.75, 13.85, G);
+  // 8b) Línea de producción: una máquina por fase, de las secciones a la paletizadora (ver linea.js)
+  const lin = crearLinea({ G, makeCharacter, K: { std, glowM, box, cyl, lienzo }, onEntrega: () => alm.entregar() });
+  // 9) Puente grúa de 30 m que recorre la nave
+  const grua = new THREE.Group(); G.add(grua); const gruaY = ALTO - 0.75, amarilloG = std(0xf2b705, { metalness: 0.45, roughness: 0.4 });
+  for (const z of [Z0 + 0.7, Z1 - 0.7]) { box(X1 - X0 - 0.6, 0.26, 0.3, acero, (X0 + X1) / 2, gruaY - 0.2, z, G); for (let x = X0 + 2; x < X1; x += 8) box(0.2, 0.4, 0.5, acero, x, gruaY - 0.05, z + (z < 0 ? -0.2 : 0.2), G, false); }
+  box(0.55, 0.5, Z1 - Z0 - 1.2, amarilloG, 0, gruaY + 0.1, 0, grua); for (const z of [Z0 + 0.7, Z1 - 0.7]) box(1.1, 0.3, 0.5, amarilloG, 0, gruaY - 0.05, z, grua);
+  for (let z = Z0 + 2; z < Z1 - 1; z += 2.2) box(0.57, 0.04, 0.08, std(0x111111), 0, gruaY + 0.1, z, grua, false);
+  const carro = new THREE.Group(); grua.add(carro); box(1.0, 0.45, 0.9, std(0x2d3038, { metalness: 0.7 }), 0, gruaY - 0.32, 0, carro); const balG = cyl(0.07, 0.07, 0.1, glowM(0xff8a00, 2), 0, gruaY - 0.04, 0.3, carro, 10);
+  const cable = cyl(0.015, 0.015, 1, std(0x9aa3b2, { metalness: 0.9 }), 0, 0, 0, carro, 6); const gancho = new THREE.Group(); carro.add(gancho);
+  box(0.3, 0.32, 0.22, amarilloG, 0, 0, 0, gancho); const ga = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.025, 6, 16, Math.PI * 1.4), std(0xc9ced6, { metalness: 0.9 })); ga.position.y = -0.28; gancho.add(ga);
+  const sgG = neon('5 t', null, '#f2b705', 0.8, 0.3); sgG.position.set(0.3, gruaY + 0.1, 0); sgG.rotation.y = Math.PI / 2; grua.add(sgG);
+  maq.balizas.push(balG);
 
   // 10) Plantilla (todos Claude)
   const gente = [];
-  const sitio = { reels: [[37.1, -7.2], [41.9, -7.2]], tiktok: [[48.1, -7.2], [52.9, -7.2]], shorts: [[59.1, -7.2], [63.9, -7.2]], largo: [[69.4, -8.7], [73, -8.7], [76.6, -4.2]], mini: [[40.3, 9.5]], control: [[57.1, 11.2], [58.9, 11.2]] };
+  const sitio = { reels: [[36.75, -4.15]], tiktok: [[47.75, -4.15]], shorts: [[58.75, -4.15]], largo: [[70.25, -4.15], [75.75, -4.15]], mini: [[40.0, 9.5]], control: [[57.1, 11.2], [58.9, 11.2]], calidad: [[68.55, 5.85]] };
   const usados = {};
   for (const p of PLANTILLA) {
+    if (p.oficina) continue;
     const lst = sitio[p.sec]; const k = usados[p.sec] = (usados[p.sec] || 0); usados[p.sec]++;
     const [x, z] = lst[k % lst.length];
     let c = null; try { c = makeCharacter ? makeCharacter(p.look, '#e0835c') : null; } catch (e) { c = null; }
@@ -187,24 +193,33 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
     c.g.position.set(x, 0, z); c.g.rotation.y = p.sec === 'mini' ? -Math.PI / 2 : p.sec === 'control' ? 0 : Math.PI;
     
     c.g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    if (c.head) { const cm = std(0xf4f6fa, { roughness: 0.35 }); const h = new THREE.Mesh(new THREE.SphereGeometry(0.27, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), cm); h.position.y = 0.08; c.head.add(h); const al = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.02, 20), cm); al.position.set(0, 0.08, 0.04); c.head.add(al); }
     c.g.userData.fabrica = p.id; G.add(c.g); gente.push({ p, c, fase: Math.random() * 10 });
   }
 
   const vistas = {
     fabrica: { pos: new THREE.Vector3(56, 30, 36), target: new THREE.Vector3(56, 0, -0.5) },
-    reels:   { pos: new THREE.Vector3(39.5, 5.6, 6.5), target: new THREE.Vector3(39.5, 2.3, -12) },
-    tiktok:  { pos: new THREE.Vector3(50.5, 5.6, 6.5), target: new THREE.Vector3(50.5, 2.3, -12) },
-    shorts:  { pos: new THREE.Vector3(61.5, 5.6, 6.5), target: new THREE.Vector3(61.5, 2.3, -12) },
-    largo:   { pos: new THREE.Vector3(73, 6.2, 8), target: new THREE.Vector3(73, 2.3, -12) },
+    reels:   { pos: new THREE.Vector3(39.5, 4.9, 5.5), target: new THREE.Vector3(39.5, 2.3, -12) },
+    tiktok:  { pos: new THREE.Vector3(50.5, 4.9, 5.5), target: new THREE.Vector3(50.5, 2.3, -12) },
+    shorts:  { pos: new THREE.Vector3(61.5, 4.9, 5.5), target: new THREE.Vector3(61.5, 2.3, -12) },
+    largo:   { pos: new THREE.Vector3(73, 5.0, 6.5), target: new THREE.Vector3(73, 2.3, -12) },
     control: { pos: new THREE.Vector3(58, 4.4, 1.5), target: new THREE.Vector3(58, 2.4, 15) },
-    mini:    { pos: new THREE.Vector3(45, 3.2, 9.5), target: new THREE.Vector3(37, 2.2, 9.5) },
-    ...alm.vistas,
+    mini:    { pos: new THREE.Vector3(44.5, 3.0, 11.5), target: new THREE.Vector3(37.5, 1.6, 9.0) },
+    ...alm.vistas, ...lin.vistas,
   };
   const estado = { parrilla: null, kpi: {} };
   let t = 0;
   function update(dt) {
     t += dt; techo.visible = frente.visible = document.body.dataset.nivel === 'edificio';
-    alm.update(dt);
+    alm.update(dt); lin.update(dt);
+    grua.position.x = 57 + Math.sin(t * 0.045) * 16; carro.position.z = 3 + Math.sin(t * 0.07) * 8; const hy = gruaY - 1.05 - (Math.sin(t * 0.11) * 0.5 + 0.5) * 0.4;
+    gancho.position.y = hy; cable.scale.y = gruaY - 0.5 - hy; cable.position.y = (gruaY - 0.5 + hy) / 2;
+    for (const v of maq.volantes) v.rotation.x += dt * 2.2;
+    for (const b of maq.balizas) b.material.emissiveIntensity = Math.sin(t * 8 + b.id) > 0 ? 2.6 : 0.2;
+    for (const p of maq.pistones) p.m.position.y = p.y0 - Math.max(0, Math.sin(t * 2.4 + p.f)) * 0.22;
+    for (const w of maq.ventanas) w.material.emissiveIntensity = 0.8 + Math.sin(t * 3 + w.id) * 0.4;
+    for (const c of maq.capsulas) { c.k = (c.k + dt * c.v) % 1; const k = c.k, ruta = c.ruta; const tot = ruta.L1 + ruta.L2; let d = k * tot;
+      if (d < ruta.L1) c.m.position.set(ruta.x, ruta.y, ruta.z0 + d); else c.m.position.set(ruta.x, ruta.y - (d - ruta.L1), ruta.z1); }
     for (let i = 0; i < leds.length; i++) leds[i].visible = Math.sin(t * (3 + (i % 5)) + i * 1.7) > -0.3;
     ctl.material.emissiveIntensity = 2 + Math.sin(t * 2) * 0.6;
     for (const { c, fase } of gente) {
@@ -229,10 +244,78 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
     monitor(sec, i, texto) { const m = monitores[sec]?.[i]; if (!m) return; const L = m.userData.lienzo; dibujarMonitor(L.g, L.c.width, L.c.height, texto, SECCIONES.find(x => x.id === sec)?.color || '#b38cff'); L.t.needsUpdate = true; },
     parrilla(items) { estado.parrilla = items; ML.re(items); },
     kpis(k) { estado.kpi = k; },
-    almacen: alm,
+    almacen: alm, linea: lin,
   };
 }
 
+// Generador industrial de una bahía: bancada, cuerpo con puertas de servicio, tolva con tubo neumático desde la oficina,
+// volante, prensa, boca de salida con cortina de tiras, columna de señalización y tres paneles de mando (HMI).
+function generador(G, cx, s, maq) {
+  const col = new THREE.Color(s.color).getHex(), Z = -6.6;
+  const g = new THREE.Group(); g.position.set(cx, 0, Z); G.add(g);
+  const cuerpoM = std(0xd5d9e0, { metalness: 0.5, roughness: 0.35 }), oscuro = std(0x23262e, { metalness: 0.6, roughness: 0.4 }), colM = std(col, { metalness: 0.35, roughness: 0.4 }), metal = std(0xb9c0ca, { metalness: 0.85, roughness: 0.25 });
+  box(4.7, 0.22, 3.7, oscuro, 0, 0.11, 0, g);
+  box(4.2, 1.9, 3.2, cuerpoM, 0, 1.17, 0, g);
+  box(4.24, 0.14, 3.24, colM, 0, 1.72, 0, g);
+  box(3.6, 0.35, 2.6, cuerpoM, 0, 2.28, -0.2, g);
+  for (const sx of [-1, 1]) for (let k = 0; k < 6; k++) box(0.03, 0.06, 1.8, oscuro, sx * 2.115, 0.55 + k * 0.15, -0.4, g, false);
+  for (const dx of [-1.3, 1.3]) { box(1.05, 1.3, 0.03, std(0xc4c9d1, { metalness: 0.5 }), dx, 0.98, 1.615, g); box(0.05, 0.25, 0.05, oscuro, dx + 0.4, 0.95, 1.65, g, false);
+    const w = box(0.55, 0.3, 0.02, glowM(col, 0.9), dx, 1.35, 1.635, g, false); w.material = glowM(col, 0.9); maq.ventanas.push(w); }
+  // boca de salida hacia el ramal, con cortina de tiras
+  box(1.1, 0.75, 0.55, oscuro, 0, 1.02, 1.85, g);
+  const tira = new THREE.MeshStandardMaterial({ color: 0x9fb8d0, transparent: true, opacity: 0.5, roughness: 0.2, depthWrite: false });
+  for (let k = -3; k <= 3; k++) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55, 0.01), tira); t.position.set(k * 0.13, 0.98, 2.13); g.add(t); }
+  // placa del generador
+  const L = lienzo(1024, 160, (gg, W, H) => { gg.fillStyle = '#14171e'; gg.fillRect(0, 0, W, H); gg.fillStyle = s.color; gg.fillRect(0, 0, 18, H); gg.fillRect(W - 18, 0, 18, H);
+    gg.fillStyle = '#f3f5fb'; gg.font = '900 74px "Chakra Petch", "Arial Black", sans-serif'; gg.textAlign = 'center'; gg.textBaseline = 'middle'; gg.fillText('GENERADOR · ' + s.nombre, W / 2, H / 2 + 2); });
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.4), new THREE.MeshBasicMaterial({ map: L.t, toneMapped: false })); pl.position.set(0, 2.28, 1.105); g.add(pl);
+  // tolva y tubo neumático hasta la pared (por ahí llegan los guiones aprobados en la oficina)
+  const tolva = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.35, 0.8, 4, 1, true), std(0xbfc5ce, { metalness: 0.7, roughness: 0.3, side: THREE.DoubleSide })); tolva.rotation.y = Math.PI / 4; tolva.position.set(-1.45, 2.85, -0.6); tolva.castShadow = true; g.add(tolva);
+  const vidT = new THREE.MeshStandardMaterial({ color: 0xcfe9ff, transparent: true, opacity: 0.22, roughness: 0.05, depthWrite: false });
+  const yT = 4.05, zPared = Z0 + 0.4 - Z, L1 = yT - 3.2;
+  const tv = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, L1 + 0.15, 14, 1, true), vidT); tv.position.set(-1.45, 3.2 + L1 / 2, -0.6); g.add(tv);
+  const th = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, -0.6 - zPared, 14, 1, true), vidT); th.rotation.x = Math.PI / 2; th.position.set(-1.45, yT, (zPared - 0.6) / 2); g.add(th);
+  for (let z = zPared + 0.6; z < -0.7; z += 1.6) { const a = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.025, 6, 16), metal); a.position.set(-1.45, yT, z); g.add(a); }
+  const codoT = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), metal); codoT.position.set(-1.45, yT, -0.6); g.add(codoT);
+  for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.2, 4, 10), glowM(col, 2.2)); m.rotation.x = Math.PI / 2; g.add(m);
+    maq.capsulas.push({ m, k: i * 0.5, v: 0.12, ruta: { x: -1.45, y: yT, z0: zPared, z1: -0.6, L1: -0.6 - zPared, L2: yT - 3.2 } }); }
+  // volante y prensa
+  const vol = new THREE.Group(); vol.position.set(2.2, 1.0, -0.2); g.add(vol);
+  const rueda = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.07, 8, 28), std(0x30343d, { metalness: 0.8, roughness: 0.3 })); rueda.rotation.y = Math.PI / 2; vol.add(rueda);
+  for (let k = 0; k < 3; k++) { const r = box(0.04, 0.9, 0.06, metal, 0.02, 0, 0, vol, false); r.rotation.x = k * Math.PI / 3; }
+  maq.volantes.push(vol);
+  for (const dx of [0.55, 1.25]) { cyl(0.16, 0.16, 0.3, oscuro, dx, 2.6, -0.4, g, 14); const pm = cyl(0.07, 0.07, 0.55, metal, dx, 2.95, -0.4, g, 10); maq.pistones.push({ m: pm, y0: 2.95, f: dx * 3 + cx }); }
+  // columna de señalización
+  const cs = new THREE.Group(); cs.position.set(1.8, 2.45, 1.0); g.add(cs); cyl(0.02, 0.02, 0.3, oscuro, 0, 0.15, 0, cs, 6);
+  ['#ff3b3b', '#ffb020', '#34d399'].forEach((c, i) => { const m = cyl(0.07, 0.07, 0.12, glowM(new THREE.Color(c).getHex(), i === 2 ? 2.4 : 0.15), 0, 0.36 + (2 - i) * 0.13, 0, cs, 12); if (i === 1) { m.id2 = 1; maq.balizas.push(m); } });
+  // tres paneles de mando: dos en pedestal y uno sobre la máquina
+  const hmi = [];
+  for (const [x, y, z, ry, rx] of [[-2.75, 1.45, 2.35, 0.25, -0.25], [2.75, 1.45, 2.35, -0.25, -0.25], [0.95, 2.62, 0.95, 0, -0.45]]) {
+    if (y < 2) { box(0.1, 1.05, 0.1, oscuro, x, 0.52, z - 0.05, g); box(1.0, 0.08, 0.4, std(0xf2c200, { metalness: 0.3 }), x, 1.06, z + 0.12, g); }
+    const M = pantalla(0.9, 0.52, 480, 280, (gg, W, H) => dibujarMonitor(gg, W, H, null, s.color)); M.position.set(x, y, z); M.rotation.set(rx, ry, 0, 'YXZ'); g.add(M); hmi.push(M);
+  }
+  return hmi;
+}
+// Impresora de miniaturas: plóter que saca la portada impresa (la misma que se ve en la pantalla de la pared)
+function impresora(G, x, z, miniP, maq) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = Math.PI / 2; G.add(g);
+  const cuerpoM = std(0xd5d9e0, { metalness: 0.5, roughness: 0.35 }), oscuro = std(0x23262e, { metalness: 0.6, roughness: 0.4 });
+  box(2.6, 0.18, 1.2, oscuro, 0, 0.09, 0, g); for (const sx of [-1.15, 1.15]) box(0.18, 0.75, 0.9, cuerpoM, sx, 0.55, 0, g);
+  box(2.6, 0.42, 0.95, cuerpoM, 0, 1.12, 0, g); box(2.62, 0.08, 0.97, std(0xb38cff, { metalness: 0.3 }), 0, 1.36, 0, g);
+  const hoja = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.9), new THREE.MeshBasicMaterial({ map: miniP.userData.lienzo.t, toneMapped: false, side: THREE.DoubleSide }));
+  hoja.position.set(0, 0.78, 0.72); hoja.rotation.x = -1.05; g.add(hoja);
+  const cab = box(0.2, 0.12, 0.3, std(0xb38cff), 0, 1.0, 0.45, g); maq.pistones.push({ m: cab, y0: 1.0, f: 9 });
+  const M = pantalla(0.7, 0.4, 420, 250, (gg, W, H) => dibujarMonitor(gg, W, H, null, '#b38cff')); M.position.set(0.9, 1.62, 0.25); M.rotation.x = -0.35; g.add(M);
+  return M;
+}
+function zonaSuelo(w, d, color) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * d / w); const g = c.getContext('2d'); const W = c.width, H = c.height, b = 18;
+  g.fillStyle = color; g.globalAlpha = 0.06; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+  g.save(); g.beginPath(); g.rect(0, 0, W, H); g.rect(b, b, W - 2 * b, H - 2 * b); g.clip('evenodd');
+  g.fillStyle = '#f2c200'; g.fillRect(0, 0, W, H); g.fillStyle = '#111'; for (let i = -H; i < W + H; i += 36) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 18, 0); g.lineTo(i + 18 - H, H); g.lineTo(i - H, H); g.fill(); } g.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.8, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; return m;
+}
 function mesa(G, x, z, color, vertical, i, ry = 0) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; G.add(g);
   const tab = std(0xe9e4dc, { roughness: 0.45 }), pata = std(0x1a1c22, { metalness: 0.8, roughness: 0.3 });

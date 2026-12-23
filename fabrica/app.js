@@ -1,6 +1,7 @@
 // Mega Fábrica de contenido: estudio de creación, chats con el equipo, tareas, calendario y miniaturas.
 // Todo piensa con Claude a través de la página (tu plan de claude.ai) y todo se fabrica en tu navegador.
-import { crearFabrica, SECCIONES, PLANTILLA, huecoLibre as huecoEstante, huecoTexto, ZONAS } from './edificio.js';
+import { crearFabrica, SECCIONES, PLANTILLA, huecoLibre as huecoEstante, huecoTexto, ZONAS, FASES } from './edificio.js';
+import { analisisTecnico, revisarPlan, revisarNormas, promptViral, veredicto, UMBRAL } from './calidad.js';
 import { DESTINOS, CANALES_LARGO, NORMAS_COMUNES, contexto } from './canales.js';
 
 let OFI, fab, motorP = null, FICHAS = {};
@@ -21,7 +22,9 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const hoyISO = () => new Date().toISOString().slice(0, 10);
 const fmtFecha = f => { try { return new Date(f + 'T12:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { return f; } };
 const COLOR = { reels: '#ff4fa3', tiktok: '#25f4ee', shorts: '#ff3b3b', largo: '#f7b955' };
-const ESTADOS = ['idea', 'guion', 'voz', 'vídeo', 'listo', 'programado', 'publicado'];
+const ESTADOS = ['idea', 'guion', 'voz', 'vídeo', 'calidad', 'retrabajo', 'listo', 'programado', 'publicado'];
+// Pasa a empaquetado y calendario si el control lo ha dado por apto, si lo has aprobado tú o si es de antes del control
+const qcOk = p => !!(p && (p.qc?.apto || p.qc?.forzado || (['listo', 'programado', 'publicado'].includes(p.estado) && !p.qc)));
 
 /* ---------------- Datos (base de datos de la página o, sin ella, este navegador) ---------------- */
 const D = { piezas: [], tareas: [], notas: {}, chats: {} };
@@ -79,7 +82,7 @@ const ctxDestino = (dest, canal) => contexto(dest, canal, D.notas, fichaRepo);
 /* ---------------- Interfaz ---------------- */
 let raiz, cuerpo, pestana = 'crear';
 const TABS = [
-  ['crear', '⚡ Crear'], ['reels', 'Reels'], ['tiktok', 'TikTok'], ['shorts', 'Shorts'], ['largo', 'Largo'],
+  ['crear', '⚡ Crear'], ['reels', 'Reels'], ['tiktok', 'TikTok'], ['shorts', 'Shorts'], ['largo', 'Largo'], ['calidad', '✓ Calidad'],
   ['almacen', 'Almacén'], ['miniaturas', 'Miniaturas'], ['calendario', 'Calendario'], ['tareas', 'Tareas'], ['chats', 'Chats'],
 ];
 function montarUI() {
@@ -95,7 +98,7 @@ function montarUI() {
   document.body.append(raiz);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && raiz.classList.contains('on') && !document.querySelector('.fab-tele')) cerrar(); });
 }
-const VISTA_TAB = { crear: 'fabrica', reels: 'reels', tiktok: 'tiktok', shorts: 'shorts', largo: 'largo', miniaturas: 'mini', calendario: 'control', tareas: 'control', chats: 'fabrica', almacen: 'almacen' };
+const VISTA_TAB = { crear: 'fabrica', reels: 'reels', tiktok: 'tiktok', shorts: 'shorts', largo: 'largo', miniaturas: 'mini', calendario: 'control', tareas: 'control', chats: 'fabrica', almacen: 'almacen', calidad: 'calidad' };
 function abrir(t) {
   const misma = pestana === t && raiz.classList.contains('on'), y = cuerpo.scrollTop;
   pestana = t; raiz.classList.add('on'); requestAnimationFrame(() => desplazarVista(true));
@@ -103,7 +106,7 @@ function abrir(t) {
   const v = fab?.vistas[VISTA_TAB[t]]; if (v && !misma) OFI.volar(v);
   cuerpo.replaceChildren(); cuerpo.scrollTop = 0;
   if (misma) requestAnimationFrame(() => { if (!S.irA) cuerpo.scrollTop = y; });
-  ({ crear: vistaCrear, reels: vistaSeccion, tiktok: vistaSeccion, shorts: vistaSeccion, largo: vistaSeccion, miniaturas: vistaMiniaturas, almacen: vistaAlmacen, calendario: vistaCalendario, tareas: vistaTareas, chats: vistaChats })[t](t);
+  ({ crear: vistaCrear, reels: vistaSeccion, tiktok: vistaSeccion, shorts: vistaSeccion, largo: vistaSeccion, miniaturas: vistaMiniaturas, almacen: vistaAlmacen, calendario: vistaCalendario, tareas: vistaTareas, chats: vistaChats, calidad: vistaCalidad })[t](t);
   pintarKpis();
 }
 // Primera visita: la cámara cruza la pasarela y entra en la fábrica
@@ -130,6 +133,7 @@ function pintarKpis() {
   const semana = D.piezas.filter(p => p.estado === 'publicado' && Date.now() - (p.upd || 0) < 7 * 864e5).length;
   k.replaceChildren(
     h('span', { class: 'fab-kpi' }, 'En marcha ', h('b', {}, n(['idea', 'guion', 'voz', 'vídeo']))),
+    h('span', { class: 'fab-kpi' }, 'En control ', h('b', {}, n(['calidad', 'retrabajo']))),
     h('span', { class: 'fab-kpi' }, 'Listos ', h('b', {}, n(['listo']))),
     h('span', { class: 'fab-kpi' }, 'Programados ', h('b', {}, n(['programado']))),
     h('span', { class: 'fab-kpi' }, 'Publicados 7 d ', h('b', {}, semana)),
@@ -143,8 +147,8 @@ const nuevaSesion = () => ({ dest: null, canal: 'jaggerbomb', tema: '', temas: [
 let S = nuevaSesion();
 function vistaCrear() {
   let bGuion;
-  const pasos = ['Destino', 'Tema', 'Voz', 'Guion', 'Vídeo', 'Paquete'];
-  const paso = !S.dest ? 0 : !S.tema ? 1 : !S.plan ? 2 : !S.pieza?.videoOk ? 4 : 5;
+  const pasos = ['Destino', 'Tema', 'Voz', 'Guion', 'Vídeo', 'Calidad', 'Paquete'];
+  const paso = !S.dest ? 0 : !S.tema ? 1 : !S.plan ? 2 : !S.pieza?.videoOk ? 4 : !qcOk(S.pieza) ? 5 : 6;
   cuerpo.append(h('div', { class: 'fab-steps' }, pasos.map((p, i) => h('button', { type: 'button', class: 'fab-step' + (i === paso ? ' on' : i < paso ? ' ok' : ''), onclick: () => irPaso(i + 1) }, `${i + 1}. ${p}`))));
   if (S.irA) { const n = S.irA; S.irA = 0; setTimeout(() => irPaso(n), 60); }
   avisoEl = h('div', { class: 'fab-msg', 'aria-live': 'polite' });
@@ -242,6 +246,10 @@ function pintarGuion() {
     try { const M = await motor(); const p = await claude(`${ctxDestino(S.dest, S.canal)}\n\n${M.GUIA_PLAN}\n\nPLAN ACTUAL:\n${JSON.stringify(S.plan)}\n\nCAMBIO QUE PIDE EL JEFE: ${fb.value}\nDevuelve el plan completo corregido, SOLO JSON.`, { json: true });
       S.plan = M.normalizarPlan({ ...p, formato: D0.formato }); S.pieza.plan = S.plan; await guardarPieza(S.pieza); abrir('crear'); } catch (e) { aviso(e.message, true); } finally { bFb.disabled = false; } } }, 'Aplicar');
   card.append(h('div', { class: 'fab-row' }, fb, bFb));
+  const bPre = h('button', { type: 'button', class: 'fab-btn', onclick: async () => { bPre.disabled = true; aviso('Teo revisa el gancho y la retención del guion…');
+    try { await preControl(S.pieza); aviso(''); abrir('crear'); } catch (e) { aviso(e.message, true); } finally { bPre.disabled = false; } } }, S.pieza?.preqc ? '↻ Repetir pre-control' : '🔎 Pre-control del guion');
+  card.append(h('div', { class: 'fab-row' }, bPre, h('small', { class: 'm' }, 'Antes de mandarlo a la planta: Teo puntúa gancho y retención y propone arreglos.')));
+  if (S.pieza?.preqc) card.append(informe(S.pieza.preqc, { arreglar: true }));
   cuerpo.append(card);
   // 5. Vídeo
   const v = h('section', { class: 'fab-card' }, h('h3', {}, '5 · Vídeo'));
@@ -261,7 +269,7 @@ function pintarGuion() {
   if (S.voz !== 'ninguna' && !S.vozBuf) v.append(h('p', { class: 'm' }, 'Falta la voz: sin ella, el vídeo sale con texto en pantalla.'));
   cuerpo.append(v);
   if (S.pieza?._video) pintarResultado(zona);
-  if (S.pieza?.videoOk) pintarPaquete();
+  if (S.pieza?.videoOk) { pintarCalidad(); if (qcOk(S.pieza)) pintarPaquete(); }
 }
 async function grabarFinal(btn, barra, est, zona) {
   btn.disabled = true; const M = await motor(); const ab = new AbortController();
@@ -274,10 +282,10 @@ async function grabarFinal(btn, barra, est, zona) {
   try {
     let ult = 0;
     const r = await M.renderVideo(S.plan, { canvas: cv, voz: S.vozBuf, clips: S.clips, signal: ab.signal, onProgress: (p, m) => { barra.firstChild.style.width = (p * 100).toFixed(1) + '%'; if (m) est.textContent = m; const n = performance.now(); if (n - ult > 200) { ult = n; fab.pantalla(S.dest, cv); } } });
-    S.pieza._video = r; S.pieza.videoOk = true; S.pieza.estado = 'listo'; S.pieza.dur = r.dur; S.pieza.mime = r.mime;
+    S.pieza._video = r; S.pieza.videoOk = true; S.pieza.estado = 'calidad'; S.pieza.dur = r.dur; S.pieza.mime = r.mime; delete S.pieza.qc;
     if (OFI.assets) { try { const a = await OFI.assets.upload(new Blob([r.blob], { type: r.mime.split(';')[0] })); S.pieza.videoId = a.id; } catch (e) { /* sin permiso de subir: queda en el navegador */ } }
     S.irA = 6; await guardarPieza(S.pieza); est.textContent = `Vídeo listo · ${r.dur.toFixed(1)} s · ${(r.blob.size / 1048576).toFixed(1)} MB`;
-    abrir('crear');
+    abrir('crear'); pasarControl(S.pieza);
   } catch (e) { est.textContent = e.name === 'AbortError' ? 'Grabación cancelada.' : (e.message || 'Error al grabar.'); est.classList.add('err'); }
   finally { btn.disabled = false; bStop.remove(); }
 }
@@ -304,7 +312,7 @@ async function aDrive(blob, titulo, mime) {
   catch (e) { return OFI.mcpFix ? OFI.mcpFix('Google Drive', e) : 'No se pudo subir a Drive.'; }
 }
 function pintarPaquete() {
-  const p = S.pieza; const card = h('section', { class: 'fab-card' }, h('h3', {}, '6 · Paquete para publicar'));
+  const p = S.pieza; const card = h('section', { class: 'fab-card' }, h('h3', {}, '7 · Paquete para publicar'));
   const msg = h('div', { class: 'fab-msg' });
   const bV = h('button', { type: 'button', class: 'fab-btn ok', onclick: async () => { const b = await blobVideo(p); msg.textContent = b ? await bajar(b, nombreArchivo(p, '.' + ext(p.mime))) : 'El vídeo ya no está en este navegador.'; } }, '⬇ Descargar vídeo');
   const bD = h('button', { type: 'button', class: 'fab-btn', onclick: async () => { msg.textContent = 'Subiendo a Drive…'; const b = await blobVideo(p); msg.textContent = b ? await aDrive(b, nombreArchivo(p, '.' + ext(p.mime)), (p.mime || 'video/mp4').split(';')[0]) : 'El vídeo ya no está en este navegador.'; } }, '☁ Subir a Drive');
@@ -322,7 +330,7 @@ function pintarPaquete() {
   }
   // Calendario
   const f = h('input', { type: 'date', value: p.fecha || huecoLibre(p.dest) }), t = h('input', { type: 'time', value: p.hora || DESTINOS[p.dest].hora });
-  const bC = h('button', { type: 'button', class: 'fab-btn', onclick: async () => { p.fecha = f.value; p.hora = t.value; p.estado = 'programado'; await guardarPieza(p); msg.textContent = `En el calendario para el ${fmtFecha(p.fecha)} a las ${p.hora}. Recuerda: lo subes tú y luego lo marcas como publicado.`; } }, '📅 Poner en el calendario');
+  const bC = h('button', { type: 'button', class: 'fab-btn', onclick: async () => { if (!qcOk(p)) { msg.textContent = 'Antes tiene que pasar el control de calidad.'; return; } p.fecha = f.value; p.hora = t.value; p.estado = 'programado'; await guardarPieza(p); msg.textContent = `En el calendario para el ${fmtFecha(p.fecha)} a las ${p.hora}. Recuerda: lo subes tú y luego lo marcas como publicado.`; } }, '📅 Poner en el calendario');
   card.append(h('div', { class: 'fab-row' }, h('span', {}, 'Publicar:'), f, t, bC));
   card.append(h('div', { class: 'fab-row' }, h('button', { type: 'button', class: 'fab-btn', onclick: () => { S = nuevaSesion(); abrir('crear'); } }, '＋ Otra pieza')));
   cuerpo.append(card);
@@ -404,9 +412,10 @@ function vistaSeccion(dest) {
 function filaPieza(p) {
   const est = h('span', { class: 'fab-est ' + (p.estado || '') }, p.estado || 'idea');
   const sel = h('select', { onclick: e => e.stopPropagation(), onchange: async e => { p.estado = e.target.value; await guardarPieza(p); est.textContent = p.estado; est.className = 'fab-est ' + p.estado; } }, ESTADOS.map(s => h('option', { value: s, selected: s === p.estado }, s)));
-  const fila = h('div', { class: 'fab-pieza' + (S.resaltar === p.id ? ' resaltada' : ''), style: `--c:${COLOR[p.dest]}`, onclick: () => { S = { ...nuevaSesion(), dest: p.dest, canal: p.canal || 'jaggerbomb', tema: p.tema, plan: p.plan, pieza: p }; abrir('crear'); } },
+  const fila = h('div', { class: 'fab-pieza' + (S.resaltar === p.id ? ' resaltada' : ''), style: `--c:${COLOR[p.dest]}`, onclick: () => { S = { ...nuevaSesion(), dest: p.dest, canal: p.canal || 'jaggerbomb', tema: p.tema, gancho: p.gancho, plan: p.plan, pieza: p }; abrir('crear'); } },
     h('div', { class: 'ph' }), h('div', {}, h('b', {}, p.titulo || p.tema), h('small', {}, `${DESTINOS[p.dest]?.nombre || ''}${p.canal ? ' · ' + (CANALES_LARGO.find(c => c.id === p.canal)?.nombre || '') : ''}${p.fecha ? ' · ' + fmtFecha(p.fecha) + ' ' + (p.hora || '') : ''}`)),
     h('div', { style: 'display:flex;flex-direction:column;gap:4px;align-items:flex-end' }, est, sel));
+  if (p.qc) fila.children[1].append(h('small', { class: 'hueco', style: `color:${p.qc.apto || p.qc.forzado ? '#34d399' : '#ffb020'}` }, `✓ Control: ${p.qc.nota != null ? String(p.qc.nota).replace('.', ',') : '—'} · ${p.qc.apto ? 'apto' : p.qc.forzado ? 'aprobado por ti' : 'retocar'}`));
   if (p.hueco && p.estado === 'programado') fila.children[1].append(h('small', { class: 'hueco' }, '📦 ' + huecoTexto(p.hueco)));
   if (S.resaltar === p.id) { S.resaltar = null; setTimeout(() => fila.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }
   return fila;
@@ -501,22 +510,240 @@ function vistaTareas() {
   const quien = h('select', {}, h('option', { value: '' }, 'Sin asignar'), ...equipo().map(e => h('option', { value: e.id }, e.nombre)));
   const add = async () => { if (!inp.value.trim()) return; await guardarTarea({ id: uid(), titulo: inp.value.trim(), quien: quien.value, col: 'pendiente', creada: Date.now() }); abrir('tareas'); };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+  cuerpo.append(catalogo());
   cuerpo.append(h('section', { class: 'fab-card' }, h('h3', {}, 'Tareas del equipo'), h('div', { class: 'fab-row' }, inp, quien, h('button', { type: 'button', class: 'fab-btn go', onclick: add }, 'Añadir'))));
   const cols = [['pendiente', 'Pendiente'], ['curso', 'En curso'], ['hecho', 'Hecho']];
-  cuerpo.append(h('div', { class: 'fab-kanban' }, cols.map(([c, t]) => h('div', {}, h('h3', {}, t), ...D.tareas.filter(x => x.col === c).map(x => {
+  cuerpo.append(h('div', { class: 'fab-kanban' }, cols.map(([c, t]) => h('div', {}, h('h3', {}, t), ...D.tareas.filter(x => x.col === c && !x.resultado).map(x => {
     const e = equipo().find(m => m.id === x.quien);
     return h('div', { class: 'fab-tarea' }, h('span', {}, x.titulo), e ? h('small', {}, '→ ' + e.nombre) : null, h('div', { class: 'fab-row' },
       c !== 'pendiente' ? h('button', { type: 'button', class: 'fab-btn', onclick: async () => { x.col = cols[cols.findIndex(k => k[0] === c) - 1][0]; await guardarTarea(x); abrir('tareas'); } }, '←') : null,
       c !== 'hecho' ? h('button', { type: 'button', class: 'fab-btn', onclick: async () => { x.col = cols[cols.findIndex(k => k[0] === c) + 1][0]; await guardarTarea(x); abrir('tareas'); } }, '→') : null,
       e && c !== 'hecho' ? h('button', { type: 'button', class: 'fab-btn', onclick: () => { chatActual = e.id; abrir('chats'); setTimeout(() => enviar(`Encárgate de esta tarea y dime el resultado: «${x.titulo}»`), 50); } }, 'Hazla') : null,
       h('button', { type: 'button', class: 'fab-btn warn', onclick: async () => { await borrarTarea(x); abrir('tareas'); } }, '✕')));
-  })))));
+  })))));  const res = resultados(); if (res) cuerpo.append(res);
+}
+
+/* ---------------- Control de calidad ---------------- */
+const QC_EN_CURSO = new Set(), QC_MSG = {};
+const coma = n => String(n).replace('.', ',');
+const textosPieza = p => [p.titulo, p.paquete?.titulo, p.paquete?.texto_post, ...(p.plan?.planos || []).flatMap(x => [x.texto_voz, x.rotulo])];
+function normasChecks(p) {
+  const n = revisarNormas(textosPieza(p), { dest: p.dest, canal: p.canal, canales: CANALES_LARGO });
+  return n.length ? n.map((x, i) => ({ id: 'norma' + i, nombre: 'Normas', nivel: x.nivel, detalle: x.detalle })) : [{ id: 'normas', nombre: 'Normas', nivel: 'ok', detalle: 'Sin canales, webs, BOTRADE, ingresos ni datos sin verificar' }];
+}
+async function revisionViral(p, conVideo) {
+  return await claude(promptViral({ ctx: ctxDestino(p.dest, p.canal), D0: DESTINOS[p.dest], plan: p.plan, titulo: p.paquete?.titulo || p.titulo, post: p.paquete?.texto_post, conVideo }), { json: true });
+}
+// Pre-control del guion (antes de mandarlo a la planta)
+async function preControl(p) {
+  if (!p?.plan) throw new Error('Primero hace falta el guion.');
+  const tec = [...revisarPlan(p.plan, DESTINOS[p.dest]), ...normasChecks(p)];
+  const viral = await revisionViral(p, false);
+  p.preqc = { t: Date.now(), tecnico: tec, viral, ...veredicto(tec, viral) }; await guardarPieza(p); return p.preqc;
+}
+// Control completo: medidas del vídeo + ritmo + normas + revisión viral
+async function controlCalidad(p, msg = () => {}) {
+  const D0 = DESTINOS[p.dest], propia = S.pieza?.id === p.id;
+  const blob = await blobVideo(p).catch(() => null);
+  const med = await analisisTecnico(blob, { D0, plan: p.plan, vozDur: propia ? S.vozBuf?.duration || 0 : 0, durConocida: p.dur || 0, conVoz: propia && S.voz !== 'ninguna', onPaso: msg });
+  const tecnico = [...med, ...revisarPlan(p.plan, D0), ...normasChecks(p)];
+  let viral = null, error = '';
+  msg('Teo revisa gancho, retención y normas…');
+  try { viral = await revisionViral(p, true); } catch (e) { error = e.message; }
+  const v = veredicto(tecnico, viral);
+  p.qc = { t: Date.now(), tecnico, viral, ...v, lufs: med.lufs ?? null, forzado: false, ...(error ? { error } : {}) };
+  if (['vídeo', 'calidad', 'retrabajo', 'listo'].includes(p.estado)) p.estado = v.apto ? 'listo' : viral ? 'retrabajo' : 'calidad';
+  await guardarPieza(p); if (viral) fab?.linea?.inspeccion(v.apto);
+  if (error) throw new Error('Medidas hechas, pero falta la revisión viral: ' + error);
+  return p.qc;
+}
+const refrescar = () => { if (raiz?.classList.contains('on')) abrir(pestana); };
+async function pasarControl(p, rerender = true) {
+  if (!p || QC_EN_CURSO.has(p.id)) return; QC_EN_CURSO.add(p.id);
+  const msg = t => { QC_MSG[p.id] = t; document.querySelectorAll(`[data-qcmsg="${p.id}"]`).forEach(el => { el.textContent = t; }); };
+  msg('Empezando el control…'); if (rerender) refrescar();
+  try { await controlCalidad(p, msg); msg(''); if (S.pieza?.id === p.id && qcOk(p)) S.irA = 7; } catch (e) { msg(e.message); }
+  finally { QC_EN_CURSO.delete(p.id); if (rerender) refrescar(); }
+}
+const NOMBRE_P = { gancho: 'Gancho', retencion: 'Retención', claridad: 'Claridad', promesa: 'Promesa', bucle: 'Bucle', titulo: 'Título', compartir: 'Compartir' };
+function informe(qc, { arreglar = false } = {}) {
+  const v = qc.viral || {}, P = v.puntos || {};
+  const est = qc.apto ? 'ok' : qc.forzado ? 'forz' : 'ko';
+  const box = h('div', { class: 'fab-qc' }, h('div', { class: 'fab-qc-cab ' + est }, h('b', {}, qc.apto ? '✓ APTO' : qc.forzado ? '✓ APROBADO POR TI' : '✕ RETOCAR'),
+    qc.nota != null ? h('span', { class: 'nota' }, coma(qc.nota)) : null, h('small', {}, qc.apto ? (v.resumen || '') : (qc.motivos || []).join(' · '))));
+  const barras = Object.entries(P).filter(([, x]) => x != null && x !== '').map(([k, x]) => h('div', { class: 'fab-qc-bar' }, h('span', {}, NOMBRE_P[k] || k),
+    h('i', {}, h('u', { style: `width:${Math.max(0, Math.min(10, +x)) * 10}%;background:${+x >= 8 ? '#34d399' : +x >= 6.5 ? '#f7b955' : '#ff6b7a'}` })), h('b', {}, coma(x))));
+  if (barras.length) box.append(h('div', { class: 'fab-qc-bars' }, barras));
+  box.append(h('div', { class: 'fab-qc-checks' }, (qc.tecnico || []).map(c => h('div', { class: 'c ' + c.nivel }, h('i', {}, c.nivel === 'ok' ? '✓' : c.nivel === 'aviso' ? '!' : '✕'), h('b', {}, c.nombre), h('span', {}, c.detalle)))));
+  if (v.caidas?.length) box.append(h('details', {}, h('summary', {}, `Dónde se iría la gente (${v.caidas.length})`), ...v.caidas.map(c => h('div', { class: 'm' }, `${c.t || ''} · ${c.motivo || ''}`))));
+  if (v.normas?.filter(Boolean).length) box.append(h('div', { class: 'fab-msg err' }, 'Normas: ' + v.normas.filter(Boolean).join(' · ')));
+  if (v.arreglos?.length) box.append(h('div', {}, h('span', { class: 'fab-tag' }, 'Arreglos que propone Teo'), h('ol', { class: 'fab-qc-arr' }, v.arreglos.map(a => h('li', {}, a)))));
+  if (arreglar && v.arreglos?.length) { const b = h('button', { type: 'button', class: 'fab-btn go', onclick: async () => { b.disabled = true; try { await aplicarArreglos(v.arreglos); } catch (e) { aviso(e.message, true); b.disabled = false; } } }, '🛠 Aplicar estos arreglos al guion'); box.append(b); }
+  box.append(h('small', { class: 'm' }, `Revisado el ${new Date(qc.t).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}. Umbral: nota ≥ ${coma(UMBRAL.nota)} y gancho ≥ ${UMBRAL.gancho}. La nota viral es una estimación de Claude, no garantiza visitas.`));
+  return box;
+}
+async function aplicarArreglos(arreglos) {
+  const M = await motor(); const D0 = DESTINOS[S.dest]; aviso('Reescribiendo el guion con los arreglos de Teo…');
+  const p = await claude(`${ctxDestino(S.dest, S.canal)}\n\n${M.GUIA_PLAN}\n\nPLAN ACTUAL:\n${JSON.stringify(S.plan)}\n\nARREGLOS DEL CONTROL DE CALIDAD (aplícalos todos sin inventar datos):\n${arreglos.map((a, i) => `${i + 1}. ${a}`).join('\n')}\nDevuelve el plan completo corregido, SOLO JSON.`, { json: true });
+  S.plan = M.normalizarPlan({ ...p, formato: D0.formato }); S.pieza.plan = S.plan; delete S.pieza.preqc;
+  if (S.pieza.videoOk) { S.pieza.videoOk = false; S.pieza.estado = 'guion'; delete S.pieza.qc; }
+  await guardarPieza(S.pieza); aviso('Guion corregido. Pásale el pre-control o fabrica el vídeo otra vez.'); S.irA = 4; abrir('crear');
+}
+function pintarCalidad() {
+  const p = S.pieza; const card = h('section', { class: 'fab-card' }, h('h3', {}, '6 · Control de calidad'),
+    h('p', { class: 'm' }, 'Teo mide el vídeo de verdad (duración, formato, negros, imagen parada, bucle, volumen y pico), revisa el ritmo y las normas, y con Claude puntúa gancho y retención. Solo pasa a empaquetado si es apto o si lo apruebas tú.'));
+  const m = h('div', { class: 'fab-msg', 'data-qcmsg': p.id }, QC_MSG[p.id] || '');
+  if (QC_EN_CURSO.has(p.id)) card.append(h('div', { class: 'fab-bar indet' }, h('i')), m);
+  else if (!p.qc) card.append(h('div', { class: 'fab-row' }, h('button', { type: 'button', class: 'fab-btn go', onclick: () => pasarControl(p) }, '🔎 Pasar control de calidad'), m));
+  else {
+    card.append(informe(p.qc), m);
+    const fila = h('div', { class: 'fab-row' }, h('button', { type: 'button', class: 'fab-btn', onclick: () => pasarControl(p) }, '↻ Repetir control'));
+    if (!p.qc.apto && !p.qc.forzado) {
+      if (p.qc.viral?.arreglos?.length) { const b = h('button', { type: 'button', class: 'fab-btn go', onclick: async () => { b.disabled = true; try { await aplicarArreglos(p.qc.viral.arreglos); } catch (e) { aviso(e.message, true); b.disabled = false; } } }, '🛠 Corregir el guion y volver a fabricar'); fila.append(b); }
+      fila.append(h('button', { type: 'button', class: 'fab-btn warn', onclick: async () => { p.qc.forzado = true; p.estado = 'listo'; await guardarPieza(p); S.irA = 7; abrir('crear'); } }, 'Aprobar igualmente (lo decido yo)'));
+    }
+    card.append(fila);
+  }
+  cuerpo.append(card);
+}
+const INFO_FASES = {
+  recepcion: 'La orden llega de la oficina con el guion ya investigado y aprobado (ahí se hace el pre-control).',
+  voz: 'Tu voz con el teleprompter o un audio subido; el vídeo se ajusta a su duración.',
+  render: 'El motor 3D genera las escenas en tu navegador.',
+  montaje: '✓ Se mide el ritmo: encuadre nuevo cada 2–4 s y sin repetir el mismo tipo de escena seguido.',
+  sonido: '✓ Se mide el volumen (≈ −14 LUFS) y el pico (≤ −1,5 dB).',
+  acabado: 'Rótulos y subtítulos (.srt desde Tareas).',
+  calidad: '✓ Control técnico + revisión viral con veredicto. Si falla, va a retrabajo con los arreglos.',
+  paquete: 'Título antiscroll, texto del post y 3 miniaturas; luego, al almacén.',
+};
+function vistaCalidad() {
+  cuerpo.append(h('section', { class: 'fab-card' }, h('h3', {}, 'Planta de producción y control de calidad'),
+    h('p', { class: 'm' }, 'La investigación y el guion se hacen en la oficina. A la planta llega la orden de producción y la pieza pasa por 8 máquinas. Lo marcado con ✓ se comprueba de verdad.'),
+    h('div', { class: 'fab-fases' }, FASES.map(f => h('div', { style: `--c:${f.color}` }, h('b', {}, f.n), h('div', {}, h('strong', {}, f.nombre), h('small', {}, INFO_FASES[f.id] || f.sub))))),
+    h('div', { class: 'fab-row' }, ...[['linea', 'Ver la línea'], ['calidad', 'Ver el control de calidad']].map(([v, t]) => h('button', { type: 'button', class: 'fab-btn', onclick: () => fab?.vistas[v] && OFI.volar(fab.vistas[v]) }, t)))));
+  const cola = D.piezas.filter(p => p.estado === 'calidad' || (p.estado === 'vídeo' && p.videoOk));
+  const retr = D.piezas.filter(p => p.estado === 'retrabajo');
+  const hechos = D.piezas.filter(p => p.qc).sort((a, b) => b.qc.t - a.qc.t).slice(0, 12);
+  const fila = p => { const f = filaPieza(p); const m = h('div', { class: 'fab-msg', 'data-qcmsg': p.id }, QC_MSG[p.id] || '');
+    return h('div', { class: 'fab-qc-fila' }, f, h('div', { class: 'fab-row' }, h('button', { type: 'button', class: 'fab-btn', disabled: QC_EN_CURSO.has(p.id), onclick: () => pasarControl(p) }, QC_EN_CURSO.has(p.id) ? 'Revisando…' : p.qc ? '↻ Repetir control' : '🔎 Pasar control'), m)); };
+  const bLote = h('button', { type: 'button', class: 'fab-btn go', disabled: !cola.length, onclick: async () => { bLote.disabled = true; for (const p of cola) await pasarControl(p, false); refrescar(); } }, `Pasar control a toda la cola (${cola.length})`);
+  cuerpo.append(h('section', { class: 'fab-card' }, h('div', { class: 'fab-row' }, h('h3', {}, `Cola de control (${cola.length})`), h('span', { style: 'margin-left:auto' }), bLote),
+    cola.length ? null : h('p', { class: 'm' }, 'Nada esperando. Cada vídeo que fabriques entra aquí solo.'), ...cola.map(fila)));
+  cuerpo.append(h('section', { class: 'fab-card' }, h('h3', {}, `Retrabajo (${retr.length})`), retr.length ? null : h('p', { class: 'm' }, 'Nada rechazado.'),
+    ...retr.map(p => h('div', {}, fila(p), p.qc?.motivos?.length ? h('small', { class: 'm' }, 'Motivo: ' + p.qc.motivos.join(' · ')) : null))));
+  if (hechos.length) cuerpo.append(h('section', { class: 'fab-card' }, h('h3', {}, 'Últimos controles'), ...hechos.map(p => h('details', {}, h('summary', {}, `${p.qc.apto ? '✓' : p.qc.forzado ? '✓·' : '✕'} ${coma(p.qc.nota ?? '—')} · ${DESTINOS[p.dest]?.nombre} · ${p.titulo || p.tema}`), informe(p.qc)))));
+}
+// Datos reales para las pantallas de la línea 3D
+function datosLinea() {
+  const n = e => D.piezas.filter(p => e.includes(p.estado)).length;
+  const ult = f => { const p = D.piezas.filter(f).sort((a, b) => (b.upd || 0) - (a.upd || 0))[0]; return p ? (p.titulo || p.tema) : ''; };
+  const medPlano = (() => { const ps = D.piezas.filter(p => p.plan?.planos?.length && ['vídeo', 'calidad', 'retrabajo', 'listo', 'programado', 'publicado'].includes(p.estado)); if (!ps.length) return null;
+    return ps.reduce((a, p) => a + p.plan.planos.reduce((x, y) => x + (+y.dur || 0), 0) / p.plan.planos.length, 0) / ps.length; })();
+  const qcs = D.piezas.filter(p => p.qc).sort((a, b) => b.qc.t - a.qc.t), aptos = qcs.filter(p => p.qc.apto || p.qc.forzado).length;
+  const lufs = qcs.find(p => p.qc.lufs != null)?.qc.lufs, u = qcs[0];
+  return {
+    linea: {
+      recepcion: { cifra: n(['guion']), etiqueta: 'guiones aprobados esperando', ultimo: ult(p => p.estado === 'guion'), barra: n(['guion']) / 10 },
+      voz: { cifra: n(['voz']), etiqueta: 'piezas en locución', ultimo: ult(p => p.estado === 'voz'), barra: n(['voz']) / 10 },
+      render: { cifra: n(['vídeo']), etiqueta: 'en render', ultimo: ult(p => p.estado === 'vídeo'), barra: n(['vídeo']) / 5 },
+      montaje: { cifra: medPlano ? coma(medPlano.toFixed(1)) + ' s' : '—', etiqueta: 'duración media por plano', barra: medPlano ? Math.min(1, 3 / medPlano) : 0 },
+      sonido: { cifra: lufs != null ? coma(lufs) + ' LUFS' : '—', etiqueta: 'última medida (objetivo −14)', barra: lufs != null ? Math.max(0, 1 - Math.abs(lufs + 14) / 6) : 0 },
+      acabado: { cifra: n(['calidad']), etiqueta: 'esperando el control', ultimo: ult(p => p.estado === 'calidad'), barra: n(['calidad']) / 10 },
+      calidad: { cifra: `${aptos}/${qcs.length}`, etiqueta: 'aptos / revisados', ultimo: u ? (u.titulo || u.tema) : '', barra: qcs.length ? aptos / qcs.length : 0 },
+      paquete: { cifra: D.piezas.filter(p => p.paquete).length, etiqueta: 'con título, texto y miniaturas', barra: 0.5 },
+    },
+    calidad: { titulo: u ? (u.titulo || u.tema) : '', nota: u?.qc.nota ?? null, apto: !!u?.qc.apto, forzado: !!u?.qc.forzado, aptos, retrabajo: n(['retrabajo']), cola: n(['calidad']) },
+  };
+}
+
+/* ---------------- Trabajos de fábrica (catálogo) ---------------- */
+const SALIDA_JSON = '\n\nNada inventado: si un dato no está claro, márcalo [VERIFICAR]. Devuelve SOLO JSON: {"resumen":"1–2 frases","items":[{"titulo":"...","detalle":"..."}],"ideas":[{"dest":"tiktok|reels|shorts|largo","canal":"solo si es largo","tema":"...","gancho":"...","fecha":"AAAA-MM-DD o vacío"}]} (deja vacío lo que no aplique).';
+const guionTxt = p => (p.plan?.planos || []).map(x => x.texto_voz).filter(Boolean).join(' ').slice(0, 6000) || '(sin guion todavía)';
+const yaHechos = dest => D.piezas.filter(p => !dest || p.dest === dest).slice(0, 40).map(p => '- ' + (p.titulo || p.tema)).join('\n') || '(ninguno)';
+const TRABAJOS = [
+  { id: 'radar', icono: '🔭', fase: 'Oficina · tendencias', quien: 'kira', nombre: 'Radar de tendencias', desc: '10 temas virales (de actualidad y eternos) con gancho y por qué funcionan.', pide: ['dest'], web: true,
+    p: ({ dest, canal }) => `${ctxDestino(dest, canal)}\n\nERES el equipo de tendencias. Busca lo que está funcionando AHORA (vídeos con millones de visualizaciones) y propón 10 temas con ángulo propio para este destino. Nada ya hecho:\n${yaHechos(dest)}\nRellena "ideas" (10) con dest="${dest}"${canal ? ` y canal="${canal}"` : ''}; en "items" pon las 3 tendencias de fondo que has visto.` },
+  { id: 'serie', icono: '📚', fase: 'Oficina · guion', quien: 'elsa', nombre: 'Planificar una serie', desc: 'Una serie de 5–8 capítulos sobre un tema, cada uno con su gancho y cliffhanger.', pide: ['dest', 'texto'],
+    p: ({ dest, canal, texto }) => `${ctxDestino(dest, canal)}\n\nPlanifica una SERIE sobre: ${texto}\n5–8 capítulos; cada uno con gancho propio y un final que lleve al siguiente. Rellena "ideas" (un capítulo por idea, dest="${dest}").` },
+  { id: 'ganchos', icono: '🪝', fase: 'Oficina · gancho', quien: 'hugo', nombre: '10 ganchos alternativos', desc: 'Diez primeros 1,5 s distintos para una pieza, del más fuerte al más flojo.', pide: ['pieza'],
+    p: ({ p }) => `${ctxDestino(p.dest, p.canal)}\n\nPIEZA: ${p.titulo || p.tema}\nGUION: ${guionTxt(p)}\n\nEscribe 10 ganchos alternativos (lo que se dice y se ve en el primer 1,5 s), del más fuerte al más flojo. En "items": titulo = el gancho, detalle = qué se ve y por qué para el scroll.` },
+  { id: 'adaptar', icono: '🔁', fase: 'Oficina · guion', quien: 'alba', nombre: 'Adaptar a otro destino', desc: 'Convierte una pieza en una versión para otro destino, sin mezclar sus instrucciones.', pide: ['pieza', 'dest'],
+    p: ({ p, dest, canal }) => `${ctxDestino(dest, canal)}\n\nPIEZA ORIGINAL (${DESTINOS[p.dest].nombre}): ${p.titulo || p.tema}\nGUION: ${guionTxt(p)}\n\nAdáptala a ${DESTINOS[dest].nombre} siguiendo SOLO las instrucciones de este destino. Rellena "ideas" (1–2, dest="${dest}") y en "items" qué cambia y por qué.` },
+  { id: 'recorte', icono: '✂️', fase: 'Planta · montaje', quien: 'marco', nombre: 'Reciclar en Shorts', desc: 'Saca de una pieza larga 3–5 Shorts con gancho propio.', pide: ['pieza'],
+    p: ({ p }) => `${ctxDestino('shorts')}\n\nVÍDEO LARGO: ${p.titulo || p.tema}\nGUION: ${guionTxt(p)}\n\nSaca 3–5 Shorts autónomos (cada uno se entiende sin ver el largo). Rellena "ideas" con dest="shorts".` },
+  { id: 'titulos', icono: '🏷️', fase: 'Planta · empaquetado', quien: 'mia', nombre: 'A/B de títulos y portadas', desc: '10 títulos antiscroll y 3 conceptos de portada para probar.', pide: ['pieza'],
+    p: ({ p }) => `${ctxDestino(p.dest, p.canal)}\n\nPIEZA: ${p.titulo || p.tema}\nGUION: ${guionTxt(p)}\n\nPropón 10 títulos antiscroll (clickbait agresivo pero verdadero) y 3 conceptos de portada (texto + qué se ve). En "items" pon todo (detalle = por qué funciona); en "resumen", cuál probar primero contra cuál.` },
+  { id: 'semana', icono: '🗓️', fase: 'Sala de control', quien: 'muse', nombre: 'Plan de la semana', desc: 'Mira los huecos de los próximos 7 días y propone qué fabricar para cada uno.', pide: [],
+    p: () => { const dias = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() + i + 1); return d.toISOString().slice(0, 10); });
+      const hueco = dias.map(f => `${f}: ${Object.keys(DESTINOS).filter(k => !D.piezas.some(p => p.dest === k && p.fecha === f)).join(', ') || 'completo'}`).join('\n');
+      return `La fábrica publica en TikTok, Reels, Shorts y vídeo largo.\n${NORMAS_COMUNES}\nHUECOS LIBRES por día (destinos sin pieza):\n${hueco}\nPIEZAS YA HECHAS:\n${yaHechos()}\nPropón qué fabricar para cubrir los huecos más importantes (máximo 10, sin pasarse de producción). Rellena "ideas" con dest, tema, gancho y fecha.`; } },
+  { id: 'srt', icono: '💬', fase: 'Planta · acabado', quien: 'gael', nombre: 'Subtítulos .srt', desc: 'Archivo de subtítulos con los tiempos del guion. Al instante, sin gastar Claude.', pide: ['pieza'], local: true },
+  { id: 'normas', icono: '🛡️', fase: 'Control de calidad', quien: 'teo', nombre: 'Auditoría de normas', desc: 'Revisa todas las piezas sin publicar: canales, webs, BOTRADE, ingresos, [VERIFICAR].', pide: [], local: true },
+  { id: 'lote', icono: '🧪', fase: 'Control de calidad', quien: 'teo', nombre: 'Pre-control en lote', desc: 'Pasa el pre-control (gancho y retención) a hasta 8 guiones que aún no lo tienen.', pide: [], local: true },
+  { id: 'informe', icono: '📊', fase: 'Dirección', quien: 'nyx', nombre: 'Informe de la fábrica', desc: 'Piezas por fase, aptos, retrabajo y nota media. Solo datos reales.', pide: [], local: true },
+];
+function srtDe(plan) {
+  const f = s => { const ms = Math.round(s * 1000), hh = Math.floor(ms / 3600000), mm = Math.floor(ms / 60000) % 60, ss = Math.floor(ms / 1000) % 60; return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`; };
+  let t = 0, n = 0; const out = [];
+  for (const pl of plan?.planos || []) { const d = +pl.dur || 0, pal = String(pl.texto_voz || '').split(/\s+/).filter(Boolean);
+    const trozos = []; for (let i = 0; i < pal.length; i += 7) trozos.push(pal.slice(i, i + 7).join(' '));
+    trozos.forEach((tx, i) => { const a = t + d * i / trozos.length, b = t + d * (i + 1) / trozos.length; out.push(`${++n}\n${f(a)} --> ${f(b)}\n${tx}\n`); }); t += d; }
+  return out.join('\n');
+}
+async function hacerTrabajo(T, inp, msg) {
+  let r, objetivo = inp.p ? ` · ${inp.p.titulo || inp.p.tema}` : inp.dest ? ` · ${DESTINOS[inp.dest].nombre}${inp.canal ? ' ' + (CANALES_LARGO.find(c => c.id === inp.canal)?.nombre || '') : ''}` : '';
+  if (T.id === 'srt') { if (!inp.p?.plan) throw new Error('Esa pieza aún no tiene guion.'); const txt = srtDe(inp.p.plan); msg(await bajar(new Blob([txt], { type: 'text/plain' }), nombreArchivo(inp.p, '.srt'))); r = { resumen: `Subtítulos de «${inp.p.titulo || inp.p.tema}»: ${txt.split('-->').length - 1} líneas con los tiempos del guion (si grabaste tu voz, revisa que encajen).` }; }
+  else if (T.id === 'normas') { const ps = D.piezas.filter(p => p.estado !== 'publicado'); const items = ps.map(p => ({ p, n: normasChecks(p).filter(c => c.nivel !== 'ok') })).filter(x => x.n.length).map(x => ({ titulo: `${DESTINOS[x.p.dest]?.nombre} · ${x.p.titulo || x.p.tema}`, detalle: x.n.map(c => c.detalle).join(' · ') }));
+    r = { resumen: items.length ? `${items.length} de ${ps.length} piezas sin publicar tienen algo que revisar.` : `Revisadas ${ps.length} piezas sin publicar: ninguna incumple las normas que se pueden comprobar en el texto.`, items }; }
+  else if (T.id === 'informe') { const items = ESTADOS.map(e => ({ titulo: e, detalle: Object.keys(DESTINOS).map(k => `${DESTINOS[k].nombre} ${D.piezas.filter(p => p.dest === k && p.estado === e).length}`).join(' · ') }));
+    const qcs = D.piezas.filter(p => p.qc), notas = qcs.map(p => p.qc.nota).filter(x => x != null), pre = D.piezas.filter(p => p.preqc?.nota != null);
+    items.push({ titulo: 'Control de calidad', detalle: `${qcs.length} revisadas · ${qcs.filter(p => p.qc.apto).length} aptas · ${qcs.filter(p => p.qc.forzado).length} aprobadas por ti · nota media ${notas.length ? coma((notas.reduce((a, b) => a + b, 0) / notas.length).toFixed(1)) : '—'}` });
+    items.push({ titulo: 'Pre-control de guiones', detalle: `${pre.length} guiones · nota media ${pre.length ? coma((pre.reduce((a, p) => a + p.preqc.nota, 0) / pre.length).toFixed(1)) : '—'}` });
+    r = { resumen: `${D.piezas.length} piezas en total, ${D.tareas.filter(t => t.col !== 'hecho').length} tareas abiertas. Datos de la base de la oficina; sin visitas ni ingresos.`, items }; }
+  else if (T.id === 'lote') { const ps = D.piezas.filter(p => p.plan?.planos?.length && !p.preqc && ['guion', 'voz', 'idea'].includes(p.estado)).slice(0, 8); if (!ps.length) throw new Error('No hay guiones sin pre-control.');
+    const items = []; for (const [i, p] of ps.entries()) { msg(`Revisando ${i + 1} de ${ps.length}: ${p.titulo || p.tema}…`); try { const q = await preControl(p); items.push({ titulo: `${q.apto ? '✓' : '✕'} ${coma(q.nota ?? '—')} · ${p.titulo || p.tema}`, detalle: q.apto ? (q.viral?.resumen || '') : (q.motivos || []).join(' · ') + (q.viral?.arreglos?.length ? ' — ' + q.viral.arreglos[0] : '') }); } catch (e) { items.push({ titulo: p.titulo || p.tema, detalle: e.message }); } }
+    r = { resumen: `${items.length} guiones revisados; ${items.filter(x => x.titulo.startsWith('✓')).length} aptos para mandar a la planta.`, items }; }
+  else { msg(`${equipo().find(e => e.id === T.quien)?.nombre || 'El equipo'} está en ello…`); r = await claude(T.p(inp) + SALIDA_JSON, { json: true, web: !!T.web }); if (!r) throw new Error('No ha llegado respuesta.'); }
+  const res = { resumen: String(r.resumen || ''), items: (r.items || []).slice(0, 30).map(x => ({ titulo: String(x.titulo || ''), detalle: String(x.detalle || '') })), ideas: (r.ideas || []).filter(x => DESTINOS[x.dest] && x.tema).slice(0, 15).map(x => ({ dest: x.dest, canal: x.canal || '', tema: String(x.tema), gancho: String(x.gancho || ''), fecha: /^\d{4}-\d\d-\d\d$/.test(x.fecha || '') ? x.fecha : '' })) };
+  await guardarTarea({ id: uid(), titulo: `${T.icono} ${T.nombre}${objetivo}`, quien: T.quien || '', col: 'hecho', creada: Date.now(), trabajo: T.id, resultado: res });
+}
+function catalogo() {
+  const destOps = () => [...['tiktok', 'reels', 'shorts'].map(k => h('option', { value: k }, DESTINOS[k].nombre)), ...CANALES_LARGO.map(c => h('option', { value: 'largo|' + c.id }, 'Largo · ' + c.nombre))];
+  const piezaOps = () => D.piezas.slice(0, 60).map(p => h('option', { value: p.id }, `${DESTINOS[p.dest]?.nombre} · ${(p.titulo || p.tema || '').slice(0, 50)}`));
+  const grid = h('div', { class: 'fab-trabajos' });
+  for (const T of TRABAJOS) {
+    const campos = {}; const fila = h('div', { class: 'fab-row' });
+    if (T.pide.includes('pieza')) { if (!D.piezas.length) continue; campos.pieza = h('select', {}, piezaOps()); fila.append(campos.pieza); }
+    if (T.pide.includes('dest')) { campos.dest = h('select', {}, destOps()); fila.append(campos.dest); }
+    if (T.pide.includes('texto')) { campos.texto = h('input', { type: 'text', placeholder: 'Tema de la serie…' }); fila.append(campos.texto); }
+    const msg = h('div', { class: 'fab-msg' });
+    const b = h('button', { type: 'button', class: 'fab-btn go', onclick: async () => {
+      const inp = {}; if (campos.pieza) inp.p = D.piezas.find(x => x.id === campos.pieza.value); if (campos.dest) { const [d, c] = campos.dest.value.split('|'); inp.dest = d; inp.canal = c || null; }
+      if (campos.texto) { inp.texto = campos.texto.value.trim(); if (!inp.texto) { msg.textContent = 'Escribe el tema.'; return; } }
+      b.disabled = true; msg.classList.remove('err'); msg.textContent = 'En marcha…';
+      try { await hacerTrabajo(T, inp, t => { msg.textContent = t; }); abrir('tareas'); setTimeout(() => cuerpo.querySelector('.fab-res')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); }
+      catch (e) { msg.textContent = e.message; msg.classList.add('err'); } finally { b.disabled = false; } } }, T.local ? '▶ Hacer' : '▶ Encargar');
+    fila.append(b);
+    grid.append(h('div', { class: 'fab-trab' }, h('div', { class: 'fab-row' }, h('span', { class: 'ico' }, T.icono), h('div', {}, h('b', {}, T.nombre), h('small', {}, `${T.fase} · ${equipo().find(e => e.id === T.quien)?.nombre || ''}${T.local ? ' · sin gastar Claude' : ''}`))), h('p', { class: 'm' }, T.desc), fila, msg));
+  }
+  return h('section', { class: 'fab-card' }, h('h3', {}, 'Trabajos de fábrica'), h('p', { class: 'm' }, 'Encargos que el equipo hace con un clic. Lo de la oficina prepara lo que luego entra en la planta; las ideas que salgan las mandas a la fábrica con «＋».'), grid);
+}
+function resultados() {
+  const ts = D.tareas.filter(t => t.resultado).sort((a, b) => (b.creada || 0) - (a.creada || 0)).slice(0, 25);
+  if (!ts.length) return null;
+  return h('section', { class: 'fab-card fab-res' }, h('h3', {}, 'Resultados de los trabajos'), ...ts.map((t, k) => { const r = t.resultado;
+    return h('details', { open: k === 0 }, h('summary', {}, `${t.titulo} · ${new Date(t.creada).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}`),
+      r.resumen ? h('p', {}, r.resumen) : null,
+      r.items?.length ? h('ol', { class: 'fab-qc-arr' }, r.items.map(x => h('li', {}, h('b', {}, x.titulo), x.detalle ? ' — ' + x.detalle : ''))) : null,
+      ...(r.ideas || []).map(x => { const b = h('button', { type: 'button', class: 'fab-btn', onclick: async () => { b.disabled = true; await guardarPieza({ id: uid(), dest: x.dest, canal: x.dest === 'largo' ? (CANALES_LARGO.find(c => c.id === x.canal) ? x.canal : 'jaggerbomb') : null, tema: x.tema, titulo: x.tema, gancho: x.gancho, estado: 'idea', creada: Date.now() }); b.textContent = '✓ En la fábrica como idea'; } }, '＋ A la fábrica');
+        return h('div', { class: 'fab-idea', style: `--c:${COLOR[x.dest]}` }, h('div', {}, h('b', {}, x.tema), h('small', {}, `${DESTINOS[x.dest].nombre}${x.fecha ? ' · ' + fmtFecha(x.fecha) : ''}${x.gancho ? ' · ' + x.gancho : ''}`)), b); }),
+      h('button', { type: 'button', class: 'fab-btn warn', onclick: async () => { await borrarTarea(t); abrir('tareas'); } }, 'Borrar resultado')); }));
 }
 
 /* ---------------- Chats con todo el equipo ---------------- */
 function equipo() {
   const of = (OFI.workers || []).map(w => ({ id: w.id, nombre: w.name, puesto: w.role, ai: w.ai, zona: 'Oficina' }));
-  return [{ id: 'nyx', nombre: 'Nyx', puesto: 'Directora', ai: 'claude', zona: 'Dirección' }, ...PLANTILLA.map(p => ({ id: p.id, nombre: p.nombre, puesto: p.puesto, ai: 'claude', zona: 'Fábrica' })), ...of];
+  return [{ id: 'nyx', nombre: 'Nyx', puesto: 'Directora', ai: 'claude', zona: 'Dirección' }, ...PLANTILLA.map(p => ({ id: p.id, nombre: p.nombre, puesto: p.puesto, ai: 'claude', zona: p.oficina ? 'Oficina' : 'Planta' })), ...of];
 }
 const AICOL = { claude: '#e0835c', gemini: '#6c9bff', chatgpt: '#22b58c' };
 let chatActual = 'nyx', hiloEl = null, chatWeb = false;
@@ -563,7 +790,7 @@ const HERRAMIENTAS = () => [
   { name: 'listar_piezas', description: 'Lista las piezas de un destino con su estado y fecha.', inputSchema: { type: 'object', properties: { destino: { type: 'string' } } },
     execute: async ({ destino }) => D.piezas.filter(p => !destino || p.dest === destino).slice(0, 30).map(p => ({ id: p.id, destino: p.dest, titulo: p.titulo || p.tema, estado: p.estado, fecha: p.fecha || null, hora: p.hora || null })) },
   { name: 'programar_pieza', description: 'Pone fecha y hora de publicación a una pieza (estado programado). Solo si el jefe lo pide.', inputSchema: { type: 'object', properties: { id: { type: 'string' }, fecha: { type: 'string', description: 'AAAA-MM-DD' }, hora: { type: 'string', description: 'HH:MM' } }, required: ['id', 'fecha'] },
-    execute: async ({ id, fecha, hora }) => { const p = D.piezas.find(x => x.id === id); if (!p) return { error: 'no existe' }; p.fecha = fecha; p.hora = hora || DESTINOS[p.dest].hora; p.estado = 'programado'; await guardarPieza(p); return { ok: true }; } },
+    execute: async ({ id, fecha, hora }) => { const p = D.piezas.find(x => x.id === id); if (!p) return { error: 'no existe' }; if (!qcOk(p)) return { error: 'No ha pasado el control de calidad: primero el control (pestaña Calidad) o que el jefe la apruebe.' }; p.fecha = fecha; p.hora = hora || DESTINOS[p.dest].hora; p.estado = 'programado'; await guardarPieza(p); return { ok: true }; } },
   { name: 'ver_instrucciones', description: 'Devuelve las instrucciones completas de un destino (y canal, si es largo).', inputSchema: { type: 'object', properties: { destino: { type: 'string' }, canal: { type: 'string' } }, required: ['destino'] },
     execute: async ({ destino, canal }) => ctxDestino(destino, canal).slice(0, 6000) },
 ];
@@ -598,6 +825,7 @@ function sincronizar3D() {
   asignarHuecos();
   fab.almacen?.inventario(D.piezas.filter(p => ['listo', 'programado', 'publicado'].includes(p.estado)).sort((a, b) => (b.upd || 0) - (a.upd || 0)).map(p => ({ id: p.id, dest: p.dest, titulo: p.titulo || p.tema, fecha: p.fecha, hora: p.hora, estado: p.estado, hueco: p.hueco })));
   fab.parrilla(D.piezas.filter(p => p.fecha).map(p => ({ fecha: p.fecha + 'T12:00', hora: p.hora, titulo: p.titulo || p.tema, estado: p.estado, seccion: p.dest })));
+  fab.linea?.estado(datosLinea());
   for (const s of SECCIONES) { const ps = D.piezas.filter(p => p.dest === s.id); ps.slice(0, 3).forEach((p, i) => fab.monitor(s.id, i, `${p.estado.toUpperCase()} · ${p.titulo || p.tema}`)); }
 }
 

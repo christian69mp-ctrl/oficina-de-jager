@@ -109,3 +109,38 @@
 @media (max-width: 600px) { .fab-kpis .fab-kpi:nth-child(n+3) { display: none; } .fab-steps { flex-wrap: nowrap; overflow-x: auto; } }
 .fab-pieza.resaltada { outline: 2px solid var(--c, #5ce8ff); box-shadow: 0 0 24px color-mix(in srgb, var(--c, #5ce8ff) 45%, transparent); }
 .fab-pieza small.hueco { display: block; color: #ffb020; margin-top: 2px; }
+
+/* ---------- Control de calidad ---------- */
+.fab-est.calidad { color: #5ce8ff; background: rgba(92,232,255,.12); } .fab-est.retrabajo { color: #ff8a96; background: rgba(255,107,122,.12); }
+.fab-qc { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 12px; background: rgba(0,0,0,.22); border: 1px solid rgba(146,170,255,.14); }
+.fab-qc-cab { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border-radius: 10px; }
+.fab-qc-cab b { font: 800 15px "Chakra Petch", sans-serif; letter-spacing: .05em; }
+.fab-qc-cab .nota { font: 900 30px "Chakra Petch", sans-serif; line-height: 1; }
+.fab-qc-cab small { flex: 1 1 200px; color: #c9d3ee; font-size: 12.5px; }
+.fab-qc-cab.ok { background: rgba(52,211,153,.12); color: #34d399; } .fab-qc-cab.ko { background: rgba(255,107,122,.12); color: #ff8a96; } .fab-qc-cab.forz { background: rgba(247,185,85,.12); color: #f7b955; }
+.fab-qc-bars { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 16px; }
+.fab-qc-bar { display: grid; grid-template-columns: 80px 1fr 34px; align-items: center; gap: 8px; font-size: 12.5px; color: #c9d3ee; }
+.fab-qc-bar i { height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; } .fab-qc-bar u { display: block; height: 100%; border-radius: 4px; }
+.fab-qc-bar b { text-align: right; }
+.fab-qc-checks { display: flex; flex-direction: column; gap: 4px; }
+.fab-qc-checks .c { display: grid; grid-template-columns: 20px 130px 1fr; gap: 8px; font-size: 12.5px; align-items: baseline; }
+.fab-qc-checks .c i { font-style: normal; font-weight: 900; text-align: center; border-radius: 50%; }
+.fab-qc-checks .c b { color: #e8ecff; } .fab-qc-checks .c span { color: #a9b3d3; }
+.fab-qc-checks .ok i { color: #34d399; } .fab-qc-checks .aviso i { color: #f7b955; } .fab-qc-checks .fallo i { color: #ff6b7a; } .fab-qc-checks .fallo span { color: #ffb3bb; }
+.fab-qc-arr { margin: 6px 0 0; padding-left: 20px; font-size: 13px; color: #dfe5f8; display: flex; flex-direction: column; gap: 5px; }
+.fab-qc details summary, .fab-res details summary, .fab-card > details summary { cursor: pointer; color: #c9d3ee; font-size: 13px; }
+.fab-qc-fila { display: flex; flex-direction: column; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid rgba(146,170,255,.08); }
+.fab-bar.indet i { width: 35% !important; animation: fabIndet 1.2s ease-in-out infinite; }
+@keyframes fabIndet { 0% { margin-left: -35%; } 100% { margin-left: 100%; } }
+.fab-fases { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.fab-fases > div { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 10px; background: rgba(255,255,255,.03); border-left: 3px solid var(--c); }
+.fab-fases b { font: 900 18px "Chakra Petch", sans-serif; color: var(--c); min-width: 22px; }
+.fab-fases strong { display: block; font: 800 13px "Chakra Petch", sans-serif; letter-spacing: .05em; color: #e8ecff; }
+.fab-fases small { color: #8b95b8; font-size: 12px; line-height: 1.35; }
+/* ---------- Trabajos de fábrica ---------- */
+.fab-trabajos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.fab-trab { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid rgba(146,170,255,.14); }
+.fab-trab .ico { font-size: 22px; } .fab-trab b { font: 800 14px "Chakra Petch", sans-serif; color: #e8ecff; display: block; } .fab-trab small { color: #8b95b8; font-size: 11.5px; }
+.fab-trab p.m { margin: 0; } .fab-trab select, .fab-trab input { flex: 1 1 140px; min-width: 0; }
+.fab-idea { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 10px; margin-top: 6px; border-radius: 10px; background: rgba(255,255,255,.03); border-left: 3px solid var(--c); }
+.fab-idea b { display: block; font-size: 13px; } .fab-idea small { color: #8b95b8; font-size: 11.5px; }
