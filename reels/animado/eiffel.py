@@ -1,9 +1,10 @@
+import math
 # C1 v2: «Vendió la Torre Eiffel… dos veces» (historia real con giro, estilo referencia viral)
 import sys, os, math, json, subprocess
 import numpy as np
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 from historia import *
-from PIL import Image
+from PIL import ImageFilter, Image
 
 TEXTO = """En 1925, un hombre vendió la Torre Eiffel. Y no era suya. Se llamaba Victor Lustig, y leyó en el periódico que mantener la torre costaba una fortuna. Así que se hizo pasar por un alto cargo del gobierno francés. Reunió en secreto a varios chatarreros en un hotel de lujo, y les dijo: "La torre se va a desmontar. Y el hierro se lo vendo a uno de ustedes." Uno de ellos, André Poisson, se moría por quedársela. Pero su mujer sospechaba. Demasiado secreto. Demasiadas prisas. Y Lustig, en vez de huir, le confesó: "Tiene razón... soy un funcionario corrupto. Necesito un dinerito extra." Y Poisson se quedó tranquilo: si le pedía un soborno, tenía que ser de verdad. Así que le pagó la torre... y el soborno. Lustig cogió el dinero y se fue en tren a Viena. Pero lo más loco viene ahora: Poisson nunca lo denunció. Le daba demasiada vergüenza. Así que, poco después, Lustig volvió a París... a vender la Torre Eiffel otra vez. Esta vez el comprador sí fue a la policía, y Lustig se escapó por los pelos. Años después acabó en Alcatraz... pero por fabricar billetes falsos. Sígueme, que el sábado te cuento cómo robaron la Mona Lisa... y la tuvieron dos años debajo de una cama."""
 
@@ -91,7 +92,8 @@ def s_cta(E, t, u):
         if s > .7: E.tx(700, 1580, '+ SÍGUEME', 100, fill=BLANCO, stroke=8, sf=TINTA)
 
 # planos: (primeras palabras exactas donde entran, función, cámara, sfx)
-COLA = .7  # segundos tras la última palabra (en bucles, menos)
+COLA = .7
+M2 = False   # MOTOR 2.0 (D-ESTUDIO-042)  # segundos tras la última palabra (en bucles, menos)
 LOOP = False  # bucle perfecto: el último fotograma = el primero, audio continuo
 PLANOS = [
     ('En 1925', s_hook, (1.25, 1.0), (700, 1300), (700, 1250), 'golpe'),
@@ -153,6 +155,22 @@ def camara(E, z, c):
     x0 = min(max(c[0] - vw / 2, 0), CW - vw); y0 = min(max(c[1] - vh / 2, 0), CH - vh)
     return E.im.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + vw, y0 + vh))
 
+_DUR = [60.]
+def camara2(E, z, c, t):
+    """2.5D: fondo con paralaje (se mueve menos), algo desenfocado y con deriva de cámara;
+    personajes/rótulos nítidos delante con sombra de contacto -> profundidad real."""
+    w = 2 * math.pi / _DUR[0]; n1, n2 = max(1, round(_DUR[0] * .55 / 6.283)), max(1, round(_DUR[0] * .41 / 6.283))
+    dx, dy = 18 * math.sin(t * w * n1), 12 * math.sin(t * w * n2)   # cámara en mano lenta, periódica: vuelve al punto de partida (bucle)
+    zb = 1 + (z - 1) * .55; cb = (CW / 2 + (c[0] - CW / 2) * .7 + dx * .5, CH / 2 + (c[1] - CH / 2) * .7 + dy * .5)
+    fondo = camara(E, zb * 1.06, cb).filter(ImageFilter.GaussianBlur(2.2 if E.fg is not None else 0))
+    if E.fg is None: return fondo
+    vw = CW / z; vh = vw * H / W
+    x0 = min(max(c[0] + dx - vw / 2, 0), CW - vw); y0 = min(max(c[1] + dy - vh / 2, 0), CH - vh)
+    fg = E.fg.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + vw, y0 + vh))
+    a = fg.getchannel('A'); som = Image.new('RGBA', (W, H), (20, 15, 40, 0)); som.putalpha(a.point(lambda v: v * .38).filter(ImageFilter.GaussianBlur(14)))
+    fondo = fondo.convert('RGBA'); fondo.alpha_composite(som, (10, 18)); fondo.alpha_composite(fg)
+    return fondo.convert('RGB')
+
 # ---------------- sonido ----------------
 def sfx(kind):
     n = lambda s: np.arange(int(s * SR)) / SR
@@ -202,20 +220,27 @@ def render(voz_mp3, words_json, salida, desde=0, hasta=None, solo_video=False):
     words = json.load(open(words_json)); voz = leer(voz_mp3)
     t_in = asignar(words); t_in[0] = 0.0
     dur = words[-1]['end'] + COLA; N = int(dur * FPS)
-    tmp = salida + '.v.mp4'
+    tmp = salida + '.v.mp4'; _DUR[0] = dur
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+                          *(['-vf', f"lut3d={D}/jager.cube,vignette=PI/6"] if M2 else []),
                           '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', tmp], stdin=subprocess.PIPE)
+    Esc.m2 = M2
+    prev = None
     for n in range(int(desde * FPS), int((hasta or dur) * FPS)):
         t = n / FPS; k = max(i for i, x in enumerate(t_in) if x <= t)
         a = t_in[k]; b = t_in[k + 1] if k + 1 < len(t_in) else dur; u = (t - a) / (b - a)
         _, fn, z, c0, c1, _ = PLANOS[k]; c1 = c1 or c0
-        E = Esc()
+        E = Esc(); E.ku = 99. if (k == 0 or (LOOP and k == len(PLANOS) - 1)) else t - a
         if LOOP and k == len(PLANOS) - 1:  # plano de cierre: vuelve al primer fotograma
             _, f0, z0, p0, _, _ = PLANOS[0]; f0(E, t - dur, 0.0); z = (z[0], z0[0]); c1 = p0
         else: fn(E, t, u)
         e = eio(u); zz = z[0] + (z[1] - z[0]) * e
         if t - a < .18 and not (LOOP and k == 0): zz *= 1 + .08 * (1 - (t - a) / .18)  # golpe de entrada
-        img = camara(E, zz, (c0[0] + (c1[0] - c0[0]) * e, c0[1] + (c1[1] - c0[1]) * e))
+        cc = (c0[0] + (c1[0] - c0[0]) * e, c0[1] + (c1[1] - c0[1]) * e)
+        img = camara2(E, zz, cc, t) if M2 else camara(E, zz, cc)
+        if M2:  # desenfoque de movimiento (antes de los subtítulos, que van nítidos); nunca entre planos distintos
+            if prev is not None and prev[0] == k: img = Image.blend(img, prev[1], .33)
+            prev = (k, img.copy())
         subt(img, words, t)
         if not LOOP: ImageDraw.Draw(img).rectangle([0, 0, W * t / dur, 12], fill=NARANJA)
         if t - a < .07 and k > 0: img = Image.blend(img, Image.new('RGB', (W, H), BLANCO), .5 * (1 - (t - a) / .07))

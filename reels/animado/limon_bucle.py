@@ -15,5 +15,5 @@ P.insert(i, ('Sígueme.', s_sigueme, (1.2, 1.0), (700, 1250), None, 'ding'))
 z0, c0 = _M.PLANOS[0][2], _M.PLANOS[0][3]
 P.append(('Y todo empezó', P[0][1], (z0[0] * .85, z0[0]), c0, c0, 'tension'))
 PLANOS = P
-base.PLANOS = PLANOS; base.TEXTO = TEXTO; base.LOOP = True; base.COLA = .12
+base.PLANOS = PLANOS; base.TEXTO = TEXTO; base.LOOP = True; base.COLA = .12; base.M2 = True
 if __name__ == '__main__': base.render(*sys.argv[1:4])

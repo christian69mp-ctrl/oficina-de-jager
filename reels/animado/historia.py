@@ -9,18 +9,43 @@ W, H, FPS, SR = 1080, 1920, 30, 44100
 CW, CH = 1400, 2490   # lienzo de escena (más grande que la pantalla para poder hacer zoom/paneo)
 SS = 1
 
+import re as _re
+_NUM = _re.compile(r'(\d{1,3}(?:\.\d{3})+|\d+)')
+def _contar(txt, p):
+    """cifras que cuentan: '38 MINUTOS' -> '0..38 MINUTOS' según p (0-1); años desde -40; horas (9:00) no"""
+    if ':' in txt or p >= 1: return txt
+    def f(m):
+        g = m.group(0); v = int(g.replace('.', ''))
+        if v == 0: return g
+        a = v - 40 if (len(g) == 4 and 1700 <= v <= 2100) else 0
+        n = int(round(a + (v - a) * p)); return f'{n:,}'.replace(',', '.') if '.' in g else str(n)
+    return _NUM.sub(f, txt)
+
 class Esc:
+    m2 = False   # MOTOR 2.0: capas con profundidad + tipografía cinética
     def __init__(self, fondo=(200, 220, 255)):
         self.im = Image.new('RGB', (CW, CH), fondo); self.d = ImageDraw.Draw(self.im)
+        self.fg = None; self.ku = 99.; self.ntx = 0
+    def capa_fg(self):
+        if self.fg is None: self.fg = Image.new('RGBA', (CW, CH), (0, 0, 0, 0)); self.fgd = ImageDraw.Draw(self.fg)
+        self.d = self.fgd
     def el(self, cx, cy, rx, ry, fill, w=8, out=TINTA): self.d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=fill, outline=out if w else None, width=int(w))
     def re(self, x0, y0, x1, y1, fill, r=0, w=8, out=TINTA): self.d.rounded_rectangle([x0, y0, x1, y1], int(r), fill=fill, outline=out if w else None, width=int(w))
     def li(self, pts, w=10, fill=TINTA): self.d.line(pts, fill=fill, width=int(w), joint='curve')
     def po(self, pts, fill, w=8, out=TINTA): self.d.polygon(pts, fill=fill, outline=out if w else None, width=int(w))
-    def tx(self, x, y, t, s, fill=TINTA, stroke=0, sf=BLANCO, anchor='mm'): self.d.text((x, y), t, font=F(int(s)), fill=fill, stroke_width=int(stroke), stroke_fill=sf, anchor=anchor)
+    def tx(self, x, y, t, s, fill=TINTA, stroke=0, sf=BLANCO, anchor='mm'):
+        if not self.m2: self.d.text((x, y), t, font=F(int(s)), fill=fill, stroke_width=int(stroke), stroke_fill=sf, anchor=anchor); return
+        prev = self.d; self.capa_fg(); i = self.ntx; self.ntx += 1
+        k = back((self.ku - .07 * i) / .28) if s >= 70 else min(1., max(0., (self.ku - .07 * i) / .15))  # títulos rebotan; letra pequeña aparece
+        if k > .03:
+            t2 = _contar(t, eio((self.ku - .07 * i) / .7)) if s >= 70 else t
+            self.d.text((x, y), t2, font=F(max(8, int(s * k))), fill=fill, stroke_width=int(stroke * min(1, k)), stroke_fill=sf, anchor=anchor)
+        self.d = prev
 
 # ---------------- personajes ----------------
 def tipo(E, x, y, s=1., ropa=(200, 60, 60), cara='normal', sombrero=None, bigote=False, brazos='abajo', t=0., mira=0, gafas=False, pelo=None):
     """Personaje: cuerpo-píldora, cabeza redonda blanca, brazos de palo. (x,y)=pies."""
+    if E.m2: E.capa_fg()   # personajes y todo lo que va delante: capa nítida
     bob = math.sin(t * 6) * 4 * s
     cy = y - 230 * s + bob; hy = cy - 170 * s
     # piernas
@@ -166,4 +191,9 @@ def bocadillo(E, x, y, txt, s=60, ancho=700):
 def sello(E, x, y, txt, col=(220, 40, 50), s=110, ang=-12):
     f = F(int(s)); w = f.getlength(txt) + 80; im = Image.new('RGBA', (int(w), int(s * 1.7)), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle([4, 4, w - 4, s * 1.7 - 4], 20, outline=col, width=12); d.text((w / 2, s * .85), txt, font=f, fill=col, anchor='mm')
-    im = im.rotate(ang, expand=True, resample=Image.BICUBIC); E.im.paste(im, (int(x - im.width / 2), int(y - im.height / 2)), im)
+    k = back((E.ku - .1) / .3) if E.m2 else 1.
+    if k < .05: return
+    im = im.resize((max(1, int(im.width * (1 + 1.5 * (1 - min(1, k))))), max(1, int(im.height * (1 + 1.5 * (1 - min(1, k)))))))  # sello que cae y golpea
+    im = im.rotate(ang, expand=True, resample=Image.BICUBIC)
+    if E.m2: E.capa_fg(); E.fg.alpha_composite(im, (max(0, int(x - im.width / 2)), max(0, int(y - im.height / 2))))
+    else: E.im.paste(im, (int(x - im.width / 2), int(y - im.height / 2)), im)
