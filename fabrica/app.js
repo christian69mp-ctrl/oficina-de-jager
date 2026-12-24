@@ -84,7 +84,7 @@ const ctxDestino = (dest, canal) => contexto(dest, canal, D.notas, fichaRepo);
 let raiz, cuerpo, pestana = 'crear';
 const TABS = [
   ['crear', '⚡ Crear'], ['reels', 'Reels'], ['tiktok', 'TikTok'], ['shorts', 'Shorts'], ['largo', 'Largo'], ['calidad', '✓ Calidad'],
-  ['almacen', 'Almacén'], ['miniaturas', 'Miniaturas'], ['calendario', 'Calendario'], ['tareas', 'Tareas'], ['chats', 'Chats'],
+  ['produccion', '🏭 Producción'], ['almacen', 'Almacén'], ['miniaturas', 'Miniaturas'], ['calendario', 'Calendario'], ['tareas', 'Tareas'], ['chats', 'Chats'],
 ];
 function montarUI() {
   if (!document.querySelector('link[data-fab]')) document.head.append(h('link', { rel: 'stylesheet', href: new URL('./fabrica.css', import.meta.url).href, 'data-fab': '1' }));
@@ -99,7 +99,7 @@ function montarUI() {
   document.body.append(raiz);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && raiz.classList.contains('on') && !document.querySelector('.fab-tele')) cerrar(); });
 }
-const VISTA_TAB = { crear: 'fabrica', reels: 'reels', tiktok: 'tiktok', shorts: 'shorts', largo: 'largo', miniaturas: 'mini', calendario: 'control', tareas: 'control', chats: 'fabrica', almacen: 'almacen', calidad: 'calidad' };
+const VISTA_TAB = { crear: 'fabrica', reels: 'reels', tiktok: 'tiktok', shorts: 'shorts', largo: 'largo', miniaturas: 'mini', calendario: 'control', tareas: 'control', chats: 'fabrica', almacen: 'almacen', calidad: 'calidad', produccion: 'linea' };
 function abrir(t) {
   const misma = pestana === t && raiz.classList.contains('on'), y = cuerpo.scrollTop;
   pestana = t; raiz.classList.add('on'); requestAnimationFrame(() => desplazarVista(true));
@@ -107,7 +107,7 @@ function abrir(t) {
   const v = fab?.vistas[VISTA_TAB[t]]; if (v && !misma) OFI.volar(v);
   cuerpo.replaceChildren(); cuerpo.scrollTop = 0;
   if (misma) requestAnimationFrame(() => { if (!S.irA) cuerpo.scrollTop = y; });
-  ({ crear: vistaCrear, reels: vistaSeccion, tiktok: vistaSeccion, shorts: vistaSeccion, largo: vistaSeccion, miniaturas: vistaMiniaturas, almacen: vistaAlmacen, calendario: vistaCalendario, tareas: vistaTareas, chats: vistaChats, calidad: vistaCalidad })[t](t);
+  ({ crear: vistaCrear, reels: vistaSeccion, tiktok: vistaSeccion, shorts: vistaSeccion, largo: vistaSeccion, miniaturas: vistaMiniaturas, almacen: vistaAlmacen, calendario: vistaCalendario, tareas: vistaTareas, chats: vistaChats, calidad: vistaCalidad, produccion: vistaProduccion })[t](t);
   pintarKpis();
 }
 // Primera visita: el recinto desde la calle, la entrada, la línea, la pasarela de cristal y el almacén
@@ -549,10 +549,9 @@ async function preControl(p) {
   p.preqc = { t: Date.now(), tecnico: tec, viral, ...veredicto(tec, viral) }; await guardarPieza(p); return p.preqc;
 }
 // Control completo: medidas del vídeo + ritmo + normas + revisión viral
-async function controlCalidad(p, msg = () => {}) {
+async function controlCalidad(p, msg = () => {}, opt = {}) {
   const D0 = DESTINOS[p.dest], propia = S.pieza?.id === p.id;
-  const blob = await blobVideo(p).catch(() => null);
-  const med = await analisisTecnico(blob, { D0, plan: p.plan, vozDur: propia ? S.vozBuf?.duration || 0 : 0, durConocida: p.dur || 0, conVoz: propia && S.voz !== 'ninguna', onPaso: msg });
+  const med = opt.med || await analisisTecnico(await blobVideo(p).catch(() => null), { D0, plan: p.plan, vozDur: p._vozDur || (propia ? S.vozBuf?.duration || 0 : 0), durConocida: p.dur || 0, conVoz: p._conVoz ?? (propia && S.voz !== 'ninguna'), onPaso: msg });
   const tecnico = [...med, ...revisarPlan(p.plan, D0), ...normasChecks(p)];
   let viral = null, error = '';
   msg('Teo revisa gancho, retención y normas…');
@@ -824,6 +823,249 @@ async function enviar(texto) {
     }
   } catch (er) { resp.de = 'sis'; resp.texto = er?.code === 'rate_limited' ? 'Has llegado al límite de uso de Claude por ahora. Prueba en un rato.' : (er?.message || 'No ha respondido.'); }
   await guardarChat(id); if (chatActual === id) pintarHilo(); pintarKpis();
+}
+
+/* ---------------- Producción en cadena: lotes, fases reales y grabación del proceso ---------------- */
+// La orden sale de la OFICINA con los guiones aprobados y la voz hecha; la pieza baja a la planta, pasa por las
+// 8 máquinas (cada una hace su trabajo de verdad), sube por la pasarela al ALMACÉN y espera en el MUELLE a Jager.
+const CADENA = [
+  { id: 'oficina', nombre: 'OFICINA', color: '#ffd84a', sub: 'Sale la orden de producción con el guion aprobado', camaras: ['@general'], min: 4500 },
+  ...FASES.map(f => ({ id: f.id, nombre: f.nombre, color: f.color, sub: {
+    recepcion: 'Entra la orden: se comprueban guion y normas', voz: 'Se carga la locución y se ajustan los tiempos de cada plano',
+    render: 'El motor 3D fabrica el vídeo fotograma a fotograma', montaje: 'Encuadre nuevo cada 2–4 s y ninguna escena repetida seguida',
+    sonido: 'Se mide el volumen: −14 LUFS y pico por debajo de −1,5 dB', acabado: 'Subtítulos y acabado de color',
+    calidad: 'Control técnico y revisión viral: apto o retrabajo', paquete: 'Título antiscroll, texto del post y miniaturas' }[f.id] || f.sub,
+    camaras: f.id === 'recepcion' ? ['entrada_linea', 'f_recepcion'] : f.id === 'render' ? ['f_render', 'f2_render', 'linea'] : ['f_' + f.id, 'f2_' + f.id], min: f.id === 'calidad' ? 5000 : 4000 })),
+  { id: 'almacen', nombre: 'ALMACÉN', color: '#ffb020', sub: 'Por la pasarela de cristal al almacén: se guarda en su pasillo', camaras: ['cintas', 'almacen'], min: 6500 },
+  { id: 'muelle', nombre: 'MUELLE', color: '#25f4ee', sub: 'Lista en el muelle: Jager la mete en el calendario', camaras: ['muelles'], min: 4000 },
+];
+const CAD = { on: false, ab: null, fase: null, pieza: null, i: 0, n: 0, auto: true, rec: null, ultimas: [], log: [] };
+const ENSAYO = { id: 'ensayo', nombre: 'Ensayo general (sin voz, sin créditos)', dest: 'tiktok', ensayo: true, piezas: [{ id: 'e1', tema: 'Así se fabrica un vídeo en la Fábrica Jager', titulo: 'ASÍ SE FABRICA UN VÍDEO',
+  plan: { titulo: 'Así se fabrica un vídeo', loop: true, estilo_musica: 'tecno', planos: [
+    { escena: 'texto', texto_voz: 'Esto es una fábrica de vídeos.', rotulo: 'UNA FÁBRICA DE VÍDEOS', params: { texto: 'FÁBRICA' }, dur: 2.4 },
+    { escena: 'cifra', texto_voz: 'Ocho máquinas en cadena.', rotulo: '8 MÁQUINAS', params: { hasta: 8 }, dur: 2.6 },
+    { escena: 'objeto', texto_voz: 'Cada pieza pasa un control de calidad.', rotulo: 'CONTROL', dur: 2.8, camara: 'orbita' },
+    { escena: 'mapa', texto_voz: 'Y sale al almacén lista para publicar.', rotulo: 'AL ALMACÉN', dur: 2.8 },
+    { escena: 'texto', texto_voz: 'Esto es una fábrica de vídeos.', rotulo: 'UNA FÁBRICA DE VÍDEOS', params: { texto: 'FÁBRICA' }, dur: 2.4 } ] } }] };
+
+async function cargarLotes() {
+  try { const r = await fetch(new URL('./lotes/indice.json', import.meta.url), { cache: 'no-store' }); if (!r.ok) return [];
+    const idx = await r.json(); const out = [];
+    for (const it of idx.lotes || []) { try { const l = await (await fetch(new URL('./lotes/' + it.archivo, import.meta.url), { cache: 'no-store' })).json(); out.push(l); } catch (e) { out.push({ id: it.id, nombre: it.nombre || it.id, error: 'No se pudo leer ' + it.archivo, piezas: [] }); } }
+    return out; } catch (e) { return []; }
+}
+const idPieza = (lote, it) => `${lote.id}-${it.id}`;
+
+// ---- HUD flotante (fuera del panel, para ver la planta entera mientras trabaja) ----
+let hud = null;
+function pintarHud() {
+  if (!CAD.on) { hud?.remove(); hud = null; return; }
+  if (!hud) { hud = h('div', { class: 'fab-hud' }); document.body.append(hud); }
+  const f = CADENA.find(x => x.id === CAD.fase) || CADENA[0], k = CADENA.indexOf(f);
+  const t = CAD.rec ? Math.floor((performance.now() - CAD.rec.t0) / 1000) : 0;
+  hud.replaceChildren(
+    h('div', { class: 'fab-hud-top' }, CAD.rec ? h('b', { class: 'rec' }, `● GRABANDO ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`) : h('b', {}, '▶ PRODUCIENDO'),
+      h('span', {}, `Pieza ${CAD.i + 1}/${CAD.n}`)),
+    h('div', { class: 'fab-hud-fase', style: `--c:${f.color}` }, `${k}/${CADENA.length - 1} · ${f.nombre}`),
+    h('div', { class: 'fab-hud-sub' }, CAD.pieza ? (CAD.pieza.titulo || CAD.pieza.tema) : ''),
+    h('div', { class: 'fab-hud-msg' }, CAD.msg || f.sub),
+    h('div', { class: 'fab-hud-barra' }, CADENA.map((x, i) => h('i', { style: `--c:${x.color}`, class: i < k ? 'ok' : i === k ? 'on' : '' }))),
+    CAD.prev || '',
+    h('div', { class: 'fab-row' },
+      h('label', { class: 'fab-hud-chk' }, (() => { const c = h('input', { type: 'checkbox' }); c.checked = CAD.auto; c.onchange = () => { CAD.auto = c.checked; }; return c; })(), ' Cámara automática'),
+      h('button', { type: 'button', class: 'fab-btn warn', onclick: () => { CAD.ab?.abort(); CAD.msg = 'Deteniendo…'; pintarHud(); } }, '■ Detener'),
+      h('button', { type: 'button', class: 'fab-btn', onclick: () => abrir('produccion') }, 'Panel')));
+}
+setInterval(() => { if (CAD.on && CAD.rec) { const el = hud?.querySelector('.rec'); if (el) { const t = Math.floor((performance.now() - CAD.rec.t0) / 1000); el.textContent = `● GRABANDO ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; } } }, 1000);
+
+// ---- Director de cámara: cambia de plano cada ~5 s dentro de la fase ----
+let dirT = null;
+function dirigir(f) {
+  clearInterval(dirT); let j = 0;
+  const ir = () => { if (!CAD.auto) return; const k = f.camaras[j++ % f.camaras.length];
+    if (k[0] === '@') { OFI.setView?.(k.slice(1)); return; } const v = fab.vistas[k]; if (v) OFI.volar(v); };
+  ir(); if (f.camaras.length > 1) dirT = setInterval(ir, 5200);
+}
+
+// ---- Grabadora: compone el 3D (a 1080×1920 o 1920×1080 reales) + rótulos + PiP del vídeo en fabricación ----
+function crearGrabadora({ formato = 'vertical', rotulos = true } = {}) {
+  const [W, H] = formato === 'vertical' ? [1080, 1920] : [1920, 1080];
+  OFI.formatoGrabacion?.(formato);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const mime = ['video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+  if (!mime) throw new Error('Este navegador no puede grabar vídeo.');
+  const st = cv.captureStream(30); const rec = new MediaRecorder(st, { mimeType: mime, videoBitsPerSecond: 9e6 });
+  const trozos = []; rec.ondataavailable = e => { if (e.data?.size) trozos.push(e.data); };
+  const G = { t0: performance.now(), capitulos: [], pip: null, W, H, formato };
+  const S2 = formato === 'vertical' ? 1 : 0.8;
+  OFI.trasRender = src => {
+    g.drawImage(src, 0, 0, W, H);
+    if (G.pip && G.pip.width) { const pw = Math.round(W * (formato === 'vertical' ? 0.3 : 0.2)), ph = Math.round(pw * G.pip.height / G.pip.width), px = W - pw - 40, py = formato === 'vertical' ? 190 : 60;
+      g.fillStyle = '#ffd84a'; g.fillRect(px - 6, py - 6, pw + 12, ph + 12); g.drawImage(G.pip, px, py, pw, ph);
+      g.fillStyle = 'rgba(11,15,28,.85)'; g.fillRect(px - 6, py + ph + 6, pw + 12, 44); g.fillStyle = '#ffd84a'; g.font = `800 ${24 * S2}px "Chakra Petch", "Arial Black", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SALIENDO DEL HORNO 3D', px + pw / 2, py + ph + 28); }
+    if (!rotulos) return;
+    const f = CADENA.find(x => x.id === CAD.fase); if (!f) return; const k = CADENA.indexOf(f);
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    // marca arriba
+    g.fillStyle = 'rgba(11,15,28,.78)'; g.beginPath(); g.roundRect(40, 60, 470 * S2, 64 * S2, 32 * S2); g.fill();
+    g.fillStyle = '#ff3b3b'; g.beginPath(); g.arc(40 + 34 * S2, 60 + 32 * S2, 11 * S2, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.font = `800 ${30 * S2}px "Chakra Petch", "Arial Black", sans-serif`; g.fillText('FÁBRICA JAGER', 40 + 58 * S2, 60 + 33 * S2);
+    // rótulo de fase
+    const by = formato === 'vertical' ? H - 470 : H - 250, bw = formato === 'vertical' ? W - 80 : 980;
+    g.fillStyle = 'rgba(11,15,28,.86)'; g.beginPath(); g.roundRect(40, by, bw, 300 * S2, 26); g.fill();
+    g.fillStyle = f.color; g.fillRect(40, by, 14, 300 * S2);
+    g.fillStyle = f.color; g.font = `800 ${34 * S2}px "Chakra Petch", "Arial Black", sans-serif`; g.fillText(k ? `FASE ${k} DE ${CADENA.length - 1}` : 'ORDEN DE PRODUCCIÓN', 84, by + 56 * S2);
+    g.fillStyle = '#fff'; g.font = `800 ${76 * S2}px "Chakra Petch", "Arial Black", sans-serif`; g.fillText(f.nombre, 84, by + 130 * S2);
+    g.fillStyle = '#c9d3ee'; g.font = `600 ${32 * S2}px Figtree, sans-serif`; const sub = CAD.msgPub || f.sub; let fs = 32 * S2;
+    while (g.measureText(sub).width > bw - 90 && fs > 20) { fs -= 2; g.font = `600 ${fs}px Figtree, sans-serif`; } g.fillText(sub, 84, by + 200 * S2);
+    if (CAD.pieza) { g.fillStyle = '#ffd84a'; g.font = `700 ${28 * S2}px Figtree, sans-serif`; g.fillText(`▶ ${(CAD.pieza.titulo || CAD.pieza.tema || '').slice(0, 48)}`, 84, by + 258 * S2); }
+    // barra de fases
+    const sy = formato === 'vertical' ? H - 120 : H - 46, sw = (bw - 20) / CADENA.length;
+    CADENA.forEach((x, i) => { g.fillStyle = i < k ? x.color : i === k ? x.color : 'rgba(255,255,255,.18)'; g.globalAlpha = i === k ? 0.6 + 0.4 * Math.sin(performance.now() / 160) : 1; g.fillRect(40 + i * sw + 3, sy, sw - 6, 14); g.globalAlpha = 1; });
+  };
+  rec.start(1000);
+  G.marcar = (fase, pieza) => G.capitulos.push({ t: +((performance.now() - G.t0) / 1000).toFixed(2), fase, nombre: (CADENA.find(x => x.id === fase) || {}).nombre || fase, pieza: pieza || '' });
+  G.parar = () => new Promise(res => { rec.onstop = () => { OFI.trasRender = null; OFI.formatoGrabacion?.(null); res(new Blob(trozos, { type: mime.split(';')[0] })); }; rec.stop(); });
+  return G;
+}
+
+// ---- Una fase: marca, cámara, pantallas, trabajo real y tiempo mínimo para que se vea ----
+async function fase(id, p, trabajo = async () => {}) {
+  if (CAD.ab?.signal.aborted) throw new DOMException('Producción detenida', 'AbortError');
+  const f = CADENA.find(x => x.id === id); CAD.fase = id; CAD.msg = ''; CAD.msgPub = ''; CAD.rec?.marcar(id, p.titulo || p.tema);
+  CAD.log.push({ t: Date.now(), pieza: p.id, fase: id });
+  dirigir(f);
+  if (FASES.some(x => x.id === id)) { const d = datosLinea(); if (d.linea[id]) d.linea[id].ultimo = 'EN CURSO: ' + (p.titulo || p.tema); fab.linea?.estado(d); fab.linea?.pieza(id, p.titulo || p.tema); }
+  pintarHud();
+  const t0 = performance.now(); const r = await trabajo(f);
+  const falta = f.min - (performance.now() - t0); if (falta > 0) await espera(falta);
+  return r;
+}
+const aviso2 = (txt, pub) => { CAD.msg = txt; if (pub !== undefined) CAD.msgPub = pub; pintarHud(); };
+
+async function producirPieza(lote, it) {
+  const M = await motor(); const dest = it.dest || lote.dest || 'tiktok', D0 = DESTINOS[dest];
+  const id = idPieza(lote, it); let p = D.piezas.find(x => x.id === id);
+  if (p && ['listo', 'programado', 'publicado'].includes(p.estado)) return { p, saltada: true };
+  p = { ...(p || {}), id, dest, canal: it.canal || null, tema: it.tema, titulo: it.titulo || it.tema, estado: 'guion', creada: p?.creada || Date.now(), lote: lote.id, ensayo: !!lote.ensayo,
+    plan: M.normalizarPlan({ ...it.plan, formato: D0.formato }, { usadas: tecnicasUsadas() }) };
+  delete p.qc; delete p.preqc; delete p.videoOk; CAD.pieza = p;
+  let voz = null, blob = null, med = null;
+  await fase('oficina', p, async () => { aviso2('Nyx firma la orden: guion aprobado por el jefe', 'Guion aprobado: sale la orden hacia la planta'); if (!lote.ensayo) await guardarPieza(p); });
+  await fase('recepcion', p, async () => {
+    fab.linea?.pieza('entrada', p.titulo); await espera(600); fab.linea?.pieza('recepcion', p.titulo);
+    const tec = [...revisarPlan(p.plan, D0), ...normasChecks(p)];
+    const f = tec.filter(c => c.nivel === 'fallo' && c.id !== 'repite'); p._tecPlan = tec;
+    aviso2(f.length ? '⚠ ' + f.map(c => c.nombre + ': ' + c.detalle).join(' · ') : `Normas OK · ${p.plan.planos.length} planos · Novedad 3D: ${MOTOR_TECNICAS?.[p.plan.novedad_3d]?.split(':')[0] || p.plan.novedad_3d}`, `${p.plan.planos.length} planos · normas comprobadas`);
+    if (f.some(c => /^norma/.test(c.id))) throw new Error('No pasa las normas: ' + f.map(c => c.detalle).join(' · '));
+  });
+  await fase('voz', p, async () => {
+    p.estado = 'voz';
+    if (it.voz) { aviso2('Cargando la locución…'); const r = await fetch(new URL(it.voz, new URL('./lotes/', import.meta.url))); if (!r.ok) throw new Error('No encuentro la voz ' + it.voz);
+      voz = await decodificar(await r.blob()); p._vozDur = voz.duration; p._conVoz = true;
+      aviso2(`Locución de ${voz.duration.toFixed(1).replace('.', ',')} s · tiempos ${p.plan.tiempos_exactos ? 'medidos palabra a palabra' : 'repartidos por texto'}`, `Locución de ${Math.round(voz.duration)} s ajustada plano a plano`); }
+    else { p._conVoz = false; aviso2('Sin locución (ensayo): texto en pantalla y música', 'Sin locución: texto en pantalla y música'); }
+  });
+  await fase('render', p, async () => {
+    p.estado = 'vídeo'; const cv = document.createElement('canvas'); cv.className = D0.formato === 'vertical' ? 'v' : 'h'; CAD.prev = h('div', { class: 'fab-hud-prev' }, cv); pintarHud();
+    if (CAD.rec) CAD.rec.pip = cv;
+    const r = await M.renderVideo(p.plan, { canvas: cv, voz, clips: [], signal: CAD.ab.signal, onProgress: (q, m) => { aviso2(m || `Renderizando ${Math.round(q * 100)} %`, `Fabricando el vídeo: ${Math.round(q * 100)} %`); fab.pantalla?.(dest, cv); } });
+    if (CAD.rec) CAD.rec.pip = null; CAD.prev = null;
+    p._video = r; p.videoOk = true; p.dur = r.dur; p.mime = r.mime; blob = r.blob;
+    if (OFI.assets && !lote.ensayo) { try { const a = await OFI.assets.upload(new Blob([r.blob], { type: r.mime.split(';')[0] })); p.videoId = a.id; } catch (e) { } }
+  });
+  await fase('montaje', p, async () => {
+    const pl = p.plan.planos, media = pl.reduce((a, x) => a + x.dur, 0) / pl.length;
+    const rep = pl.some((x, i) => i && x.escena === pl[i - 1].escena && !(p.plan.loop && i === pl.length - 1));
+    aviso2(`Media ${media.toFixed(1).replace('.', ',')} s por plano · ${rep ? '⚠ escena repetida seguida' : 'ninguna escena repetida seguida'} · reencuadre 3D en planos largos`, `Un plano nuevo cada ${media.toFixed(1).replace('.', ',')} s de media`);
+  });
+  await fase('sonido', p, async () => {
+    med = await analisisTecnico(blob, { D0, plan: p.plan, vozDur: p._vozDur || 0, durConocida: p.dur || 0, conVoz: p._conVoz, onPaso: m => aviso2(m) });
+    aviso2(med.lufs != null ? `Volumen ${String(med.lufs).replace('.', ',')} LUFS (objetivo −14)` : 'Medido', med.lufs != null ? `Volumen medido: ${String(med.lufs).replace('.', ',')} LUFS` : undefined);
+  });
+  await fase('acabado', p, async () => { p.srt = srtDe(p.plan); aviso2(`Subtítulos listos (${p.srt.split('\n\n').filter(Boolean).length} bloques) · color, grano y desenfoque de movimiento aplicados`, 'Subtítulos, color y grano'); });
+  let apto = false;
+  await fase('calidad', p, async () => {
+    aviso2('Teo revisa gancho, retención y normas…', 'Revisión técnica y viral');
+    try { const qc = await controlCalidad(p, m => aviso2(m), { med }); apto = qc.apto; aviso2(`${apto ? '✓ APTO' : '✕ RETRABAJO'} · nota ${coma(qc.nota ?? '—')}${qc.motivos?.length ? ' · ' + qc.motivos.join(' · ') : ''}`, apto ? 'Veredicto: APTO' : 'Veredicto: vuelve a retrabajo'); }
+    catch (e) { aviso2('Control incompleto: ' + e.message, 'Control técnico hecho'); apto = !!p.qc?.apto; }
+    if (!apto && lote.ensayo) { aviso2(`Veredicto real: ${p.qc?.motivos?.join(' · ') || 'no apto'}. En el ensayo la pieza sigue igualmente para probar el almacén y el muelle.`, 'Ensayo: la pieza sigue hasta el almacén'); apto = true; return; }
+    if (!apto) fab.linea?.rechazarPieza();
+  });
+  if (!apto) { p.estado = 'retrabajo'; if (!lote.ensayo) await guardarPieza(p); fab.linea?.pieza(null); return { p, apto: false }; }
+  await fase('paquete', p, async () => {
+    if (lote.ensayo) { aviso2('Ensayo: el empaquetado no se pide a Claude', 'Título, texto del post y miniaturas'); return; }
+    try { aviso2('Mia escribe el título antiscroll y el texto del post…'); await hacerPaquete(p); aviso2('Título: ' + p.titulo, 'Título y texto del post listos'); }
+    catch (e) { aviso2('Empaquetado pendiente: ' + e.message, 'Empaquetado'); }
+  });
+  await fase('almacen', p, async () => {
+    p.estado = 'listo'; p.upd = Date.now(); if (!lote.ensayo) await guardarPieza(p);
+    await fab.linea?.pieza('salida', p.titulo); fab.linea?.pieza(null); fab.almacen?.entregar?.(); sincronizar3D();
+    aviso2('Palet en su pasillo del almacén', 'Palet guardado en el almacén');
+  });
+  await fase('muelle', p, async () => { aviso2(lote.ensayo ? 'Ensayo terminado: la pieza de prueba no se guarda' : 'En el muelle: lista para que Jager la meta en el calendario', 'Lista para publicar'); });
+  return { p, apto: true };
+}
+
+async function producirLote(lote, { grabar = false, formato = 'vertical', rotulos = true } = {}) {
+  if (CAD.on) return aviso('Ya hay una producción en marcha.', true);
+  const its = (lote.piezas || []).filter(it => { const q = D.piezas.find(x => x.id === idPieza(lote, it)); return !q || !['listo', 'programado', 'publicado'].includes(q.estado); });
+  if (!its.length) return aviso('Todas las piezas de este lote ya están fabricadas.');
+  Object.assign(CAD, { on: true, ab: new AbortController(), i: 0, n: its.length, fase: 'oficina', pieza: null, msg: '', prev: null, log: [] });
+  cerrar();
+  const res = [];
+  try {
+    if (grabar) CAD.rec = crearGrabadora({ formato, rotulos });
+    for (let i = 0; i < its.length; i++) { CAD.i = i;
+      try { res.push(await producirPieza(lote, its[i])); }
+      catch (e) { if (e.name === 'AbortError') throw e; res.push({ p: CAD.pieza, error: e.message }); aviso2('✕ ' + e.message); fab.linea?.pieza(null); await espera(2500); } }
+  } catch (e) { if (e.name !== 'AbortError') aviso(e.message, true); }
+  finally {
+    clearInterval(dirT); fab.linea?.pieza(null);
+    let video = null;
+    if (CAD.rec) { const G = CAD.rec; CAD.rec = null; try { const b = await G.parar(); video = { blob: b, capitulos: G.capitulos, formato: G.formato, dur: (performance.now() - G.t0) / 1000 }; } catch (e) { } }
+    CAD.on = false; CAD.fase = null; CAD.pieza = null; CAD.prev = null; pintarHud();
+    CAD.ultimas.unshift({ t: Date.now(), lote: lote.nombre || lote.id, res: res.map(r => ({ titulo: r.p?.titulo || r.p?.tema, apto: r.apto, saltada: r.saltada, error: r.error })), video });
+    if (lote.ensayo) for (const r of res) if (r.p?.ensayo && D.piezas.some(x => x.id === r.p.id)) await borrarPieza(r.p).catch(() => {});
+    sincronizar3D(); abrir('produccion');
+  }
+}
+
+async function vistaProduccion() {
+  cuerpo.append(h('section', { class: 'fab-card' }, h('h3', {}, 'Cadena de producción'),
+    h('p', { class: 'm' }, 'La orden sale de la oficina con el guion aprobado y la voz hecha. La pieza baja a la planta como una caja dorada y para en cada máquina mientras esa fase se hace de verdad. Luego cruza la pasarela al almacén y espera en el muelle a que Jager la programe.'),
+    h('div', { class: 'fab-fases' }, CADENA.map((f, i) => h('div', { style: `--c:${f.color}` }, h('b', {}, i), h('div', {}, h('strong', {}, f.nombre), h('small', {}, f.sub)))))));
+  if (CAD.on) { cuerpo.append(h('section', { class: 'fab-card' }, h('h3', {}, 'En marcha'), h('p', {}, `Pieza ${CAD.i + 1}/${CAD.n} · ${CAD.pieza?.titulo || ''} · ${CAD.fase}`), h('button', { type: 'button', class: 'fab-btn warn', onclick: () => CAD.ab?.abort() }, '■ Detener'))); return; }
+  // opciones de grabación
+  const selF = h('select', {}, h('option', { value: 'vertical' }, 'Vertical 9:16 (1080×1920)'), h('option', { value: 'horizontal' }, 'Horizontal 16:9 (1920×1080)'));
+  const chkR = h('input', { type: 'checkbox' }); chkR.checked = true;
+  cuerpo.append(h('section', { class: 'fab-card' }, h('h3', {}, 'Grabación del proceso'),
+    h('p', { class: 'm' }, 'Graba la planta en 3D a tamaño real (no recorta la pantalla), con cámara automática que sigue a la pieza, rótulo de cada fase y el vídeo saliendo del horno en una ventanita. Al terminar se descarga el vídeo y un archivo con los capítulos (segundo de cada fase) para montar. La grabación va sin sonido: la voz y la música se ponen en el montaje.'),
+    h('div', { class: 'fab-row' }, h('span', {}, 'Formato:'), selF, h('label', {}, chkR, ' Rótulos de fase'))));
+  const opts = () => ({ formato: selF.value, rotulos: chkR.checked });
+  const lotes = await cargarLotes();
+  const tarjeta = (l) => {
+    const fil = (l.piezas || []).map(it => { const q = D.piezas.find(x => x.id === idPieza(l, it)); const est = q?.estado || 'pendiente';
+      return h('div', { class: 'fab-plano' }, h('span', {}, it.id), h('div', {}, h('div', { class: 'meta' }, `${est.toUpperCase()}${it.voz ? ' · con voz' : ' · sin voz'}${it.plan?.planos ? ` · ${it.plan.planos.length} planos` : ''}`), h('div', {}, it.titulo || it.tema))); });
+    return h('section', { class: 'fab-card' }, h('h3', {}, l.nombre || l.id), l.error ? h('p', { class: 'fab-msg err' }, l.error) : null,
+      h('p', { class: 'm' }, `${(l.piezas || []).length} piezas · destino ${DESTINOS[l.dest]?.nombre || l.dest || '—'}${l.nota ? ' · ' + l.nota : ''}`), ...fil,
+      h('div', { class: 'fab-row' },
+        h('button', { type: 'button', class: 'fab-btn go', onclick: () => producirLote(l, { ...opts(), grabar: false }) }, '▶ Producir'),
+        h('button', { type: 'button', class: 'fab-btn', onclick: () => producirLote(l, { ...opts(), grabar: true }) }, '● Producir y grabar el proceso')));
+  };
+  if (!lotes.length) cuerpo.append(h('section', { class: 'fab-card' }, h('h3', {}, 'Órdenes de producción'), h('p', { class: 'm' }, 'Todavía no hay ningún lote preparado. Cuando el jefe apruebe los guiones y se graben las voces, el lote aparece aquí listo para producir.')));
+  for (const l of lotes) cuerpo.append(tarjeta(l));
+  cuerpo.append(tarjeta(ENSAYO));
+  for (const u of CAD.ultimas.slice(0, 4)) {
+    const card = h('section', { class: 'fab-card' }, h('h3', {}, `Última producción · ${u.lote}`),
+      ...u.res.map(r => h('div', {}, `${r.saltada ? '↷' : r.error ? '✕' : r.apto ? '✓' : '↺'} ${r.titulo || ''}${r.error ? ' — ' + r.error : r.saltada ? ' (ya estaba fabricada)' : r.apto ? ' — en el almacén' : ' — a retrabajo'}`)));
+    if (u.video) { const ext = u.video.blob.type.includes('mp4') ? 'mp4' : 'webm', msg = h('div', { class: 'fab-msg' });
+      card.append(h('p', { class: 'm' }, `Grabación: ${Math.round(u.video.dur)} s · ${(u.video.blob.size / 1048576).toFixed(1)} MB · ${u.video.capitulos.length} capítulos`),
+        h('div', { class: 'fab-row' },
+          h('button', { type: 'button', class: 'fab-btn go', onclick: async () => { msg.textContent = await bajar(u.video.blob, `fabrica_proceso_${new Date(u.t).toISOString().slice(0, 16).replace(/[:T]/g, '-')}.${ext}`); } }, '⬇ Vídeo del proceso'),
+          h('button', { type: 'button', class: 'fab-btn', onclick: async () => { msg.textContent = await bajar(new Blob([JSON.stringify(u.video.capitulos, null, 1)], { type: 'application/json' }), 'capitulos_proceso.json'); } }, '⬇ Capítulos')), msg); }
+    cuerpo.append(card);
+  }
 }
 
 /* ---------------- 3D: pantallas y monitores reflejan el trabajo real ---------------- */

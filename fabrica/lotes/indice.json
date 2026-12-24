@@ -1,0 +1,4 @@
+{
+ "nota": "Órdenes de producción preparadas en la oficina. Cada lote: lotes/<archivo>.json con sus piezas (plan + voz).",
+ "lotes": []
+}

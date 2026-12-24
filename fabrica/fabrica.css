@@ -144,3 +144,20 @@
 .fab-trab p.m { margin: 0; } .fab-trab select, .fab-trab input { flex: 1 1 140px; min-width: 0; }
 .fab-idea { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 10px; margin-top: 6px; border-radius: 10px; background: rgba(255,255,255,.03); border-left: 3px solid var(--c); }
 .fab-idea b { display: block; font-size: 13px; } .fab-idea small { color: #8b95b8; font-size: 11.5px; }
+
+/* Producción en cadena: HUD flotante */
+.fab-hud{position:fixed;left:14px;bottom:14px;z-index:60;width:min(340px,calc(100vw - 28px));background:rgba(11,15,28,.92);color:#fff;border:1px solid rgba(255,216,74,.45);border-radius:16px;padding:12px 14px;font:500 13px/1.35 Figtree,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+.fab-hud-top{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#c9d3ee}
+.fab-hud-top .rec{color:#ff4d6d;animation:fabRec 1s steps(2) infinite}
+@keyframes fabRec{50%{opacity:.35}}
+.fab-hud-fase{margin-top:6px;font:800 20px "Chakra Petch","Arial Black",sans-serif;color:var(--c)}
+.fab-hud-sub{color:#ffd84a;font-weight:700;margin-top:2px}
+.fab-hud-msg{color:#c9d3ee;margin:4px 0 8px;min-height:2.6em}
+.fab-hud-barra{display:flex;gap:3px;margin-bottom:8px}
+.fab-hud-barra i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.15)}
+.fab-hud-barra i.ok{background:var(--c)}
+.fab-hud-barra i.on{background:var(--c);animation:fabRec .8s ease-in-out infinite alternate}
+.fab-hud-prev{margin:0 0 8px;display:flex;justify-content:center}
+.fab-hud-prev canvas{max-height:180px;max-width:100%;border-radius:8px;border:2px solid #ffd84a}
+.fab-hud .fab-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fab-hud-chk{display:flex;align-items:center;gap:4px;font-size:12px;color:#c9d3ee;margin-right:auto}

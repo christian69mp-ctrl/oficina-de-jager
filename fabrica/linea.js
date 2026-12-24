@@ -248,9 +248,9 @@ export function crearLinea({ G, K, makeCharacter, onEntrega }) {
 
   const cerca = [];
   function update(dt) {
-    t += dt; dt = Math.min(dt, 0.05);
+    t += dt; const dtReal = Math.min(dt, 0.5); dt = Math.min(dt, 0.05);
     // nuevas cajas en los ramales
-    for (let r = 0; r < RAMALES.length; r++) { proxR[r] -= dt; if (proxR[r] <= 0) { lanzar(r); proxR[r] = 11 + Math.random() * 6; } }
+    if (!cadena.on) for (let r = 0; r < RAMALES.length; r++) { proxR[r] -= dt; if (proxR[r] <= 0) { lanzar(r); proxR[r] = 11 + Math.random() * 6; } }
     // recorrido común: la caja de delante manda (cinta de acumulación)
     const comun = cajas.filter(c => c.on && c.tramo === 'comun').sort((a, b) => b.u - a.u);
     for (const s of estaciones) s.ocupada = null;
@@ -297,6 +297,7 @@ export function crearLinea({ G, K, makeCharacter, onEntrega }) {
     }
     for (const m of [cajaI, precI, barraI]) m.instanceMatrix.needsUpdate = true; if (barraI.instanceColor) barraI.instanceColor.needsUpdate = true;
 
+    moverPieza(dtReal);
     // máquinas
     for (const s of estaciones) {
       s.activo += ((s.ocupada ? 1 : 0) - s.activo) * Math.min(1, dt * 6); const a = s.activo, A = s.anim;
@@ -337,15 +338,66 @@ export function crearLinea({ G, K, makeCharacter, onEntrega }) {
     }
   }
 
+  // ---------- Pieza real en producción (modo cadena) ----------
+  // Una caja dorada con su título recorre la línea al ritmo de las fases REALES que hace app.js.
+  const cadena = { on: false, fase: null, u: 0, uObj: 0, y: 0, vis: 0, fin: false, alFin: null };
+  const oro = new THREE.Group(); oro.visible = false; L.add(oro);
+  const oroM = std(0xf2b81f, { metalness: 0.75, roughness: 0.28, emissive: 0x3a2600 });
+  box(0.56, 0.4, 0.48, oroM, 0, 0, 0, oro);
+  box(0.57, 0.07, 0.49, glowM(0xffe27a, 1.6), 0, 0.12, 0, oro, false);
+  const halo = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 40), new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.7, toneMapped: false, side: THREE.DoubleSide, depthWrite: false }));
+  halo.rotation.x = -Math.PI / 2; halo.position.y = -0.2; oro.add(halo);
+  const luzOro = new THREE.PointLight(0xffc640, 0, 4); luzOro.position.y = 0.6; oro.add(luzOro);
+  const etC = document.createElement('canvas'); etC.width = 512; etC.height = 128; const etT = new THREE.CanvasTexture(etC); etT.colorSpace = THREE.SRGBColorSpace;
+  const etS = new THREE.Sprite(new THREE.SpriteMaterial({ map: etT, transparent: true, depthTest: false, toneMapped: false })); etS.scale.set(2.2, 0.55, 1); etS.position.y = 1.05; etS.renderOrder = 10; oro.add(etS);
+  function pintarEtiqueta(titulo, fase) {
+    const g = etC.getContext('2d'); g.clearRect(0, 0, 512, 128);
+    g.fillStyle = 'rgba(11,15,28,.88)'; g.beginPath(); g.roundRect ? g.roundRect(4, 4, 504, 120, 22) : g.rect(4, 4, 504, 120); g.fill();
+    g.strokeStyle = '#ffd84a'; g.lineWidth = 4; g.stroke();
+    g.fillStyle = '#ffd84a'; g.font = '800 30px "Chakra Petch", "Arial Black", sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center';
+    g.fillText(fase ? `EN CURSO · ${fase}` : 'PIEZA REAL', 256, 40);
+    g.fillStyle = '#ffffff'; let f = 34; g.font = `700 ${f}px Figtree, sans-serif`; const tt = String(titulo || '').slice(0, 60);
+    while (g.measureText(tt).width > 480 && f > 18) { f -= 2; g.font = `700 ${f}px Figtree, sans-serif`; }
+    g.fillText(tt, 256, 88); etT.needsUpdate = true;
+  }
+  function moverPieza(dt) {
+    if (!cadena.on) { if (cadena.vis > 0) { cadena.vis = Math.max(0, cadena.vis - dt * 2); oro.scale.setScalar(cadena.vis); oro.visible = cadena.vis > 0.01; luzOro.intensity = 0; } return; }
+    // en modo cadena la línea decorativa se vacía: solo se ve la pieza real
+    for (const c of cajas) if (c.on && c.tramo !== 'rechazo') c.on = false;
+    const d = cadena.uObj - cadena.u; cadena.u += Math.sign(d) * Math.min(Math.abs(d), dt * Math.max(VEL * 2.2, Math.abs(d) * 0.9));
+    cadena.vis = Math.min(1, cadena.vis + dt * 2); cadena.y = Math.max(0, cadena.y - dt * 2.4);
+    enRecorrido(cadena.u, tmpV); oro.position.set(tmpV.x, CY + 0.22 + cadena.y + Math.sin(t * 3) * 0.02, tmpV.z);
+    oro.rotation.y = Math.sin(t * 0.8) * 0.12; oro.scale.setScalar(cadena.vis); oro.visible = true;
+    halo.material.opacity = 0.45 + 0.3 * Math.sin(t * 5); luzOro.intensity = 2.5;
+    const i = FASES.findIndex(f => f.id === cadena.fase);
+    if (i >= 0 && Math.abs(d) < 0.05) estaciones[i].ocupada = true;
+    if (cadena.fin && Math.abs(d) < 0.05) { cadena.fin = false; const cb = cadena.alFin; cadena.alFin = null; cb?.(); }
+  }
+  // fase: id de FASES, 'entrada' (cae desde la oficina), 'salida' (cruza la pasarela al almacén) o null (fin)
+  function pieza(fase, titulo) {
+    if (fase === null) { cadena.on = false; cadena.fase = null; return Promise.resolve(); }
+    cadena.on = true; cadena.fase = fase; pintarEtiqueta(titulo, (FASES.find(f => f.id === fase) || {}).nombre || (fase === 'salida' ? 'AL ALMACÉN' : 'ENTRADA'));
+    if (fase === 'entrada') { cadena.u = cadena.uObj = 0.2; cadena.y = 3; return Promise.resolve(); }
+    const f = FASES.find(x => x.id === fase); cadena.uObj = fase === 'salida' ? U_FIN - 0.2 : uDeX(f.x);
+    return new Promise(r => { cadena.fin = true; cadena.alFin = r; setTimeout(() => { if (cadena.alFin === r) { cadena.fin = false; cadena.alFin = null; cadena.u = cadena.uObj; r(); } }, 9000); });
+  }
+  const rechazarPieza = () => { const i = FASES.findIndex(f => f.id === 'calidad'); estaciones[i].parpadeo = 2.5; estaciones[i].anim.rechazos = (estaciones[i].anim.rechazos || 0) + 1; };
+
   // Datos reales para las pantallas (los manda app.js)
   function estado(d) { Object.assign(datos, d || {}); for (const s of estaciones) s.pant.re(); estaciones[IQ].anim.grande?.re(); }
 
   const vistas = {
     linea:   { pos: new THREE.Vector3(57, 13.5, 21.5), target: new THREE.Vector3(60, 0.6, 2.4) },
     calidad: { pos: new THREE.Vector3(72.0, 3.6, 10.4), target: new THREE.Vector3(71.1, 1.9, 4.2) },
+    entrada_linea: { pos: new THREE.Vector3(X_COL0 - 3.2, 3.4, CZ_COL + 5.2), target: new THREE.Vector3(X_COL0 - 0.6, 1.0, CZ_COL) },
   };
+  // un plano cercano por máquina (lado del pasillo, a la altura de los ojos) y otro lateral
+  for (const f of FASES) {
+    vistas['f_' + f.id] = { pos: new THREE.Vector3(f.x - 2.3, 2.5, CZ + 4.3), target: new THREE.Vector3(f.x, 1.25, CZ) };
+    vistas['f2_' + f.id] = { pos: new THREE.Vector3(f.x + 3.2, 1.75, CZ + 3.0), target: new THREE.Vector3(f.x - 0.6, 1.15, CZ - 0.2) };
+  }
   const inspeccion = apto => { forzar = apto ? 'ok' : 'rech'; };
-  return { update, estado, inspeccion, vistas, fases: FASES, cajasCerca: () => cerca };
+  return { update, estado, inspeccion, vistas, fases: FASES, cajasCerca: () => cerca, pieza, rechazarPieza, enCadena: () => cadena.on };
 
   function dibujarPantalla(g, W, H, st) {
     const f = st.f, id = f.id, col = f.color, info = (datos.linea || {})[id.replace('-grande', '')] || {};

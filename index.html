@@ -4610,7 +4610,16 @@ function focusOn(id) {
 }
 let userMovedCam = false;
 controls.addEventListener('start', () => { camAnim = null; userMovedCam = true; });
+let formatoGrab = null;   // modo grabación de la fábrica: el 3D se pinta a 1080×1920 o 1920×1080 exactos
 function resize() {
+  if (formatoGrab) {
+    const [w, h] = formatoGrab === 'vertical' ? [1080, 1920] : [1920, 1080];
+    renderer.setPixelRatio(1); renderer.setSize(w, h, false); renderer.domElement.style.objectFit = 'contain'; renderer.domElement.style.background = '#000';
+    camera.aspect = w / h; camera.fov = w / h < 1 ? 58 : 42; camera.updateProjectionMatrix();
+    if (composer) { composer.setPixelRatio(1); composer.setSize(w, h); }
+    return;
+  }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.domElement.style.objectFit = '';
   const w = host.clientWidth, h = Math.max(1, host.clientHeight);
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 1 ? 58 : 42; camera.updateProjectionMatrix();
   if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); }
@@ -5956,6 +5965,7 @@ function loop() {
   }
   controls.update();
   if (hq && composer) composer.render(); else renderer.render(scene, camera);
+  if (window.OFI?.trasRender) try { window.OFI.trasRender(renderer.domElement); } catch (e) { }
   if (!$('#fan').hidden) renderFan(t);
 
   uiT -= rdt;
@@ -6150,6 +6160,8 @@ window.OFI = {
   nivelActual: () => nivel,
   THREE, scene, camera, controls, renderer, host, makeCharacter, sky: SKY, drop: DROP, hasRuntime,
   samplePromise, mcpPromise, mcpFix, askServer, serverReady, srvCaps: () => srv.caps, parseJsonText, store, estudio, workers: WORKERS, formacion: FORMACION,
+  setView: v => setView(v),
+  formatoGrabacion: f => { formatoGrab = f || null; resize(); },
   volar: v => { if (typeof focusTarget !== 'undefined' && focusTarget) { focusTarget = null; renderFocus(); } setNivel('p1'); camAnim = { pos: v.pos.clone(), target: v.target.clone() }; userMovedCam = false; },
 };
 import('./fabrica/app.js').then(m => m.iniciar(window.OFI)).then(r => {

@@ -97,6 +97,8 @@ export function normalizarPlan(plan, { usadas = [] } = {}) {
   out.paleta = PALETA_DEF.map((d, i) => pal[i] || d);
   out.loop = plan.loop === undefined ? out.formato === 'vertical' : !!plan.loop;
   out.cta = plan.cta === undefined ? '+ SÍGUEME' : (plan.cta ? String(plan.cta).slice(0, 24) : '');
+  // tiempos medidos sobre la locución real (lotes preparados fuera): los planos duran lo que dice el plan
+  out.tiempos_exactos = !!plan.tiempos_exactos;
   let P = Array.isArray(plan.planos) ? plan.planos : Array.isArray(plan.shots) ? plan.shots : [];
   P = P.slice(0, 600).map((p, i) => {
     p = p && typeof p === 'object' ? p : { texto_voz: String(p || '') };
@@ -109,7 +111,7 @@ export function normalizarPlan(plan, { usadas = [] } = {}) {
     if (escena === 'texto' && !params.texto) params.texto = rotulo || texto_voz.split(/\s+/).slice(0, 5).join(' ') || '…';
     const palabras = texto_voz.split(/\s+/).filter(Boolean).length;
     let dur = Number(p.dur ?? p.duracion); if (!isFinite(dur) || dur <= 0) dur = palabras ? palabras / 2.6 + .25 : 2.2;
-    dur = Math.min(8, Math.max(1.2, dur));
+    dur = Math.min(8, Math.max(plan.tiempos_exactos ? .5 : 1.2, dur));
     const efecto = /impac/i.test(p.efecto || '') ? 'impacto' : /riser|subida/i.test(p.efecto || '') ? 'riser' : null;
     const camara = IDS_TECNICA.includes(p.camara) ? p.camara : null;
     return { escena, texto_voz, rotulo, sub: String(p.sub || '').slice(0, 60), dur, efecto, camara, params };
@@ -130,7 +132,8 @@ export function normalizarPlan(plan, { usadas = [] } = {}) {
 // ---------------- tiempos ----------------
 export function planDuracion(plan, vozDur) {
   const P = plan.planos; let durs = P.map(p => p.dur);
-  if (vozDur && vozDur > 0) {
+  if (vozDur && vozDur > 0 && plan.tiempos_exactos) { const s0 = durs.reduce((a, b) => a + b, 0) || 1; durs = durs.map(d => d * vozDur / s0); }
+  else if (vozDur && vozDur > 0) {
     const w = P.map(p => Math.max(6, p.texto_voz.replace(/\s+/g, ' ').length));
     for (let it = 0; it < 4; it++) {
       const fijos = durs.map((d, i) => d <= .9 + 1e-6 && it > 0);
