@@ -1414,9 +1414,13 @@ let pjAbrir; const pjPuerta = new Promise(r => { pjAbrir = r; setTimeout(r, 2500
 const PJ_MUJER = new Set(['nora', 'gema', 'vera', 'iris', 'lia']);
 const PJ_REAL_ON = (() => { try { return !/[?&](clasica|pjclasico)=1/.test(location.search); } catch (e) { return true; } })();
 let pjLoaderP = null;
+// Decodificador Draco: copia local si está servida (más rápida y sin depender de la CDN); si no, la CDN oficial
+const DRACO_CDN = 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/';
+let DRACO_RUTA = DRACO_CDN;
+fetch('salas/draco/draco_wasm_wrapper.js', { method: 'HEAD' }).then(r => { if (r.ok) DRACO_RUTA = 'salas/draco/'; }).catch(() => {});
 function pjLoader() {
   if (!pjLoaderP) pjLoaderP = Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/loaders/DRACOLoader.js')]).then(([{ GLTFLoader }, { DRACOLoader }]) => {
-    const draco = new DRACOLoader(); draco.setDecoderPath('salas/draco/');
+    const draco = new DRACOLoader(); draco.setDecoderPath(DRACO_RUTA);
     const l = new GLTFLoader(); l.setDRACOLoader(draco); return l;
   });
   return pjLoaderP;
@@ -5338,7 +5342,7 @@ async function cargarSala(nombre) {
   const z = SALAS[nombre]; if (!z || salasCargadas[nombre]) return;
   salasCargadas[nombre] = 'cargando';
   const [{ GLTFLoader }, { DRACOLoader }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/loaders/DRACOLoader.js')]);
-  const draco = new DRACOLoader(); draco.setDecoderPath('salas/draco/');
+  const draco = new DRACOLoader(); draco.setDecoderPath(DRACO_RUTA);
   const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
   const gltf = await loader.loadAsync(z.carpeta + z.glb);
   const raiz = gltf.scene; raiz.userData.salaNueva = true;
