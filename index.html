@@ -548,6 +548,26 @@ body[data-nivel="p1"] [data-vn="p2"], body[data-nivel="p2"] [data-vn="p1"], body
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
+<!-- descarga en paralelo de todos los módulos del arranque (sin cadena de espera) -->
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/DRACOLoader.js" crossorigin>
+<link rel="modulepreload" href="fabrica/rendimiento.js">
+<link rel="modulepreload" href="fabrica/pino.js">
+<link rel="modulepreload" href="fabrica/navegacion.js">
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -556,7 +576,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { reservaLuces, fusionObservada, calidadAdaptativa } from './fabrica/rendimiento.js';
+import { reservaLuces, fusionObservada, calidadAdaptativa, lucesFijas, simplificarMateriales, precompilar } from './fabrica/rendimiento.js';
 import { pinoNavidad, bosqueNavidad } from './fabrica/pino.js';
 import { iniciarNavegacion } from './fabrica/navegacion.js';
 
@@ -716,7 +736,7 @@ let composer = null;
 function setupComposer() {
   composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(host.clientWidth || 800, host.clientHeight || 600), 0.32, 0.4, 0.92));
+  composer.bloom = new UnrealBloomPass(new THREE.Vector2(host.clientWidth || 800, host.clientHeight || 600), 0.32, 0.4, 0.92); composer.addPass(composer.bloom);
   composer.addPass(new OutputPass());
 }
 let hq = !isNarrow();
@@ -737,7 +757,7 @@ const PERF = {
   tick(rdt) {
     if (this.luces) try { this.luces.tick(rdt); } catch (e) { console.warn('luces', e); this.luces = null; }
     if (!formatoGrab) this.calidad?.tick(rdt);
-    if (formatoGrab || ++this.f % 2 === 0) renderer.shadowMap.needsUpdate = true;
+    if (formatoGrab || ++this.f % 3 === 0) renderer.shadowMap.needsUpdate = true;   // una de cada tres: el sol casi no se mueve
   },
 };
 window.__perf = PERF;
@@ -745,7 +765,7 @@ PERF.calidad = calidadAdaptativa({ renderer, aplicar: pr => PERF.aplicarPR(pr), 
 function arrancarRendimiento() {
   if (arrancarRendimiento.hecho) return; arrancarRendimiento.hecho = true;
   const q = new URLSearchParams(location.search); if (q.has('sinopt')) return;   // para comparar con y sin optimizar
-  PERF.luces = reservaLuces(scene, camera, controls, { n: isNarrow() ? 8 : 12 });
+  PERF.luces ||= reservaLuces(scene, camera, controls, { n: isNarrow() ? 8 : 12 });
   // se observa unos segundos qué no se mueve y se une; una segunda pasada recoge las salas que cargan tarde
   const pasada = ms => fusionObservada(scene, { ms, banda: bandaPlanta }).then(r => { console.info(`[rendimiento] ${r.unidas} piezas fijas unidas en ${r.nuevas} mallas (${r.mallas} revisadas)`); (window.OFI.fusiones ||= []).push(r); return r; }).catch(e => console.warn('fusión', e));
   let enCurso = pasada(6000).then(() => setTimeout(() => pasada(5000), 15000)), espera = null;
@@ -1494,6 +1514,7 @@ async function cargarPersonajeReal(c, id) {
       actions[cl.name] = mixer.clipAction(cl);
     }
     for (const k of Object.keys(c)) if (c[k]?.isObject3D && k !== 'g') c[k].visible = false;
+    simplificarMateriales(root); await precompilar(renderer, root, camera, scene);
     const piv = new THREE.Group(); piv.rotation.y = window.__pjGiro ?? 0; piv.add(root); c.g.add(piv);
     c.rig = { root, piv, mixer, actions, cur: null, lastT: null, bones: {}, sentado: 0 };
     root.traverse(o => { if (o.isBone) c.rig.bones[o.name] = o; });
@@ -2108,6 +2129,7 @@ async function cargarNyx3D() {
       nyx3d.actions[clip.name] = mixer.clipAction(pjLimpiarClip(clip.clone()));
     }
     if (nyx3d.actions.andar) nyx3d.actions.andar.timeScale = 0.62;
+    simplificarMateriales(root); await precompilar(renderer, root, camera, scene);
     const piv = new THREE.Group(); piv.add(root); piv.position.set(0, 0.2, 0.1); piv.scale.setScalar(NYX_HOLO ? 1.18 : 1.1); fanGroup.add(piv);
     if (!NYX_HOLO) { const luz = new THREE.SpotLight(0xfff1e0, 14, 9, 0.55, 0.6, 1.4); luz.position.set(0, 4.2, 3.2); luz.target = piv; fanGroup.add(luz); nyx3d.luz = luz; }
     Object.assign(nyx3d, { root, mixer, piv });
@@ -5470,6 +5492,7 @@ async function cargarSala(nombre) {
       const ge = o.geometry; if (!ge.attributes.uv) { ge.computeBoundingBox(); const bb = ge.boundingBox, ps = ge.attributes.position, w = Math.max(1e-6, bb.max.x - bb.min.x), h = Math.max(1e-6, bb.max.y - bb.min.y), uv = new Float32Array(ps.count * 2);
         for (let k = 0; k < ps.count; k++) { uv[k * 2] = (ps.getX(k) - bb.min.x) / w; uv[k * 2 + 1] = (ps.getY(k) - bb.min.y) / h; } ge.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); } }
   });
+  simplificarMateriales(raiz); await precompilar(renderer, raiz, camera, scene);   // sin parón al aparecer
   (z.padre ? z.padre() : scene).add(raiz);
   let n = 0; if (z.ocultar) { for (const o of z.ocultar()) { o.visible = false; n++; } } else n = ocultarZonaVieja(z);
   salasCargadas[nombre] = raiz;
@@ -6133,7 +6156,8 @@ function loop() {
   controls.update();
   }
   PERF.tick(rdt);
-  if (hq && composer && !PERF.sinBrillo) composer.render(); else renderer.render(scene, camera);
+  // nunca se cambia de camino de pintado en marcha (cambiarlo recompila todos los sombreadores): sin brillo = mismo camino con el bloom apagado
+  if (hq && composer) { composer.bloom.enabled = !PERF.sinBrillo; composer.render(); } else renderer.render(scene, camera);
   if (window.OFI?.trasRender) try { window.OFI.trasRender(renderer.domElement); } catch (e) { }
   if (!$('#fan').hidden) renderFan(t);
 
@@ -6149,6 +6173,8 @@ if (isTall()) { const v = VIEWS_TALL.general; camera.position.copy(v.pos); contr
 log('La oficina de Jager abre sus puertas. El equipo está en su sitio.');
 store.init();
 resize();
+// antes del primer fotograma: luces fijas por tipo (sin recompilar nunca) y materiales simplificados
+try { if (!new URLSearchParams(location.search).has('sinopt')) PERF.luces = reservaLuces(scene, camera, controls, { n: isNarrow() ? 8 : 12 }); lucesFijas(scene, camera, undefined, o => PERF.luces?.meter(o)); const nm = simplificarMateriales(scene); console.info(`[rendimiento] ${nm} materiales físicos → estándar`); } catch (e) { console.warn('luces/materiales', e); }
 loop();
 
 /* ============================================================

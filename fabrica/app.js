@@ -1,5 +1,6 @@
 // Mega Fábrica de contenido: estudio de creación, chats con el equipo, tareas, calendario y miniaturas.
 // Todo piensa con Claude a través de la página (tu plan de claude.ai) y todo se fabrica en tu navegador.
+import { simplificarMateriales, precompilar } from './rendimiento.js';
 import { crearFabrica, SECCIONES, PLANTILLA, huecoLibre as huecoEstante, huecoTexto, ZONAS, FASES } from './edificio.js';
 import { analisisTecnico, revisarPlan, revisarNormas, promptViral, veredicto, UMBRAL } from './calidad.js';
 import { DESTINOS, CANALES_LARGO, NORMAS_COMUNES, contexto } from './canales.js';
@@ -1308,6 +1309,8 @@ export async function iniciar(ofi) {
   OFI = ofi;
   try { FICHAS = await (await fetch(new URL('./fichas.json', import.meta.url))).json(); } catch (e) { FICHAS = {}; }
   fab = crearFabrica({ scene: OFI.scene, makeCharacter: OFI.makeCharacter, sky: OFI.sky, drop: OFI.drop });
+  // la fábrica se compila en paralelo antes de enseñarla (antes: un parón de varios segundos al aparecer)
+  try { fab.group.visible = false; simplificarMateriales(fab.group); await precompilar(OFI.renderer, fab.group, OFI.camera, OFI.scene, 8000); } catch (e) { } finally { fab.group.visible = true; }
   OFI.fabrica = fab;
   // Tocar un palet en la nave abre su pieza
   const lienzo3D = OFI.renderer?.domElement; let pd = null;

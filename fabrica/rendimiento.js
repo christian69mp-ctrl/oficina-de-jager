@@ -52,7 +52,7 @@ export function reservaLuces(scene, camera, controls, { n = 10 } = {}) {
       l.position.copy(s.pos); l.color.copy(o.color); l.distance = o.distance; l.decay = o.decay; l.intensity = o.intensity * s.f;
     }
   }
-  return { tick, slots, originales: est };
+  return { tick, slots, originales: est, meter };
 }
 
 // Un solo material con «transmission» (cristal que refracta) obliga a pintar TODA la escena dos veces por fotograma.
@@ -162,4 +162,56 @@ export function calidadAdaptativa({ renderer, aplicar, min = 0.6, max = 2 }) {
       else if (fps > 57 && pr < Math.min(window.devicePixelRatio || 1, max)) { cambiar(pr + 0.1); espera = 4; }
     },
   };
+}
+
+// ---------------------------------------------------------------- 4) luces fijas por tipo
+// Three recompila TODOS los sombreadores cuando cambia cuántas luces de cada tipo se pintan (aparece la fábrica con su
+// luz de cielo, una sala trae un foco, se oculta una planta con sus focos…). Eso eran los parones de 4–10 s.
+// Aquí cada tipo tiene un número fijo de huecos: luces «comodín» a intensidad 0 rellenan lo que falte, así la cuenta
+// nunca cambia. Los focos reales no hacen sombra (otra cuenta que provoca recompilar).
+let _cambio = true;
+{ const P = THREE.Object3D.prototype; if (!P.__vigilaAdd) { P.__vigilaAdd = true; const add = P.add; P.add = function (...a) { _cambio = true; return add.apply(this, a); }; } }
+export function lucesFijas(scene, camera, objetivo = { HemisphereLight: 2, SpotLight: 6, DirectionalLight: 1, RectAreaLight: 0 }, alPunto = null) {
+  const comodin = {}, reales = new Set();
+  const nueva = t => { const l = t === 'HemisphereLight' ? new THREE.HemisphereLight(0, 0, 0) : t === 'SpotLight' ? new THREE.SpotLight(0, 0) : t === 'DirectionalLight' ? new THREE.DirectionalLight(0, 0) : null;
+    if (!l) return null; l.userData.comodin = true; l.userData.noOcultar = true; l.position.set(0, -500, 0); l.castShadow = false; scene.add(l); return l; };
+  for (const [t, n] of Object.entries(objetivo)) comodin[t] = Array.from({ length: n }, () => nueva(t)).filter(Boolean);
+  const buscar = () => { reales.clear(); scene.traverse(o => { if (!o.isLight || o.userData.comodin) return; if (o.isPointLight) { if (!o.userData.reserva && alPunto) alPunto(o); return; } if (objetivo[o.type] != null) { reales.add(o); if (o.isSpotLight && o.castShadow) o.castShadow = false; } }); };
+  buscar(); let buscaT = 0;
+  const pinta = o => { if (!o.layers.test(camera.layers)) return false; for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  const previo = scene.onBeforeRender;
+  scene.onBeforeRender = function (...a) {
+    // en cuanto se añade algo a la escena se busca antes de pintar (una luz nueva no llega a pintarse sola ni un fotograma)
+    const ahora = performance.now(); if (_cambio || ahora > buscaT) { _cambio = false; buscaT = ahora + 1000; buscar(); }
+    const cuenta = {}; for (const l of reales) if (l.parent && pinta(l)) cuenta[l.type] = (cuenta[l.type] || 0) + 1;
+    for (const [t, ls] of Object.entries(comodin)) { const falta = Math.max(0, ls.length - (cuenta[t] || 0)); ls.forEach((l, i) => { l.visible = i < falta; }); }
+    if (previo) return previo.apply(this, a);
+  };
+  return { reales, comodin };
+}
+
+// ---------------------------------------------------------------- 5) materiales más baratos
+// Físico sin nada físico → estándar (programa más ligero y menos variantes); transmisión → transparencia normal
+// (la transmisión obliga a pintar la escena entera otra vez cada fotograma).
+const _simple = new WeakMap();
+export function simplificarMateriales(raiz) {
+  let n = 0;
+  const cambia = m => {
+    if (!m) return m; sinTransmision(m);
+    if (!m.isMeshPhysicalMaterial || m.isShaderMaterial) return m;
+    if (m.clearcoat > 0 || m.sheen > 0 || m.iridescence > 0 || m.transmission > 0 || m.anisotropy > 0 || m.dispersion > 0) return m;
+    if (_simple.has(m)) return _simple.get(m);
+    const s = new THREE.MeshStandardMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(s, m); s.defines = { STANDARD: '' }; s.userData = m.userData; s.name = m.name;
+    _simple.set(m, s); n++; return s;
+  };
+  raiz.traverse(o => { if (!o.isMesh || o.isSkinnedMesh && false) return; o.material = Array.isArray(o.material) ? o.material.map(cambia) : cambia(o.material); });
+  return n;
+}
+
+// ---------------------------------------------------------------- 6) compilar antes de enseñar
+// Los sombreadores de lo que llega tarde (salas, personajes) se compilan en paralelo antes de añadirlo a la escena:
+// sin el parón de «primer uso». Si el navegador no compila en paralelo, se espera como mucho `max` ms.
+export async function precompilar(renderer, obj, camera, scene, max = 6000) {
+  if (!renderer.compileAsync) return;
+  try { await Promise.race([renderer.compileAsync(obj, camera, scene), new Promise(r => setTimeout(r, max))]); } catch (e) { }
 }
