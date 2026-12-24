@@ -3,6 +3,7 @@
 // torre de escalera y ascensor hasta las oficinas, y gente que entra y sale.
 // Coordenadas locales de la fábrica: planta x 32–80, almacén x 80–120, fachada en z = 16.
 import * as THREE from 'three';
+import { pinoNavidad } from './pino.js';
 
 function cv(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); f(g, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 export const RECINTO = { x0: 20, x1: 136, z0: -22, z1: 58, puerta: 56 };
@@ -82,8 +83,7 @@ export function crearExterior({ G, K, makeCharacter, ALTO }) {
     const geo = new THREE.PlaneGeometry(1.5, 0.95, 10, 1); const f = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.8 })); f.position.set(x + 0.78, 6.4, z); E.add(f);
     banderas.push({ geo, base: Float32Array.from(geo.attributes.position.array), fase: i }); });
   // árboles y farolas
-  const arbol = (x, z, s = 1) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); E.add(g); cyl(0.12, 0.18, 2.4, std(0x5a4636), 0, 1.2, 0, g, 8);
-    for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.9 + (i % 2) * 0.25, 0), std([0x2f6b34, 0x3b7d3a, 0x2a5d30][i % 3], { roughness: 0.9, flatShading: true })); m.position.set(Math.sin(i * 2.4) * 0.6, 2.7 + (i % 3) * 0.45, Math.cos(i * 2.4) * 0.6); m.castShadow = true; g.add(m); } };
+  const arbol = (x, z, s = 1) => pinoNavidad(E, x, 0, z, s * 1.05);   // abetos de Navidad con bolas y estrella
   for (let z = 26; z <= 48; z += 5.5) { arbol(38, z); arbol(50, z, 0.9); }
   for (let x = 24; x < 132; x += 9) if (Math.abs(x - puerta) > 9) arbol(x, z1 - 1.5, 0.85);
   for (let z = -16; z < 50; z += 9) arbol(25.5, z, 0.9);

@@ -557,6 +557,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { reservaLuces, fusionObservada, calidadAdaptativa } from './fabrica/rendimiento.js';
+import { pinoNavidad, bosqueNavidad } from './fabrica/pino.js';
 import { iniciarNavegacion } from './fabrica/navegacion.js';
 
 /* ============================================================
@@ -5160,7 +5161,7 @@ const lampHeads = [], lampPools = [];
 const poolTex = canvasTex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 2, 64, 64, 64); r.addColorStop(0, 'rgba(255,214,150,.55)'); r.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
 function streetLamp(x, z) { const g = new THREE.Group(); g.position.set(x, 0, z); T.add(g); cyl(0.07, 0.1, 4.6, blackMetal, 0, 2.3, 0, g, 10); const arm = box(0.9, 0.06, 0.06, blackMetal, 0, 4.55, 0.4, g, false); arm.rotation.y = Math.PI / 2; const head = box(0.42, 0.1, 0.22, glow(0xffe0a8, 2.2), 0, 4.48, 0.8, g, false); lampHeads.push(head); const pool = plane(6, 6, new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), 0, 0.05, 0.8, g, -Math.PI / 2); lampPools.push(pool); }
 (SUELO ? [-90, -70, -50, -30, -10, 10, 30, 50, 70, 90] : [-28, -15, 15, 28]).forEach(x => streetLamp(x, SUELO ? AV - 8 : 13.7));
-function streetTree(x, z) { const g = new THREE.Group(); g.position.set(x, 0, z); T.add(g); box(1.1, 0.02, 1.1, blackMetal, 0, 0.05, 0, g, false); cyl(0.1, 0.16, 2.6, std(0x5a4636), 0, 1.3, 0, g, 8); for (let i = 0; i < 12; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(rand(0.6, 0.95), 12, 9), std(i % 3 ? 0x2f6b3a : 0x3d7f47, { roughness: 0.85 })); f.position.set(rand(-0.9, 0.9), rand(2.8, 4.0), rand(-0.9, 0.9)); f.castShadow = true; g.add(f); } }
+function streetTree(x, z) { box(1.1, 0.02, 1.1, blackMetal, x, 0.05, z, T, false); pinoNavidad(T, x, 0.06, z, 1.05); }   // abeto de Navidad
 if (SUELO) [-80, -60, -40, -20, 0, 20, 40, 60, 80].forEach(x => streetTree(x, AV + 9.5)); else { [-22, -8.5, 8.5, 22].forEach(x => streetTree(x, 12.6)); [-25, 25].forEach(x => streetTree(x, -6)); [-25, 25].forEach(x => streetTree(x, 5)); }
 function streetBench(x, z) { const g = new THREE.Group(); g.position.set(x, 0, z); T.add(g); box(1.8, 0.06, 0.45, teak, 0, 0.46, 0, g); box(1.8, 0.36, 0.05, teak, 0, 0.72, -0.2, g); for (const s of [-0.8, 0.8]) box(0.06, 0.45, 0.45, blackMetal, s, 0.22, 0, g); }
 if (!SUELO) [-12, 12].forEach(x => streetBench(x, 13.3));
@@ -5253,6 +5254,65 @@ if (false) { const x = -95, z = -150, h = 290, m = torreMat(4, 22, h); box(22, h
   for (let k = 0; k < 6; k++) { const r = box(22.6, 0.15, 22.6, glow(0x5ce8ff, 1.6), x, -DROP + h - k * 4, z, SKY, false); r.userData.night = true; } }
 if (false) { const x = 120, z = -60, h = 230, m = torreMat(5, 26, h); box(26, h, 26, m, x, -DROP + h / 2, z, SKY, false);
   for (let k = 0; k < 8; k++) { const s2 = 26 - k * 2.6; const r = box(s2, 3, s2, k % 2 ? std(0x1c1f26, { metalness: 0.7 }) : glow(0xd8b46a, 1.5), x, -DROP + h + 1.5 + k * 3, z, SKY, false); if (k % 2 === 0) r.userData.night = true; } }
+// ESTRUCTURA: la oficina tan ancha como la nave (48 m). Alas laterales de muro cortina, cornisas corridas, pilares de esquina
+// desde la calle y barandilla de vidrio al borde de la cubierta de la nave: se lee como un solo edificio.
+{
+  const NX = 24.2, ZB = -8.42, ZF = FZ, YB = -0.35, YT = TERR + 0.15, cort = cortinas[0];
+  const curt = (w, h) => { const map = cort.map.clone(), em = cort.em.clone(); for (const t of [map, em]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(Math.max(1, Math.round(w / 8)), Math.max(1, Math.round(h / 4.2))); t.needsUpdate = true; }
+    const m = new THREE.MeshStandardMaterial({ map, emissive: 0xffffff, emissiveMap: em, emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.6 }); towerMats.push(m); return m; };
+  const H = YT - YB, wW = NX - FX, dZ = ZF - ZB;
+  for (const sx of [-1, 1]) {
+    const xc = sx * (FX + wW / 2);
+    plane(wW, H, curt(wW, H), xc, YB + H / 2, ZF + 0.01, S);                                    // frente del ala
+    const tr = plane(wW, H, curt(wW, H), xc, YB + H / 2, ZB - 0.01, S); tr.rotation.y = Math.PI;  // trasera
+    const lado = plane(dZ, H, curt(dZ, H), sx * NX, YB + H / 2, (ZF + ZB) / 2, S); lado.rotation.y = sx * Math.PI / 2;
+    box(wW + 0.3, 0.35, dZ + 0.3, granite, xc, YT + 0.17, (ZF + ZB) / 2, S);                     // cubierta del ala
+    box(wW + 0.3, 0.6, 0.5, granite, xc, 4.3, ZF, S); box(wW + 0.3, 0.035, 0.52, glow(0xd8b46a, 1.3), xc, 4.0, ZF, S, false);   // cornisa entre plantas corrida
+    box(0.5, 0.6, dZ + 0.3, granite, sx * (NX + 0.02), 4.3, (ZF + ZB) / 2, S); box(0.52, 0.035, dZ + 0.3, glow(0xd8b46a, 1.3), sx * (NX + 0.02), 4.0, (ZF + ZB) / 2, S, false);
+    for (let k = 1; k < 4; k++) box(0.08, H, 0.14, champagne, sx * (FX + wW * k / 4), YB + H / 2, ZF + 0.05, S, false);          // montantes
+    box(0.9, YT + 1.35 - YB, 0.9, granite, sx * (NX + 0.1), (YT + 1.35 + YB) / 2, ZF + 0.1, S);                                  // pilar de esquina (oficina)
+    box(0.9, YT + 1.0 - YB, 0.9, granite, sx * (NX + 0.1), (YT + 1.0 + YB) / 2, ZB - 0.1, S);
+  }
+  box(2 * NX + 1.2, 0.5, 0.6, granite, 0, YT + 0.75, ZF + 0.12, S); box(2 * NX + 1.2, 0.04, 0.62, glow(0xd8b46a, 1.4), 0, YT + 0.48, ZF + 0.12, S, false);   // coronación corrida
+  const P = T;
+  // pórtico: pilares desde la calle en las esquinas de la fachada de la nave hasta la coronación, con vigas a la oficina
+  const T0 = -DROP, PZ = 16.3;
+  for (const sx of [-1, 1]) {
+    box(1.0, YT + 1.35 - T0, 1.0, granite, sx * (NX + 0.1), (YT + 1.35 + T0) / 2, PZ, P);
+    box(1.02, 0.05, 1.02, glow(0xd8b46a, 1.4), sx * (NX + 0.1), YT + 1.0, PZ, P, false);
+    box(0.7, 0.55, PZ - ZF, granite, sx * (NX + 0.1), YT + 1.05, (PZ + ZF) / 2, P);               // viga hacia la oficina
+  }
+  box(2 * NX + 1.2, 0.55, 0.7, granite, 0, YT + 1.05, PZ, P);                                     // viga frontal del pórtico
+  // TORRE DE ASCENSOR DE VIDRIO en la esquina de la fachada: une la calle (entrada de la fábrica) con la oficina de arriba.
+  // Cabina que sube y baja, pasarela acristalada por la cubierta hasta la puerta del ala de la oficina.
+  {
+    const AX = -20.6, AZ = 17.6, H0 = -DROP, H1 = TERR + 0.6, cristal = new THREE.MeshStandardMaterial({ color: 0x9fd0e8, transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0.4, depthWrite: false, side: THREE.DoubleSide });
+    const tor = new THREE.Group(); tor.position.set(AX, 0, AZ); P.add(tor);
+    box(2.8, H1 - H0, 2.6, cristal, 0, (H0 + H1) / 2, 0, tor, false);
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(0.16, H1 - H0, 0.16, champagne, sx * 1.4, (H0 + H1) / 2, sz * 1.3, tor, false);
+    for (let y = H0; y <= H1 + 0.01; y += 2.3) { box(2.9, 0.1, 0.12, champagne, 0, y, 1.32, tor, false); box(2.9, 0.1, 0.12, champagne, 0, y, -1.32, tor, false); for (const sx of [-1, 1]) box(0.12, 0.1, 2.7, champagne, sx * 1.42, y, 0, tor, false); }
+    box(3.1, 0.3, 2.9, granite, 0, H1 + 0.15, 0, tor); box(3.12, 0.04, 2.92, glow(0xd8b46a, 1.5), 0, H1 - 0.02, 0, tor, false);
+    const rotulo = canvasTex(256, 768, (g, W, H) => { g.fillStyle = '#0d1016'; g.fillRect(0, 0, W, H); g.fillStyle = '#e6c072'; g.font = '700 120px "Chakra Petch", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; 'OFICINAS'.split('').forEach((ch, i) => g.fillText(ch, W / 2, 50 + i * 86)); });
+    plane(0.7, 2.1 * 3, new THREE.MeshStandardMaterial({ map: rotulo, emissive: 0xffcf7a, emissiveMap: rotulo, emissiveIntensity: 1.0 }), 0, H0 + 5.2, 1.36, tor);
+    // cabina (se anima sola: sube, espera arriba, baja, espera en la calle)
+    const cab = new THREE.Group(); cab.userData.vivo = true; tor.add(cab);
+    box(2.2, 2.3, 2.0, new THREE.MeshStandardMaterial({ color: 0xffe6b8, transparent: true, opacity: 0.35, emissive: 0xffd28a, emissiveIntensity: 0.6, depthWrite: false }), 0, 1.15, 0, cab, false);
+    box(2.24, 0.12, 2.04, champagne, 0, 0.06, 0, cab, false); box(2.24, 0.12, 2.04, champagne, 0, 2.3, 0, cab, false);
+    const cabM = cab.children[0]; const ciclo = 18;
+    cabM.onBeforeRender = () => { const t = (performance.now() / 1000) % ciclo, sube = t < 6 ? 0 : t < 9 ? (t - 6) / 3 : t < 15 ? 1 : 1 - (t - 15) / 3, e = sube * sube * (3 - 2 * sube);
+      cab.position.y = H0 + 0.15 + e * (0.05 - H0 - 0.15); cab.updateMatrixWorld(true); };
+    // pasarela acristalada por la cubierta, de la torre a la puerta del ala de la oficina
+    const pz0 = AZ - 1.3, pz1 = FZ + 0.05, pl = pz0 - pz1, pzc = (pz0 + pz1) / 2;
+    box(2.4, 0.12, pl, granite, AX, 0.06, pzc, P); box(0.06, 2.5, pl, cristal, AX - 1.2, 1.3, pzc, P, false); box(0.06, 2.5, pl, cristal, AX + 1.2, 1.3, pzc, P, false);
+    box(2.5, 0.08, pl, cristal, AX, 2.6, pzc, P, false); for (let z = pz1 + 0.6; z < pz0; z += 1.6) { box(2.5, 0.08, 0.08, champagne, AX, 2.6, z, P, false); for (const sx of [-1, 1]) box(0.08, 2.55, 0.08, champagne, AX + sx * 1.22, 1.3, z, P, false); }
+    for (let k = 0; k < 4; k++) box(0.5, 0.02, 0.18, glow(0xffd28a, 1.2), AX, 0.13, pz1 + 0.8 + k * (pl - 1.6) / 3, P, false);
+    box(1.8, 2.4, 0.06, new THREE.MeshStandardMaterial({ color: 0x2a3950, transparent: true, opacity: 0.5, emissive: 0xffe2b8, emissiveIntensity: 0.35, roughness: 0.05, metalness: 0.8, depthWrite: false }), AX, 1.25, FZ + 0.04, S, false);   // puerta del ala
+  }
+  // barandilla de vidrio en el borde de la cubierta de la nave (plaza delante de la oficina)
+  const vidrio = new THREE.MeshStandardMaterial({ color: 0x9fc4d8, transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.3, depthWrite: false });
+  box(2 * NX, 1.05, 0.05, vidrio, 0, 0.5, PZ - 0.4, P, false); box(2 * NX, 0.06, 0.1, champagne, 0, 1.05, PZ - 0.4, P, false);
+  for (const sx of [-1, 1]) { box(0.05, 1.05, PZ - 0.4 - ZF - 3.4, vidrio, sx * (NX - 0.3), 0.5, (PZ - 0.4 + ZF + 3.4) / 2, P, false); box(0.1, 0.06, PZ - 0.4 - ZF - 3.4, champagne, sx * (NX - 0.3), 1.05, (PZ - 0.4 + ZF + 3.4) / 2, P, false); }
+}
 // CAMPO alrededor del recinto: prado, bosquecillos y lomas (pocas piezas: 4 dibujados para cientos de árboles)
 const campoTex = canvasTex(256, 256, (g, W, H) => {
   g.fillStyle = '#5f8a3e'; g.fillRect(0, 0, W, H); let s = 91; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -5265,21 +5325,11 @@ carpet.rotation.x = -Math.PI / 2; carpet.position.y = -DROP - 0.2; carpet.receiv
   let q = 2718; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
   const libre = (x, z) => (x > -75 && x < 125 && z > -45 && z < 95) || Math.abs(z - AV) < 14;   // recinto, parking y carretera
   const sitios = [];
-  // bosquecillos
-  for (let k = 0; k < 14; k++) { const a = r() * Math.PI * 2, d = 140 + r() * 320, cx = 25 + Math.cos(a) * d, cz = 25 + Math.sin(a) * d, n = 10 + Math.floor(r() * 18);
-    for (let i = 0; i < n; i++) { const x = cx + (r() - 0.5) * 50, z = cz + (r() - 0.5) * 50; if (!libre(x, z)) sitios.push([x, z, 0.8 + r() * 0.9]); } }
-  // árboles sueltos por el prado
-  for (let i = 0; i < 90; i++) { const a = r() * Math.PI * 2, d = 95 + r() * 300, x = 25 + Math.cos(a) * d, z = 25 + Math.sin(a) * d; if (!libre(x, z)) sitios.push([x, z, 0.7 + r() * 0.8]); }
-  const tronco = new THREE.CylinderGeometry(0.25, 0.4, 3, 6); tronco.translate(0, 1.5, 0);
-  const copa = new THREE.IcosahedronGeometry(2.4, 0); copa.translate(0, 4.6, 0);
-  const pino = new THREE.ConeGeometry(2.0, 6.5, 7); pino.translate(0, 5.6, 0);
-  const mT = new THREE.MeshLambertMaterial({ color: 0x5a4030 }), mC = new THREE.MeshLambertMaterial({ color: 0x4f8a3a, flatShading: true }), mP = new THREE.MeshLambertMaterial({ color: 0x2f5e34, flatShading: true });
-  const nP = sitios.filter((_, i) => i % 3 === 0).length;
-  const iT = new THREE.InstancedMesh(tronco, mT, sitios.length), iC = new THREE.InstancedMesh(copa, mC, sitios.length - nP), iP = new THREE.InstancedMesh(pino, mP, nP);
-  const mx = new THREE.Matrix4(), qu = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color(); let a = 0, b = 0;
-  sitios.forEach(([x, z, e], i) => { qu.setFromAxisAngle(up, r() * 6.28); mx.compose(new THREE.Vector3(x, -DROP - 0.2, z), qu, new THREE.Vector3(e, e * (0.85 + r() * 0.4), e)); iT.setMatrixAt(i, mx);
-    if (i % 3 === 0) iP.setMatrixAt(a++, mx); else { iC.setMatrixAt(b, mx); iC.setColorAt(b++, col.setHSL(0.26 + r() * 0.06, 0.45, 0.3 + r() * 0.12)); } });
-  for (const m of [iT, iC, iP]) { m.castShadow = m.receiveShadow = false; m.frustumCulled = false; SKY.add(m); }
+  // bosquecillos cerca (dentro de lo que se ve nítido: nada «flotando» en el horizonte)
+  for (let k = 0; k < 12; k++) { const a = r() * Math.PI * 2, d = 120 + r() * 70, cx = 25 + Math.cos(a) * d, cz = 25 + Math.sin(a) * d, n = 8 + Math.floor(r() * 12);
+    for (let i = 0; i < n; i++) { const x = cx + (r() - 0.5) * 34, z = cz + (r() - 0.5) * 34; if (!libre(x, z)) sitios.push([x, -DROP - 0.25, z, 1.3 + r() * 0.9]); } }
+  for (let i = 0; i < 70; i++) { const a = r() * Math.PI * 2, d = 90 + r() * 110, x = 25 + Math.cos(a) * d, z = 25 + Math.sin(a) * d; if (!libre(x, z)) sitios.push([x, -DROP - 0.25, z, 1.1 + r() * 0.8]); }
+  bosqueNavidad(SKY, sitios);
   // (sin lomas: a lo lejos se fundían con la niebla y parecían flotar)
 }
 // piscina infinita en la terraza
@@ -5957,7 +6007,7 @@ if (NAVIDAD) {
           float sz = (0.06 + fract(fase * 0.71) * 0.06) * projectionMatrix[1][1] * uVH * 0.5 / -mv.z;
           vA = dentro ? 0.0 : clamp(sz / 2.0, 0.25, 1.0) * smoothstep(0.0, 3.0, p.y); gl_PointSize = dentro ? 0.0 : max(sz, 1.5); }`,
       fragmentShader: `uniform float uLuz; varying float vA; void main() { float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_FragColor = vec4(vec3(0.92, 0.95, 1.0) * uLuz, vA * smoothstep(0.5, 0.15, d) * 0.9); }` });
-    const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 4; scene.add(pts); navi.nieve = pts; }
+    const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 4; if (/[?&]nieve=1/.test(location.search)) { scene.add(pts); navi.nieve = pts; } }   // sin nieve (solo con ?nieve=1)
 }
 function navidadTick(rdt, t) {
   if (!NAVIDAD) return;
@@ -6235,7 +6285,7 @@ const aviones = (() => {
 
 // --- Tráfico en las calles de la ciudad (luces de coches que circulan)
 const trafico = (() => {
-  const N = 900, P = new Float32Array(N * 3), C = new Float32Array(N * 3), car = [];
+  const N = 36, P = new Float32Array(N * 3), C = new Float32Array(N * 3), car = [];   // solo la avenida (ya no hay ciudad: sin luces flotando en el campo)
   const calle = () => (Math.floor(Math.random() * 40) - 20) * 30;
   for (let i = 0; i < N; i++) {
     const avenida = i < 36, ejeX = avenida || Math.random() < 0.5, dir = Math.random() < 0.5 ? 1 : -1;
