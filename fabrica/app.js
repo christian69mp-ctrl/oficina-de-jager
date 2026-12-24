@@ -3,6 +3,7 @@
 import { crearFabrica, SECCIONES, PLANTILLA, huecoLibre as huecoEstante, huecoTexto, ZONAS, FASES } from './edificio.js';
 import { analisisTecnico, revisarPlan, revisarNormas, promptViral, veredicto, UMBRAL } from './calidad.js';
 import { DESTINOS, CANALES_LARGO, NORMAS_COMUNES, contexto } from './canales.js';
+import { AGENTES, SKILLS, promptAgente, resumenPiezas } from './agentes.js';
 
 let OFI, fab, motorP = null, FICHAS = {};
 let MOTOR_TECNICAS = null;
@@ -80,11 +81,59 @@ function fichaRepo(repo) {
 }
 const ctxDestino = (dest, canal) => contexto(dest, canal, D.notas, fichaRepo);
 
+
+/* ---------------- Agentes multiskill por plataforma ---------------- */
+let agenteSel = 'tiktok'; const skillsSel = new Set(['gancho', 'retencion', 'titulos']); let agenteOcupado = false;
+function vistaAgentes() {
+  const A = AGENTES[agenteSel]; const guardado = D.notas.agentes?.[agenteSel];
+  const fichas = h('div', { class: 'fab-grid' }, Object.values(AGENTES).map(a => h('button', { type: 'button', class: 'fab-dest', style: `--c:${a.color}`, 'aria-pressed': String(a.id === agenteSel), onclick: () => { agenteSel = a.id; abrir('agentes'); } },
+    h('b', {}, `${a.icono} ${a.nombre}`), h('small', {}, a.rol))));
+  const chips = h('div', { class: 'fab-row fab-wrap' }, SKILLS.map(k => h('button', { type: 'button', class: 'fab-chip', 'aria-pressed': String(skillsSel.has(k.id)), title: k.pide,
+    onclick: e => { skillsSel.has(k.id) ? skillsSel.delete(k.id) : skillsSel.add(k.id); e.currentTarget.setAttribute('aria-pressed', skillsSel.has(k.id)); } }, `${k.icono} ${k.nombre}`)));
+  const out = h('div', {});
+  const lanzar = async (ids, etiqueta) => {
+    if (agenteOcupado) return; if (!ids.length) return aviso('Marca al menos una skill.', true);
+    agenteOcupado = true; aviso(`${A.nombre} está revisando (${etiqueta})…`); out.replaceChildren(h('p', { class: 'm' }, `${A.nombre} está trabajando…`));
+    try {
+      const dest = agenteSel, ctx = ctxDestino(dest, dest === 'largo' ? S.canal : null);
+      const res = await claude(promptAgente(dest, ids, { ctx, piezas: resumenPiezas(D.piezas, dest) }), { json: true, web: ids.includes('tendencias'), tier: 'default' });
+      if (!res || !Array.isArray(res.mejoras)) throw new Error('Respuesta sin mejoras.');
+      D.notas.agentes = { ...(D.notas.agentes || {}), [dest]: { t: Date.now(), skills: ids, res } }; await guardarNotas();
+      aviso(`${A.nombre}: ${res.mejoras.length} mejoras.`); if (agenteSel === dest) abrir('agentes');
+    } catch (e) { aviso(e.message || String(e), true); out.replaceChildren(h('p', { class: 'm' }, 'No se pudo completar: ' + (e.message || e))); }
+    finally { agenteOcupado = false; }
+  };
+  const tarjeta = h('section', { class: 'fab-card', style: `--c:${A.color}` },
+    h('h3', {}, `${A.icono} ${A.nombre} · ${A.rol}`), h('p', { class: 'm' }, A.foco),
+    h('p', { class: 'm' }, 'Skills: marca las que quieras consultar.'), chips,
+    h('div', { class: 'fab-row' },
+      h('button', { type: 'button', class: 'fab-btn go', onclick: () => lanzar([...skillsSel], 'skills marcadas') }, 'Consultar skills marcadas'),
+      h('button', { type: 'button', class: 'fab-btn', onclick: () => lanzar(SKILLS.filter(k => !k.web).map(k => k.id), 'auditoría completa') }, '🔎 Auditoría completa')),
+    h('p', { class: 'm' }, 'Usa solo los datos de la fábrica: sin cifras inventadas. Lo que es hipótesis sale marcado.'));
+  if (guardado?.res) {
+    const r = guardado.res, col = { alta: '#ff5a5a', media: '#f7b955', baja: '#7fd1a8' };
+    const orden = { alta: 0, media: 1, baja: 2 };
+    out.append(h('section', { class: 'fab-card' },
+      h('h3', {}, `Último informe · ${new Date(guardado.t).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`),
+      r.resumen ? h('p', {}, r.resumen) : null,
+      h('div', { class: 'fab-list' }, [...r.mejoras].sort((a, b) => (orden[a.prioridad] ?? 3) - (orden[b.prioridad] ?? 3)).map(m => h('div', { class: 'fab-item', style: `border-left:3px solid ${col[m.prioridad] || '#888'};padding-left:8px;margin:8px 0` },
+        h('div', {}, h('b', {}, `${(m.prioridad || '').toUpperCase()} · ${SKILLS.find(k => k.id === m.skill)?.nombre || m.skill || ''}`), m.hipotesis ? h('small', {}, ' (hipótesis)') : null, h('small', {}, ` — ${m.pieza || 'general'}`)),
+        h('div', {}, m.problema || ''), h('div', {}, h('b', {}, '→ '), m.accion || ''),
+        m.propuesta ? h('div', { class: 'm' }, `«${m.propuesta}»`) : null,
+        h('div', { class: 'fab-row' },
+          m.propuesta ? h('button', { type: 'button', class: 'fab-btn sm', onclick: () => { navigator.clipboard?.writeText(m.propuesta); aviso('Copiado.'); } }, 'Copiar') : null,
+          h('button', { type: 'button', class: 'fab-btn sm', onclick: async () => { await guardarTarea({ id: uid(), titulo: `${A.icono} ${m.accion}`.slice(0, 160), quien: A.nombre, col: 'pendiente', creada: Date.now() }); aviso('Añadida a Tareas.'); } }, '+ Tarea'))))),
+      r.ideas?.length ? h('div', {}, h('h4', {}, 'Ideas nuevas'), r.ideas.map(i => h('div', { class: 'fab-item' }, h('b', {}, i.titulo), h('div', { class: 'm' }, i.gancho || ''), h('small', {}, i.por_que || ''),
+        h('button', { type: 'button', class: 'fab-btn sm', onclick: () => { S.dest = agenteSel; S.tema = i.titulo; abrir('crear'); } }, 'Llevar a Crear')))) : null));
+  } else out.append(h('p', { class: 'm' }, 'Sin informes todavía para esta plataforma.'));
+  cuerpo.append(h('section', { class: 'fab-card' }, h('h3', {}, '🤖 Agentes multiskill'), h('p', { class: 'm' }, 'Un agente por plataforma. Revisa las piezas de la fábrica y dice cómo mejorarlas.'), fichas), tarjeta, out);
+}
+
 /* ---------------- Interfaz ---------------- */
 let raiz, cuerpo, pestana = 'crear';
 const TABS = [
   ['crear', '⚡ Crear'], ['reels', 'Reels'], ['tiktok', 'TikTok'], ['shorts', 'Shorts'], ['largo', 'Largo'], ['calidad', '✓ Calidad'],
-  ['produccion', '🏭 Producción'], ['almacen', 'Almacén'], ['miniaturas', 'Miniaturas'], ['calendario', 'Calendario'], ['tareas', 'Tareas'], ['chats', 'Chats'],
+  ['produccion', '🏭 Producción'], ['agentes', '🤖 Agentes'], ['almacen', 'Almacén'], ['miniaturas', 'Miniaturas'], ['calendario', 'Calendario'], ['tareas', 'Tareas'], ['chats', 'Chats'],
 ];
 function montarUI() {
   if (!document.querySelector('link[data-fab]')) document.head.append(h('link', { rel: 'stylesheet', href: new URL('./fabrica.css', import.meta.url).href, 'data-fab': '1' }));
@@ -99,7 +148,7 @@ function montarUI() {
   document.body.append(raiz);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && raiz.classList.contains('on') && !document.querySelector('.fab-tele')) cerrar(); });
 }
-const VISTA_TAB = { crear: 'fabrica', reels: 'reels', tiktok: 'tiktok', shorts: 'shorts', largo: 'largo', miniaturas: 'mini', calendario: 'control', tareas: 'control', chats: 'fabrica', almacen: 'almacen', calidad: 'calidad', produccion: 'linea' };
+const VISTA_TAB = { agentes: 'control', crear: 'fabrica', reels: 'reels', tiktok: 'tiktok', shorts: 'shorts', largo: 'largo', miniaturas: 'mini', calendario: 'control', tareas: 'control', chats: 'fabrica', almacen: 'almacen', calidad: 'calidad', produccion: 'linea' };
 function abrir(t) {
   const misma = pestana === t && raiz.classList.contains('on'), y = cuerpo.scrollTop;
   pestana = t; raiz.classList.add('on'); document.body.dataset.fabAbierta = '1'; requestAnimationFrame(() => desplazarVista(true));
@@ -107,7 +156,7 @@ function abrir(t) {
   const v = fab?.vistas[VISTA_TAB[t]]; if (v && !misma) OFI.volar(v);
   cuerpo.replaceChildren(); cuerpo.scrollTop = 0;
   if (misma) requestAnimationFrame(() => { if (!S.irA) cuerpo.scrollTop = y; });
-  ({ crear: vistaCrear, reels: vistaSeccion, tiktok: vistaSeccion, shorts: vistaSeccion, largo: vistaSeccion, miniaturas: vistaMiniaturas, almacen: vistaAlmacen, calendario: vistaCalendario, tareas: vistaTareas, chats: vistaChats, calidad: vistaCalidad, produccion: vistaProduccion })[t](t);
+  ({ crear: vistaCrear, reels: vistaSeccion, tiktok: vistaSeccion, shorts: vistaSeccion, largo: vistaSeccion, miniaturas: vistaMiniaturas, almacen: vistaAlmacen, calendario: vistaCalendario, tareas: vistaTareas, chats: vistaChats, calidad: vistaCalidad, produccion: vistaProduccion, agentes: vistaAgentes })[t](t);
   pintarKpis();
 }
 // Primera visita: el recinto desde la calle, la entrada, la línea, la pasarela de cristal y el almacén
@@ -908,7 +957,7 @@ function objetivoFase(id) {
   const v = V3();
   if (id === 'oficina') return { p: V3(0, 5, 0), tipo: 'oficina' };
   if (id === 'almacen' || id === 'muelle') {
-    const veh = fab.almacen?.vehiculos?.(); const tor = veh && [veh.T2, veh.T3].find(x => x.carga) ;
+    const veh = fab.almacen?.vehiculos?.(); const tor = veh && ([veh.T2, veh.T3].find(x => x.carga) || veh.T2);
     if (id === 'almacen' && tor) return { p: tor.g.getWorldPosition(v).add(V3(0, 1.2, 0)), tipo: 'torito', veh: tor };
     const cam = fab.almacen?.camiones?.[CAD.pieza?.dest || 'tiktok']; if (cam) return { p: cam.g.getWorldPosition(v).add(V3(0, 2, 0)), tipo: 'camion', camion: cam };
   }
@@ -938,18 +987,19 @@ function camPov(id) {
   return (cam, dt) => {
     CL.t += dt; const o = objetivoFase(id);
     if (o.tipo === 'torito') {
-      const g = o.veh.g; const ojo = g.localToWorld(V3(0, 1.95, -0.25)), fr = g.localToWorld(V3(0, 1.25, 3.2));
+      const g = o.veh.g; const ojo = g.localToWorld(V3(0, 1.8, 0.34)), fr = g.localToWorld(V3(0, 1.2, 3.4));   // justo delante de la cabeza del conductor
       CL.pos = suave(CL.pos, ojo, Math.min(1, dt * 8)); CL.mira = suave(CL.mira, fr, Math.min(1, dt * 5));
       aplicarCam(cam, CL.pos.clone().add(V3(0, Math.sin(CL.t * 13) * 0.008, 0)), CL.mira, Math.sin(CL.t * 0.9) * 0.01); return;
     }
     if (o.tipo === 'camion' || o.tipo === 'oficina') {
-      const base = o.tipo === 'camion' ? o.p.clone().add(V3(-9.5, -0.35, 2.2)) : V3(4, 1.7, 9);
+      const base = o.tipo === 'camion' ? o.p.clone().add(V3(-2.6, -0.3, 4.6)) : V3(4, 1.7, 9);   // muellista junto al camión
       CL.pos = suave(CL.pos, base, Math.min(1, dt * 1.2)); CL.mira = suave(CL.mira, o.p, Math.min(1, dt * 2.5));
       aplicarCam(cam, CL.pos.clone().add(V3(0, Math.sin(CL.t * 1.3) * 0.02, 0)), CL.mira); return;
     }
     // caminar por el pasillo de la línea (lado +z), a la altura de los ojos, hasta quedar al lado de la pieza
     const suelo = o.p.y - (0.82 + 0.22);
-    const meta = V3(o.p.x - 1.3, suelo + 1.66, o.p.z + 1.9);
+    const lejos = o.tipo === 'maquina' ? 3.4 : 2.1;   // sin pieza a la vista: un paso atrás para ver la máquina entera
+    const meta = V3(o.p.x - 1.3, suelo + 1.66, o.p.z + lejos);
     if (!CL.pos) CL.pos = meta.clone().add(V3(-3, 0, 0));
     const d = meta.clone().sub(CL.pos); d.y = 0; const dist = d.length(), vel = Math.min(1.45, dist * 1.5);
     if (dist > 0.03) { CL.pos.addScaledVector(d.normalize(), Math.min(dist, vel * dt)); paso += dt * vel * 2.2; }
@@ -1196,6 +1246,7 @@ function sincronizar3D() {
 
 /* ---------------- Arranque ---------------- */
 export async function iniciar(ofi) {
+  ofi.camarasFab = { vueloDron: d => vueloDron(d), dron: id => (OFI.camaraLibre = camDron(id)), pov: id => (OFI.camaraLibre = camPov(id)), soltar: () => soltarCamLibre() };
   OFI = ofi;
   try { FICHAS = await (await fetch(new URL('./fichas.json', import.meta.url))).json(); } catch (e) { FICHAS = {}; }
   fab = crearFabrica({ scene: OFI.scene, makeCharacter: OFI.makeCharacter, sky: OFI.sky, drop: OFI.drop });
