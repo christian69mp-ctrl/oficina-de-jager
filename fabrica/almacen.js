@@ -365,10 +365,10 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
 
   // ---------- Inventario (datos reales): flujo estanterías → cola del muelle → camión ----------
   // · LISTO (sin programar): en su estantería, la deja un torito.
-  // · PROGRAMADO: las 5 próximas salidas de cada muelle esperan en la cola delante del muelle, ordenadas por hora
-  //   (la primera, pegada a la puerta); las demás siguen en la estantería hasta que haya sitio.
-  // · A su hora, la primera de la cola entra rodando en el camión y espera la confirmación de Jager.
-  // · PUBLICADO (Jager confirma): el camión sale por la puerta del recinto y vuelve otro vacío.
+  // · MUELLE (se ha programado en la fábrica y su ficha ha ido a Muse): espera en la cola delante de su muelle,
+  //   ordenada por hora de salida (la primera, pegada a la puerta); si hay más de 5, el resto sigue en la estantería.
+  // · PROGRAMADO (Muse confirma que está programado): el palet entra rodando en el camión y el camión sale
+  //   por la puerta del recinto; vuelve otro vacío. PUBLICADO: igual (si aún estaba en el almacén).
   let primera = true; const sitioDe = new Map(); const reservaEspera = new Set();
   const trabajos = { T2: [], T3: [] };
   const COLA_N = 5, COLA_PASO = 1.35;
@@ -382,16 +382,15 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
     const vistos = new Set(), quiero = new Map(), ahora = Date.now();
     for (const d of Object.keys(ZONAS)) {
       const cam = camiones[d];
-      const prog = items.filter(i => i.estado === 'programado' && i.dest === d).sort((a, b) => horaDe(a) - horaDe(b));
+      const prog = items.filter(i => i.estado === 'muelle' && i.dest === d).sort((a, b) => horaDe(a) - horaDe(b));
       let k = 0;
       for (const it of prog) {
         if (cam && cam.carga === it.id) { quiero.set(it.id, { tipo: 'camion', dest: d }); continue; }
-        if (k === 0 && cam && !cam.carga && cam.estado === 'atracado' && horaDe(it) <= ahora) { quiero.set(it.id, { tipo: 'camion', dest: d }); continue; }
         if (k < COLA_N) quiero.set(it.id, { tipo: 'cola', dest: d, i: k++ });
         else if (it.hueco && huecoPos(it.hueco)) quiero.set(it.id, { tipo: 'hueco', h: it.hueco });
       }
-      // publicadas: si iban en el camión, el camión sale; si no, se cargan ahora y salen
-      for (const it of items.filter(i => i.estado === 'publicado' && i.dest === d)) {
+      // confirmadas por Muse (programado) o ya publicadas: se cargan en el camión y salen (en orden de hora)
+      for (const it of items.filter(i => (i.estado === 'programado' || i.estado === 'publicado') && i.dest === d).sort((a, b) => horaDe(a) - horaDe(b))) {
         if (!paletes.has(it.id) && !(cam && cam.carga === it.id)) continue;   // ya salió hace tiempo
         quiero.set(it.id, { tipo: 'camion', dest: d, salir: true });
       }

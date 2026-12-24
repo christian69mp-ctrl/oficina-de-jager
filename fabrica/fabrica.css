@@ -166,3 +166,4 @@
 .fab .fab-chip[aria-pressed="true"] { border-color: #5ce8ff !important; background: rgba(92,232,255,.2) !important; color: #fff; box-shadow: 0 0 0 1px #5ce8ff inset; }
 .fab-btn.sm { padding: 4px 10px; font-size: 12px; }
 .fab-item { margin: 8px 0; }
+.fab-est.muelle { color: #ffb020; background: rgba(255,176,32,.16); border: 1px dashed rgba(255,176,32,.6); }

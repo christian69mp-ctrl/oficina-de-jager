@@ -76,7 +76,8 @@ const ZONA = 12;
 const igual = (a, b) => { for (let i = 0; i < 16; i++) if (Math.abs(a[i] - b[i]) > 1e-5) return false; return true; };
 const visHasta = (o, tope) => { for (let p = o; p && p !== tope; p = p.parent) if (!p.visible) return false; return true; };
 
-export function fusionObservada(scene, { ms = 7000, excluir = () => false } = {}) {
+export function fusionObservada(scene, { ms = 7000, excluir = () => false, banda = null } = {}) {
+  const caja = new THREE.Box3();
   const lista = [];
   const candidata = o => o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !o.userData.fusionada && o.name !== 'fusion' && !Array.isArray(o.material) && o.material && !o.morphTargetInfluences && o.geometry?.attributes?.position && !o.renderOrder && o.onBeforeRender === THREE.Object3D.prototype.onBeforeRender && o.layers.mask === 1;
   scene.traverse(o => { if (candidata(o)) lista.push(o); });
@@ -102,7 +103,7 @@ export function fusionObservada(scene, { ms = 7000, excluir = () => false } = {}
         if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
         if (m.geometry.boundingSphere.radius * m.matrixWorld.getMaxScaleOnAxis() > ZONA * 1.5) continue;   // suelos y piezas enormes: solas
         c.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrixWorld);
-        clave = `s|${dueno.uuid}|${Math.floor(c.x / ZONA)}|${Math.floor(c.z / ZONA)}|${Math.floor(c.y / 6)}`;
+        clave = `s|${dueno.uuid}|${Math.floor(c.x / ZONA)}|${Math.floor(c.z / ZONA)}|${banda ? banda(caja.setFromObject(m)) : Math.floor(c.y / 6)}`;   // nunca mezcla piezas de dos plantas
       }
       clave += `|${mt.uuid}|${m.castShadow}|${m.receiveShadow}|${firmaGeo(m.geometry)}|${m.frustumCulled}`;
       if (!grupos.has(clave)) grupos.set(clave, { dueno, tipo, ms: [] }); grupos.get(clave).ms.push(m);

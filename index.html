@@ -746,7 +746,7 @@ function arrancarRendimiento() {
   const q = new URLSearchParams(location.search); if (q.has('sinopt')) return;   // para comparar con y sin optimizar
   PERF.luces = reservaLuces(scene, camera, controls, { n: isNarrow() ? 8 : 12 });
   // se observa unos segundos qué no se mueve y se une; una segunda pasada recoge las salas que cargan tarde
-  const pasada = ms => fusionObservada(scene, { ms }).then(r => { console.info(`[rendimiento] ${r.unidas} piezas fijas unidas en ${r.nuevas} mallas (${r.mallas} revisadas)`); (window.OFI.fusiones ||= []).push(r); return r; }).catch(e => console.warn('fusión', e));
+  const pasada = ms => fusionObservada(scene, { ms, banda: bandaPlanta }).then(r => { console.info(`[rendimiento] ${r.unidas} piezas fijas unidas en ${r.nuevas} mallas (${r.mallas} revisadas)`); (window.OFI.fusiones ||= []).push(r); return r; }).catch(e => console.warn('fusión', e));
   pasada(6000).then(() => setTimeout(() => pasada(5000), 15000));
 }
 
@@ -1963,7 +1963,7 @@ class Agent {
     this.bubble.s.position.set(this.pos.x, this.pos.y + 2.78, this.pos.z);
     // Cada planta se ve sola: en el edificio solo se ven los nombres de quien está en la terraza
     const lv = this.pos.y > TERR - 0.5 ? 3 : this.pos.y > 3 ? 2 : 1;
-    const show = !this.hidden && !window.OFI?.oficinaOculta && (nivel === 'p1' ? lv === 1 : nivel === 'p2' ? lv <= 2 : true);
+    const show = !this.hidden && !window.OFI?.oficinaOculta && (nivel === 'p1' ? lv === 1 : nivel === 'p2' ? lv === 2 : true);   // cada planta, solo su gente
     this.c.g.visible = show;
     this.tag.s.visible = this.bubble.s.visible = show && (nivel === 'p1' ? lv === 1 : nivel === 'p2' ? lv === 2 : lv === 3);
     // Etiquetas discretas: más pequeñas de cerca y se desvanecen al acercarte (no tapan la oficina)
@@ -5150,7 +5150,7 @@ for (const s of [-1, 1]) box(13, 0.08, 17.4, pave, s * 25.1, 0, 0, T);
 box(64, 0.16, 0.3, std(0x6c6d72, { roughness: 0.8 }), 0, 0.04, 14.45, T); }
 const asph = std(0x1d1e22, { roughness: 0.95 });
 plane(260, 14, asph, 0, 0.0, AV, T, -Math.PI / 2);
-plane(320, 320, std(SUELO ? 0x1c2a1c : 0x121317, { roughness: 1 }), 0, -0.05, 0, T, -Math.PI / 2);
+plane(320, 320, std(SUELO ? 0x5c8a3e : 0x121317, { roughness: 1 }), 0, -0.05, 0, T, -Math.PI / 2);   // prado alrededor del recinto
 const lineMat = new THREE.MeshBasicMaterial({ color: 0xd8d8d8 });
 for (let x = -120; x < 120; x += 6) plane(3, 0.14, lineMat, x, 0.006, AV, T, -Math.PI / 2);
 for (const z of [AV - 6.4, AV + 6.4]) plane(260, 0.12, lineMat, 0, 0.006, z, T, -Math.PI / 2);
@@ -5185,7 +5185,7 @@ function towerTex(seed) {
   return { map, em };
 }
 const towerMats = [];
-[[-70, -70, 16, 21, 14], [-42, -78, 14, 30, 12], [-14, -82, 18, 19, 16], [14, -76, 14, 35, 14], [40, -72, 16, 24, 14], [68, -66, 14, 16, 14], [-80, -24, 14, 14, 18], [82, -14, 14, 17, 16], [-78, 30, 16, 11, 12], [80, 34, 14, 12, 12], [-50, -40, 12, 10, 12], [52, -42, 12, 11, 12]].forEach(([x, z, w, h, d], i) => { if (SUELO && x + w / 2 > -42 && x - w / 2 < 86 && z + d / 2 > -28 && z - d / 2 < AV - 6) return;
+if (false) [[-70, -70, 16, 21, 14], [-42, -78, 14, 30, 12], [-14, -82, 18, 19, 16], [14, -76, 14, 35, 14], [40, -72, 16, 24, 14], [68, -66, 14, 16, 14], [-80, -24, 14, 14, 18], [82, -14, 14, 17, 16], [-78, 30, 16, 11, 12], [80, 34, 14, 12, 12], [-50, -40, 12, 10, 12], [52, -42, 12, 11, 12]].forEach(([x, z, w, h, d], i) => { if (SUELO && x + w / 2 > -42 && x - w / 2 < 86 && z + d / 2 > -28 && z - d / 2 < AV - 6) return;
   const tx = towerTex(1000 + i * 77); tx.map.wrapS = tx.map.wrapT = tx.em.wrapS = tx.em.wrapT = THREE.RepeatWrapping; tx.map.repeat.set(w / 12, h / 24); tx.em.repeat.copy(tx.map.repeat);
   const m = new THREE.MeshStandardMaterial({ map: tx.map, emissive: 0xffffff, emissiveMap: tx.em, emissiveIntensity: 0.9, roughness: 0.6, metalness: 0.3 });
   towerMats.push(m); const b0 = box(w, h, d, m, x, h / 2, z, T, false); b0.receiveShadow = false;
@@ -5235,7 +5235,7 @@ function torreMat(i, w, h, lujo = i % 2 === 0) {
 }
 // skyline: torres alrededor, unas más altas que el ático y otras por debajo
 const SKYLINE = [];
-for (let i = 0; i < 46; i++) {
+for (let i = 0; i < 0; i++) {   // sin skyline: ahora la fábrica está en el campo
   const a = srand() * Math.PI * 2, dist = 88 + srand() * 260; const x = Math.cos(a) * dist, z = Math.sin(a) * dist;
   if (z > 0 && Math.abs(x) < 55 && dist < 150) continue;          // deja abierta la vista del frente
   const w = 14 + srand() * 16, d = 14 + srand() * 16, h = dist < 150 ? 70 + srand() * 85 : 110 + srand() * 200;
@@ -5248,21 +5248,40 @@ for (let i = 0; i < 46; i++) {
   SKYLINE.push({ x, z, h: top });
 }
 // dos torres emblemáticas: una aguja altísima y una torre con corona de luz
-{ const x = -95, z = -150, h = 290, m = torreMat(4, 22, h); box(22, h, 22, m, x, -DROP + h / 2, z, SKY, false);
+if (false) { const x = -95, z = -150, h = 290, m = torreMat(4, 22, h); box(22, h, 22, m, x, -DROP + h / 2, z, SKY, false);
   cyl(0.4, 2.2, 60, std(0xc9ccd4, { metalness: 0.9, roughness: 0.25 }), x, -DROP + h + 30, z, SKY, 10); const b = box(0.8, 0.8, 0.8, glow(0xff3b3b, 3), x, -DROP + h + 61, z, SKY, false); b.userData.night = true;
   for (let k = 0; k < 6; k++) { const r = box(22.6, 0.15, 22.6, glow(0x5ce8ff, 1.6), x, -DROP + h - k * 4, z, SKY, false); r.userData.night = true; } }
-{ const x = 120, z = -60, h = 230, m = torreMat(5, 26, h); box(26, h, 26, m, x, -DROP + h / 2, z, SKY, false);
+if (false) { const x = 120, z = -60, h = 230, m = torreMat(5, 26, h); box(26, h, 26, m, x, -DROP + h / 2, z, SKY, false);
   for (let k = 0; k < 8; k++) { const s2 = 26 - k * 2.6; const r = box(s2, 3, s2, k % 2 ? std(0x1c1f26, { metalness: 0.7 }) : glow(0xd8b46a, 1.5), x, -DROP + h + 1.5 + k * 3, z, SKY, false); if (k % 2 === 0) r.userData.night = true; } }
-// la ciudad allá abajo: una alfombra de calles y luces
-const ciudadTex = canvasTex(1024, 1024, (g, W, H) => {
-  g.fillStyle = '#05070c'; g.fillRect(0, 0, W, H); let s = 77; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 9000; i++) { const v = r(); g.fillStyle = v < 0.7 ? 'rgba(255,196,110,.55)' : v < 0.9 ? 'rgba(160,210,255,.5)' : 'rgba(255,255,255,.6)'; g.fillRect(r() * W, r() * H, 1.5, 1.5); }
-  g.strokeStyle = 'rgba(255,170,80,.55)'; g.lineWidth = 2.2; for (let k = 0; k <= 16; k++) { const p = k * W / 16 + (r() - .5) * 8; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, H); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(W, p); g.stroke(); }
-  g.strokeStyle = 'rgba(255,220,160,.8)'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, H * .38); g.lineTo(W, H * .62); g.stroke();
+// CAMPO alrededor del recinto: prado, bosquecillos y lomas (pocas piezas: 4 dibujados para cientos de árboles)
+const campoTex = canvasTex(256, 256, (g, W, H) => {
+  g.fillStyle = '#5f8a3e'; g.fillRect(0, 0, W, H); let s = 91; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 2600; i++) { const v = r(); g.fillStyle = v < 0.45 ? 'rgba(78,120,48,.55)' : v < 0.8 ? 'rgba(120,160,70,.45)' : 'rgba(150,140,80,.35)'; g.fillRect(r() * W, r() * H, 2 + r() * 3, 2 + r() * 3); }
 });
-ciudadTex.wrapS = ciudadTex.wrapT = THREE.RepeatWrapping; ciudadTex.repeat.set(5, 5);
-const carpet = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshBasicMaterial({ map: ciudadTex, color: 0xffffff }));
-carpet.rotation.x = -Math.PI / 2; carpet.position.y = -DROP - 0.2; SKY.add(carpet);
+campoTex.wrapS = campoTex.wrapT = THREE.RepeatWrapping; campoTex.repeat.set(60, 60);
+const carpet = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshLambertMaterial({ map: campoTex, color: 0xffffff }));
+carpet.rotation.x = -Math.PI / 2; carpet.position.y = -DROP - 0.2; carpet.receiveShadow = false; SKY.add(carpet);
+{
+  let q = 2718; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
+  const libre = (x, z) => (x > -75 && x < 125 && z > -45 && z < 95) || Math.abs(z - AV) < 14;   // recinto, parking y carretera
+  const sitios = [];
+  // bosquecillos
+  for (let k = 0; k < 14; k++) { const a = r() * Math.PI * 2, d = 140 + r() * 320, cx = 25 + Math.cos(a) * d, cz = 25 + Math.sin(a) * d, n = 10 + Math.floor(r() * 18);
+    for (let i = 0; i < n; i++) { const x = cx + (r() - 0.5) * 50, z = cz + (r() - 0.5) * 50; if (!libre(x, z)) sitios.push([x, z, 0.8 + r() * 0.9]); } }
+  // árboles sueltos por el prado
+  for (let i = 0; i < 90; i++) { const a = r() * Math.PI * 2, d = 95 + r() * 300, x = 25 + Math.cos(a) * d, z = 25 + Math.sin(a) * d; if (!libre(x, z)) sitios.push([x, z, 0.7 + r() * 0.8]); }
+  const tronco = new THREE.CylinderGeometry(0.25, 0.4, 3, 6); tronco.translate(0, 1.5, 0);
+  const copa = new THREE.IcosahedronGeometry(2.4, 0); copa.translate(0, 4.6, 0);
+  const pino = new THREE.ConeGeometry(2.0, 6.5, 7); pino.translate(0, 5.6, 0);
+  const mT = new THREE.MeshLambertMaterial({ color: 0x5a4030 }), mC = new THREE.MeshLambertMaterial({ color: 0x4f8a3a, flatShading: true }), mP = new THREE.MeshLambertMaterial({ color: 0x2f5e34, flatShading: true });
+  const nP = sitios.filter((_, i) => i % 3 === 0).length;
+  const iT = new THREE.InstancedMesh(tronco, mT, sitios.length), iC = new THREE.InstancedMesh(copa, mC, sitios.length - nP), iP = new THREE.InstancedMesh(pino, mP, nP);
+  const mx = new THREE.Matrix4(), qu = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color(); let a = 0, b = 0;
+  sitios.forEach(([x, z, e], i) => { qu.setFromAxisAngle(up, r() * 6.28); mx.compose(new THREE.Vector3(x, -DROP - 0.2, z), qu, new THREE.Vector3(e, e * (0.85 + r() * 0.4), e)); iT.setMatrixAt(i, mx);
+    if (i % 3 === 0) iP.setMatrixAt(a++, mx); else { iC.setMatrixAt(b, mx); iC.setColorAt(b++, col.setHSL(0.26 + r() * 0.06, 0.45, 0.3 + r() * 0.12)); } });
+  for (const m of [iT, iC, iP]) { m.castShadow = m.receiveShadow = false; m.frustumCulled = false; SKY.add(m); }
+  // (sin lomas: a lo lejos se fundían con la niebla y parecían flotar)
+}
 // piscina infinita en la terraza
 {
   const pool = new THREE.Group(); pool.position.set(-2.0, TERR, 3.6); B.roof.add(pool);
@@ -5301,7 +5320,7 @@ function edificioDaylight(kind, day, hora, nightK) {
   bulbMat.emissiveIntensity = 0.5 + night * 2.2; doorGlass.emissiveIntensity = 0.12 + night * 0.4;
   nightMeshes.forEach(m => { if (m.material?.emissiveIntensity !== undefined) m.material.emissiveIntensity = 0.3 + night * 1.8; });
   traffic.forEach(c => c.g.children.forEach(ch => { if (ch.material?.emissive && ch.material.emissiveIntensity) ch.material.emissiveIntensity = 0.4 + night * 1.6; }));
-  carpet.material.color.setScalar(0.25 + night * 0.9);
+  carpet.material.color.setScalar(1);   // el prado lo ilumina el sol/la luna de la escena
   edificioDaylight.night = night;
 }
 
@@ -5421,12 +5440,12 @@ async function cargarSala(nombre) {
 }
 // ---------- ANTIPARPADEO: superficies coplanares de piezas distintas (z-fighting) ----------
 // Busca caras que comparten plano y se solapan; la superficie grande (suelo, pared, alfombra) se dibuja un poco por detrás.
-function antiParpadeo() {
+function antiParpadeo(y0 = -Infinity, y1 = Infinity) {   // y0..y1: solo esa franja (al cargar una planta más tarde)
   const t0 = performance.now(), grupos = new Map(), v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], n = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
   const lista = []; scene.updateMatrixWorld(true);
   scene.traverse(o => { if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !o.geometry?.attributes?.position) return;
     const m = Array.isArray(o.material) ? null : o.material; if (!m || m.blending === THREE.AdditiveBlending || m.depthTest === false || (m.transparent && !m.depthWrite)) return;
-    const c = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); if (Math.abs(c.x) > 45 || Math.abs(c.z) > 45 || c.y < -5) return;
+    const c = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); if (Math.abs(c.x) > 45 || Math.abs(c.z) > 45 || c.y < -5 || c.y < y0 || c.y >= y1) return;
     const nt = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; if (nt > 80000) return; lista.push(o); });
   lista.forEach((o, mi) => {
     const P = o.geometry.attributes.position, I = o.geometry.index, nt = (I ? I.count : P.count) / 3, doble = o.material.side === THREE.DoubleSide;
@@ -5452,7 +5471,21 @@ function antiParpadeo() {
   let n2 = 0; for (const [mi, lv] of nivel) { const o = lista[mi]; if (!lv) continue; const m = o.material.clone(); m.polygonOffset = true; m.polygonOffsetFactor = Math.min(lv, 4); m.polygonOffsetUnits = 2 * Math.min(lv, 4); o.material = m; n2++; }
   console.info(`Antiparpadeo: ${n2} superficies corregidas en ${(performance.now() - t0).toFixed(0)} ms`); window.__antiParpadeo = n2;
 }
-if (SALAS_NUEVAS) setTimeout(async () => { for (const nombre of Object.keys(SALAS)) await cargarSala(nombre).catch(e => { console.warn('No se pudo cargar la sala', nombre, e); salasCargadas[nombre] = null; }); pjAbrir(); setTimeout(antiParpadeo, 1500); }, 600);
+// Carga por plantas: al abrir solo la planta 1 (lo primero que se ve). La planta 2 y la terraza se cargan la primera vez
+// que se visitan (o en segundo plano cuando ya está todo lo demás), así la oficina arranca con la mitad de descarga.
+const SALAS_P1 = ['youtube', 'proyectos', 'centro'];
+const salaTarde = { planta2: [L2 - 0.3, TERR - 0.3], terraza: [TERR - 0.3, Infinity] };
+let salasBaseListas = false;
+async function cargarSalaTarde(nombre) {
+  if (!SALAS_NUEVAS || !salasBaseListas || salasCargadas[nombre]) return;
+  await cargarSala(nombre).catch(e => { console.warn('No se pudo cargar la sala', nombre, e); salasCargadas[nombre] = null; });
+  if (salasCargadas[nombre]) setTimeout(() => antiParpadeo(...salaTarde[nombre]), 400);
+}
+function salasDeNivel(n) { if (n === 'p2') cargarSalaTarde('planta2'); if (n === 'edificio') { cargarSalaTarde('terraza'); cargarSalaTarde('planta2'); } }
+if (SALAS_NUEVAS) setTimeout(async () => { for (const nombre of SALAS_P1) await cargarSala(nombre).catch(e => { console.warn('No se pudo cargar la sala', nombre, e); salasCargadas[nombre] = null; }); pjAbrir(); setTimeout(antiParpadeo, 1500);
+  salasBaseListas = true; salasDeNivel(nivel);
+  // si no se visitan, se bajan igual más tarde, sin prisa (cuando los empleados ya están)
+  setTimeout(() => { cargarSalaTarde('planta2'); setTimeout(() => cargarSalaTarde('terraza'), 8000); }, 45000); }, 600);
 else setTimeout(() => { pjAbrir(); antiParpadeo(); }, 600);
 
 // ---------- SALAS EN MARCHA: la luz de cada sala se enciende cuando trabajan dentro ----------
@@ -5520,6 +5553,7 @@ Object.assign(VIEWS_TALL, {
   terraza: { pos: V(14, TERR + 20, 32), target: V(1, TERR, 0) },
 });
 function setNivel(n) {
+  try { salasDeNivel(n); } catch (e) {}
   nivel = n;
   B.g2.visible = n !== 'p1';
   B.roof.visible = B.shell.visible = n === 'edificio';
@@ -5529,7 +5563,32 @@ function setNivel(n) {
   const piso = n === 'edificio' ? (currentView === 'terraza' ? 'terraza' : 'edificio') : n === 'p2' ? 'planta2' : 'general';
   $$('[data-piso]').forEach(b => b.setAttribute('aria-pressed', b.dataset.piso === piso));
   renderPisos();
+  cortePlanta();
 }
+// ---------- Corte por planta: al ver una planta solo se pinta esa planta ----------
+// Planta 1: fuera todo lo que está por encima (planta 2, terraza, adornos colgados). Planta 2: fuera la terraza y lo de la
+// planta 1 que queda debajo del suelo (asomaba por los huecos y tapaba). Edificio: todo. Además se pinta menos = va más fluido.
+const HUELLA = b => b.max.x > -OW - 1.5 && b.min.x < OW + 1.5 && b.max.z > -10 && b.min.z < 12;
+const bandaPlanta = b => `${+(b.min.y >= L2 - 0.3)}${+(b.min.y >= TERR - 0.3)}${+(b.max.y <= L2 + 0.3)}${+HUELLA(b)}${+(b.min.y > -0.6)}`;
+let corteOcultos = new Set(); const _cb = new THREE.Box3();
+function cortePlanta() {
+  if (window.OFI?.oficinaOculta) return;   // dentro de la fábrica la oficina ya está oculta entera
+  const quiero = new Set();
+  if (nivel === 'p1' || nivel === 'p2') for (const o of scene.children) {
+    if (o === SKY || o === skyDome || Object.values(B).includes(o) || o === window.OFI?.fabrica?.group || o.isLight || o.isCamera || o.isPoints || o.isSprite) continue;
+    if (o.userData.noOcultar || o.userData.fusionada || o.userData.personaje) continue;
+    if (!o.visible && !corteOcultos.has(o)) continue;   // lo ha ocultado otra parte: no se toca
+    _cb.setFromObject(o); if (_cb.isEmpty()) continue;
+    const arriba = nivel === 'p1' ? _cb.min.y >= L2 - 0.3 : _cb.min.y >= TERR - 0.3;
+    // debajo: solo lo que queda entero bajo el suelo de la planta 2 (no los suelos de la planta 1: dejarían ver la fábrica de abajo)
+    const debajo = nivel === 'p2' && _cb.min.x > -OW - 0.2 && _cb.max.x < OW + 0.2 && _cb.min.z > -8.6 && _cb.max.z < 8.4 && _cb.max.y <= L2 + 0.3 && _cb.min.y > -0.6 && !(_cb.max.y < 0.35 && _cb.max.y - _cb.min.y < 0.3);
+    if (arriba || debajo) quiero.add(o);
+  }
+  for (const o of corteOcultos) if (!quiero.has(o)) o.visible = true;
+  for (const o of quiero) o.visible = false;
+  corteOcultos = quiero;
+}
+setInterval(cortePlanta, 700);
 function renderPisos() {
   const el = $('#pisos'); if (!el) return;
   el.hidden = nivel !== 'edificio';

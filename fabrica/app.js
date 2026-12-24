@@ -24,9 +24,9 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const hoyISO = () => new Date().toISOString().slice(0, 10);
 const fmtFecha = f => { try { return new Date(f + 'T12:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { return f; } };
 const COLOR = { reels: '#ff4fa3', tiktok: '#25f4ee', shorts: '#ff3b3b', largo: '#f7b955' };
-const ESTADOS = ['idea', 'guion', 'voz', 'vídeo', 'calidad', 'retrabajo', 'listo', 'programado', 'publicado'];
+const ESTADOS = ['idea', 'guion', 'voz', 'vídeo', 'calidad', 'retrabajo', 'listo', 'muelle', 'programado', 'publicado'];   // muelle = delante del muelle, ficha enviada a Muse, esperando que confirme
 // Pasa a empaquetado y calendario si el control lo ha dado por apto, si lo has aprobado tú o si es de antes del control
-const qcOk = p => !!(p && (p.qc?.apto || p.qc?.forzado || (['listo', 'programado', 'publicado'].includes(p.estado) && !p.qc)));
+const qcOk = p => !!(p && (p.qc?.apto || p.qc?.forzado || (['listo', 'muelle', 'programado', 'publicado'].includes(p.estado) && !p.qc)));
 
 /* ---------------- Datos (base de datos de la página o, sin ella, este navegador) ---------------- */
 const D = { piezas: [], tareas: [], notas: {}, chats: {} };
@@ -39,6 +39,8 @@ async function cargarDatos() {
     try { const n = await db.doc('config/fab_notas').get(); if (n.exists) D.notas = n.data() || {}; } catch (e) {}
   } else { try { Object.assign(D, JSON.parse(localStorage.getItem('fabrica') || '{}')); } catch (e) {} }
   D.piezas.sort((a, b) => (b.creada || 0) - (a.creada || 0));
+  // flujo nuevo: «programado» solo cuando Muse lo confirma. Las que estaban programadas sin confirmar vuelven al muelle.
+  for (const p of D.piezas) if (p.estado === 'programado' && !p.muse?.confirmado) { p.estado = 'muelle'; guardarPieza(p).catch(() => {}); }
 }
 const local = () => { if (!db) try { localStorage.setItem('fabrica', JSON.stringify({ piezas: D.piezas, tareas: D.tareas, notas: D.notas, chats: D.chats })); } catch (e) {} };
 const limpio = o => JSON.parse(JSON.stringify(o));
@@ -188,6 +190,7 @@ function pintarKpis() {
     h('span', { class: 'fab-kpi' }, 'En marcha ', h('b', {}, n(['idea', 'guion', 'voz', 'vídeo']))),
     h('span', { class: 'fab-kpi' }, 'En control ', h('b', {}, n(['calidad', 'retrabajo']))),
     h('span', { class: 'fab-kpi' }, 'Listos ', h('b', {}, n(['listo']))),
+    h('span', { class: 'fab-kpi' }, 'En muelle (Muse) ', h('b', {}, n(['muelle']))),
     h('span', { class: 'fab-kpi' }, 'Programados ', h('b', {}, n(['programado']))),
     h('span', { class: 'fab-kpi' }, 'Publicados 7 d ', h('b', {}, semana)),
     h('span', { class: 'fab-kpi' }, 'Tareas ', h('b', {}, D.tareas.filter(t => t.col !== 'hecho').length)));
@@ -386,7 +389,7 @@ function pintarPaquete() {
   }
   // Calendario
   const f = h('input', { type: 'date', value: p.fecha || huecoLibre(p.dest) }), t = h('input', { type: 'time', value: p.hora || DESTINOS[p.dest].hora });
-  const bC = h('button', { type: 'button', class: 'fab-btn', onclick: async () => { if (!qcOk(p)) { msg.textContent = 'Antes tiene que pasar el control de calidad.'; return; } p.fecha = f.value; p.hora = t.value; p.estado = 'programado'; await guardarPieza(p); msg.textContent = `En el calendario para el ${fmtFecha(p.fecha)} a las ${p.hora}. Recuerda: lo subes tú y luego lo marcas como publicado.`; } }, '📅 Poner en el calendario');
+  const bC = h('button', { type: 'button', class: 'fab-btn', title: 'Pasa al muelle y manda la ficha completa a Muse para que lo programe', onclick: async () => { if (!qcOk(p)) { msg.textContent = 'Antes tiene que pasar el control de calidad.'; return; } p.fecha = f.value; p.hora = t.value; p.estado = 'muelle'; await guardarPieza(p); sincronizar3D(); msg.textContent = `Al muelle para el ${fmtFecha(p.fecha)} a las ${p.hora}. Enviando la ficha a Muse…`; msg.textContent = await enviarAMuse(p);; } }, '📅 Poner en el calendario');
   card.append(h('div', { class: 'fab-row' }, h('span', {}, 'Publicar:'), f, t, bC));
   card.append(h('div', { class: 'fab-row' }, h('button', { type: 'button', class: 'fab-btn', onclick: () => { S = nuevaSesion(); abrir('crear'); } }, '＋ Otra pieza')));
   cuerpo.append(card);
@@ -473,12 +476,67 @@ function filaPieza(p) {
     h('div', { style: 'display:flex;flex-direction:column;gap:4px;align-items:flex-end' }, est, sel));
   if (p.qc) fila.children[1].append(h('small', { class: 'hueco', style: `color:${p.qc.apto || p.qc.forzado ? '#34d399' : '#ffb020'}` }, `✓ Control: ${p.qc.nota != null ? String(p.qc.nota).replace('.', ',') : '—'} · ${p.qc.apto ? 'apto' : p.qc.forzado ? 'aprobado por ti' : 'retocar'}`));
   if (p.hueco && p.estado === 'programado') fila.children[1].append(h('small', { class: 'hueco' }, '📦 ' + huecoTexto(p.hueco)));
+  if (p.estado === 'muelle') fila.children[1].append(h('small', { class: 'hueco', style: 'color:#ffb020' }, p.muse?.enviado ? `🚚 En el muelle · ficha enviada a Muse ${new Date(p.muse.enviado).toLocaleString('es-ES', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })} · esperando que lo programe` : '🚚 En el muelle · ficha sin enviar a Muse'), p.muse?.enviado ? null : h('button', { type: 'button', class: 'fab-btn sm', onclick: async e => { e.stopPropagation(); e.target.textContent = 'Enviando…'; e.target.textContent = await enviarAMuse(p); } }, 'Enviar ficha a Muse'));
+  if (p.estado === 'programado' && p.muse?.confirmado) fila.children[1].append(h('small', { class: 'hueco', style: 'color:#34d399' }, '✓ Muse confirmó que está programado · cargado en el camión'));
   if (S.resaltar === p.id) { S.resaltar = null; setTimeout(() => fila.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }
   return fila;
 }
 
+/* ---------------- Muelle → Muse → camión ----------------
+   Al programar, la pieza baja de la estantería al muelle (estado «muelle») y se manda a Drive su ficha completa para Muse.
+   Muse la programa; cuando Jager confirma HECHO, Muse deja en la misma carpeta un archivo «CONFIRMADO · <id>».
+   La fábrica lo ve, la pasa a «programado» y el palet entra en el camión, que sale. */
+function fichaMuse(p) {
+  const k = p.paquete || {}, D0 = DESTINOS[p.dest] || {};
+  const guion = (p.plan?.planos || []).map((x, i) => `${i + 1}. ${x.texto_voz || ''}${x.rotulo ? `  [rótulo: ${x.rotulo}]` : ''}`).join('\n');
+  const minis = (k.miniaturas || []).map((m, i) => `${i + 1}. ${typeof m === 'string' ? m : (m.texto || m.titulo || '') + (m.descripcion ? ' — ' + m.descripcion : '')}`).join('\n');
+  return [
+    `FICHA PARA PROGRAMAR · ${p.titulo || p.tema}`, `ID: ${p.id}`, '',
+    `Plataforma: ${D0.nombre || p.dest}${p.canal ? ' · canal ' + (CANALES_LARGO.find(c => c.id === p.canal)?.nombre || p.canal) : ''}`,
+    `Fecha y hora: ${p.fecha ? fmtFecha(p.fecha) : '—'} ${p.hora || ''} (hora de Madrid)`,
+    `Archivo de vídeo: ${nombreArchivo(p, '.' + ext(p._video?.blob?.type || 'mp4'))}${p._video?.blob ? '' : ' (pedirlo a la Oficina si no está en la carpeta)'}`,
+    `Control de calidad: ${p.qc ? `${p.qc.nota ?? '—'} · ${p.qc.apto ? 'apto' : p.qc.forzado ? 'aprobado por Christian' : 'pendiente'}` : '—'}`, '',
+    `TÍTULO: ${k.titulo || p.titulo || ''}`, '', `TEXTO DEL POST:\n${k.texto_post || ''}`, '', `HASHTAGS: ${(k.hashtags || []).join(' ')}`, '',
+    `GANCHO: ${p.gancho || p.plan?.planos?.[0]?.texto_voz || ''}`, '', guion ? `GUION:\n${guion}` : '', minis ? `\nMINIATURAS:\n${minis}` : '', '',
+    'NORMAS: etiqueta de contenido IA si lleva voz clonada o imagen generada · nada de la cara de Christian · no nombrar canales ni webs · nada de BOTRADE · cifras solo verificadas.', '',
+    'INSTRUCCIONES PARA MUSE:',
+    '1) Programa esta pieza en su plataforma a la fecha y hora indicadas (o propón otra si choca).',
+    '2) Cuando Jager confirme HECHO, crea en esta misma carpeta un archivo llamado exactamente:',
+    `   CONFIRMADO · ${p.id}`,
+    '   (puede ir vacío o con la hora real y el enlace). Al verlo, la fábrica carga el palet en el camión y sale.',
+    '3) Si no se puede programar, crea «RECHAZADO · ' + p.id + '» con el motivo y la pieza vuelve a la estantería.',
+  ].filter(x => x !== null).join('\n');
+}
+async function enviarAMuse(p) {
+  const mcp = await OFI.mcpPromise;
+  if (!mcp) return 'En el muelle. No hay Drive en esta vista: la ficha no se ha enviado (pulsa «Enviar ficha a Muse» desde la app de Claude).';
+  try {
+    const folder = OFI.store?.drive?.id ? { parentId: OFI.store.drive.id } : {};
+    const r = await mcp.callTool('Google Drive', 'create_file', { title: `MUSE · PROGRAMAR · ${p.id} · ${(p.titulo || p.tema || '').slice(0, 60)}.txt`, textContent: fichaMuse(p), contentMimeType: 'text/plain', disableConversionToGoogleType: true, ...folder });
+    let extra = '';
+    const blob = await blobVideo(p).catch(() => null);
+    if (blob) extra = ' Vídeo: ' + await aDrive(blob, nombreArchivo(p, '.' + ext(blob.type)), blob.type || 'video/mp4');
+    p.muse = { ...(p.muse || {}), enviado: Date.now(), ficha: r?.payload?.id || r?.payload?.file?.id || null }; await guardarPieza(p);
+    return 'En el muelle. Ficha enviada a Muse: en cuanto confirme que está programado, se carga en el camión y sale.' + extra;
+  } catch (e) { return 'En el muelle, pero no se pudo enviar la ficha: ' + (OFI.mcpFix ? OFI.mcpFix('Google Drive', e) : e.message); }
+}
+async function revisarMuse() {
+  const pend = D.piezas.filter(p => p.estado === 'muelle'); if (!pend.length) return;
+  const mcp = await OFI.mcpPromise; if (!mcp) return;
+  try {
+    const r = await mcp.callTool('Google Drive', 'search_files', { query: "(title contains 'CONFIRMADO · ' or title contains 'RECHAZADO · ') and trashed = false", excludeContentSnippets: true, pageSize: 50 });
+    const titulos = (r.payload?.files || []).map(f => f.title || '');
+    let n = 0;
+    for (const p of pend) {
+      if (titulos.some(t => t.includes('CONFIRMADO · ' + p.id))) { p.estado = 'programado'; p.muse = { ...(p.muse || {}), confirmado: Date.now() }; p.upd = Date.now(); await guardarPieza(p); n++; }
+      else if (titulos.some(t => t.includes('RECHAZADO · ' + p.id))) { p.estado = 'listo'; p.muse = { ...(p.muse || {}), rechazado: Date.now() }; p.upd = Date.now(); await guardarPieza(p); n++; }
+    }
+    if (n) sincronizar3D();
+  } catch (e) { /* sin Drive ahora: se reintenta en la próxima vuelta */ }
+}
+
 /* ---------------- Almacén ---------------- */
-const ORDEN_EST = { listo: 0, programado: 1, publicado: 2 };
+const ORDEN_EST = { listo: 0, muelle: 1, programado: 2, publicado: 3 };
 function vistaAlmacen() {
   const ps = D.piezas.filter(p => ORDEN_EST[p.estado] !== undefined);
   cuerpo.append(h('section', { class: 'fab-card' }, h('h3', {}, 'Almacén de contenido'),
@@ -495,11 +553,11 @@ function abrirPieza(id) { const p = D.piezas.find(x => x.id === id); if (!p) ret
 function asignarHuecos() {
   const ocup = new Set(); const cambios = [];
   for (const p of D.piezas) {
-    if (!['listo', 'programado'].includes(p.estado)) { if (p.hueco && p.estado !== 'publicado') { delete p.hueco; cambios.push(p); } continue; }
+    if (!['listo', 'muelle', 'programado'].includes(p.estado)) { if (p.hueco && p.estado !== 'publicado') { delete p.hueco; cambios.push(p); } continue; }
     if (p.hueco && !ocup.has(p.hueco) && p.hueco.split('-')[0] && ZONAS[p.dest]?.caras.includes(p.hueco.split('-')[0])) { ocup.add(p.hueco); continue; }
     p.hueco = null;
   }
-  for (const p of D.piezas) if (['listo', 'programado'].includes(p.estado) && !p.hueco) { p.hueco = huecoEstante(p.dest, ocup); if (p.hueco) ocup.add(p.hueco); cambios.push(p); }
+  for (const p of D.piezas) if (['listo', 'muelle', 'programado'].includes(p.estado) && !p.hueco) { p.hueco = huecoEstante(p.dest, ocup); if (p.hueco) ocup.add(p.hueco); cambios.push(p); }
   for (const p of cambios) { if (db) { const { id, _video, _mini, _url, ...d } = p; db.collection('fab_piezas').doc(id).set(limpio(d)).catch(() => {}); } }
   if (cambios.length && !db) local();
 }
@@ -546,7 +604,7 @@ function vistaCalendario() {
   const lunes = new Date(); lunes.setHours(12, 0, 0, 0); lunes.setDate(lunes.getDate() - ((lunes.getDay() + 6) % 7) + semana * 7);
   const card = h('section', { class: 'fab-card' }, h('div', { class: 'fab-row' }, h('h3', {}, 'Calendario de publicación'),
     h('button', { type: 'button', class: 'fab-btn', style: 'margin-left:auto', onclick: () => { semana--; abrir('calendario'); } }, '‹'), h('button', { type: 'button', class: 'fab-btn', onclick: () => { semana = 0; abrir('calendario'); } }, 'Hoy'), h('button', { type: 'button', class: 'fab-btn', onclick: () => { semana++; abrir('calendario'); } }, '›')),
-    h('p', { class: 'm' }, 'Horas base: TikTok 13:00 · Shorts 13:00 · Reels 19:00 · Largo 18:00. Lo subes tú (o Muse cuando se lo pidas) y lo marcas como publicado.'));
+    h('p', { class: 'm' }, 'Horas base: TikTok 13:00 · Shorts 13:00 · Reels 19:00 · Largo 18:00. Al programar, el palet va delante de su muelle y su ficha completa a Muse; cuando Muse confirma que está programado, se carga en el camión y sale.'));
   const cal = h('div', { class: 'fab-cal' });
   for (let d = 0; d < 7; d++) {
     const f = new Date(lunes); f.setDate(lunes.getDate() + d); const iso = f.toISOString().slice(0, 10);
@@ -844,8 +902,8 @@ const HERRAMIENTAS = () => [
     execute: async ({ destino, tema, canal }) => { if (!DESTINOS[destino]) return { error: 'destino desconocido' }; const p = { id: uid(), dest: destino, canal: destino === 'largo' ? (canal || 'jaggerbomb') : null, tema, titulo: tema, estado: 'idea', creada: Date.now() }; await guardarPieza(p); return { ok: true, id: p.id }; } },
   { name: 'listar_piezas', description: 'Lista las piezas de un destino con su estado y fecha.', inputSchema: { type: 'object', properties: { destino: { type: 'string' } } },
     execute: async ({ destino }) => D.piezas.filter(p => !destino || p.dest === destino).slice(0, 30).map(p => ({ id: p.id, destino: p.dest, titulo: p.titulo || p.tema, estado: p.estado, fecha: p.fecha || null, hora: p.hora || null })) },
-  { name: 'programar_pieza', description: 'Pone fecha y hora de publicación a una pieza (estado programado). Solo si el jefe lo pide.', inputSchema: { type: 'object', properties: { id: { type: 'string' }, fecha: { type: 'string', description: 'AAAA-MM-DD' }, hora: { type: 'string', description: 'HH:MM' } }, required: ['id', 'fecha'] },
-    execute: async ({ id, fecha, hora }) => { const p = D.piezas.find(x => x.id === id); if (!p) return { error: 'no existe' }; if (!qcOk(p)) return { error: 'No ha pasado el control de calidad: primero el control (pestaña Calidad) o que el jefe la apruebe.' }; p.fecha = fecha; p.hora = hora || DESTINOS[p.dest].hora; p.estado = 'programado'; await guardarPieza(p); return { ok: true }; } },
+  { name: 'programar_pieza', description: 'Pone fecha y hora a una pieza: pasa al muelle y se manda su ficha a Muse para que la programe (queda «muelle» hasta que Muse confirme). Solo si el jefe lo pide.', inputSchema: { type: 'object', properties: { id: { type: 'string' }, fecha: { type: 'string', description: 'AAAA-MM-DD' }, hora: { type: 'string', description: 'HH:MM' } }, required: ['id', 'fecha'] },
+    execute: async ({ id, fecha, hora }) => { const p = D.piezas.find(x => x.id === id); if (!p) return { error: 'no existe' }; if (!qcOk(p)) return { error: 'No ha pasado el control de calidad: primero el control (pestaña Calidad) o que el jefe la apruebe.' }; p.fecha = fecha; p.hora = hora || DESTINOS[p.dest].hora; p.estado = 'muelle'; await guardarPieza(p); sincronizar3D(); return { ok: true, muse: await enviarAMuse(p) }; } },
   { name: 'ver_instrucciones', description: 'Devuelve las instrucciones completas de un destino (y canal, si es largo).', inputSchema: { type: 'object', properties: { destino: { type: 'string' }, canal: { type: 'string' } }, required: ['destino'] },
     execute: async ({ destino, canal }) => ctxDestino(destino, canal).slice(0, 6000) },
 ];
@@ -1238,7 +1296,7 @@ async function vistaProduccion() {
 function sincronizar3D() {
   if (!fab) return;
   asignarHuecos();
-  fab.almacen?.inventario(D.piezas.filter(p => ['listo', 'programado', 'publicado'].includes(p.estado)).sort((a, b) => (b.upd || 0) - (a.upd || 0)).map(p => ({ id: p.id, dest: p.dest, titulo: p.titulo || p.tema, fecha: p.fecha, hora: p.hora, estado: p.estado, hueco: p.hueco })));
+  fab.almacen?.inventario(D.piezas.filter(p => ['listo', 'muelle', 'programado', 'publicado'].includes(p.estado)).sort((a, b) => (b.upd || 0) - (a.upd || 0)).map(p => ({ id: p.id, dest: p.dest, titulo: p.titulo || p.tema, fecha: p.fecha, hora: p.hora, estado: p.estado, hueco: p.hueco })));
   fab.parrilla(D.piezas.filter(p => p.fecha).map(p => ({ fecha: p.fecha + 'T12:00', hora: p.hora, titulo: p.titulo || p.tema, estado: p.estado, seccion: p.dest })));
   fab.linea?.estado(datosLinea());
   for (const s of SECCIONES) { const ps = D.piezas.filter(p => p.dest === s.id); ps.slice(0, 3).forEach((p, i) => fab.monitor(s.id, i, `${p.estado.toUpperCase()} · ${p.titulo || p.tema}`)); }
@@ -1269,6 +1327,7 @@ export async function iniciar(ofi) {
   montarUI(); await cargarDatos(); pintarKpis(); sincronizar3D();
   // a la hora de salida la pieza entra en el camión: el almacén se revisa cada 30 s
   setInterval(() => { try { fab.almacen?.inventario && sincronizar3D(); } catch (e) {} }, 30000);
+  setTimeout(revisarMuse, 8000); setInterval(revisarMuse, 90000);   // ¿Muse ha confirmado alguna?
   if (OFI.hasRuntime) window.claude.use('assets').then(a => { OFI.assets = a; }).catch(() => {});
   const q = new URLSearchParams(location.search).get('fabrica'); if (q) abrir(q === '1' ? 'crear' : q);
   // Tras aceptar el micro la página se recarga: volvemos a la pieza y al teleprompter
