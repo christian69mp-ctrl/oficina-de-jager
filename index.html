@@ -556,6 +556,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { reservaLuces, fusionObservada, calidadAdaptativa } from './fabrica/rendimiento.js';
+import { iniciarNavegacion } from './fabrica/navegacion.js';
 
 /* ============================================================
    1. EQUIPO, SALAS Y FLUJOS DE TRABAJO
@@ -677,10 +679,12 @@ const MEET = {
    2. ESCENA 3D
    ============================================================ */
 const host = $('#viewport');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 const isNarrow = () => matchMedia('(max-width: 900px)').matches;
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+let PR = Math.min(devicePixelRatio, 1.5);   // resolución interna: la ajusta la calidad adaptativa
+renderer.setPixelRatio(PR);
 renderer.shadowMap.enabled = true;
+renderer.shadowMap.autoUpdate = false;   // las sombras se recalculan un fotograma sí y otro no
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.85;
@@ -692,7 +696,8 @@ scene.fog = new THREE.Fog(0x080c17, 70, 460);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
 // cuando llega el cielo de ciudad (HDRI), los reflejos pasan a ser de una ciudad real
-import('three/addons/loaders/RGBELoader.js').then(({ RGBELoader }) => new RGBELoader().loadAsync('salas/entorno/ciudad_1k.hdr')).then(hdr => {
+// se carga cuando la oficina ya está en pantalla (no compite con lo importante) y en 512 px: los reflejos no necesitan más
+new Promise(r => setTimeout(r, 2500)).then(() => import('three/addons/loaders/RGBELoader.js')).then(({ RGBELoader }) => new RGBELoader().loadAsync('salas/entorno/ciudad_512.hdr')).then(hdr => {
   hdr.mapping = THREE.EquirectangularReflectionMapping; const env = pmrem.fromEquirectangular(hdr).texture; hdr.dispose(); scene.environment = env;
 }).catch(e => console.warn('Sin cielo HDRI', e));
 const camera = new THREE.PerspectiveCamera(42, 1, 0.2, 1600);   // near 0.2: más precisión de profundidad (evita parpadeos)
@@ -718,11 +723,38 @@ $('#hqOn').checked = hq;
 $('#hqOn').addEventListener('change', e => { hq = e.target.checked; if (hq && !composer) { setupComposer(); resize(); } });
 if (hq) setupComposer();
 
+// ---------- Rendimiento: resolución adaptativa, sombras a medio ritmo, reserva de luces y fusión de piezas fijas
+const PERF = {
+  luces: null, sinBrillo: false, f: 0, calidad: null,
+  aplicarPR(pr) {
+    PR = pr; this.sinBrillo = pr < 0.8;
+    if (formatoGrab) return;   // grabando: resolución exacta fija
+    const w = host.clientWidth, h = Math.max(1, host.clientHeight);
+    renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
+    if (composer) { composer.setPixelRatio(pr); composer.setSize(w, h); }
+  },
+  tick(rdt) {
+    if (this.luces) try { this.luces.tick(rdt); } catch (e) { console.warn('luces', e); this.luces = null; }
+    if (!formatoGrab) this.calidad?.tick(rdt);
+    if (formatoGrab || ++this.f % 2 === 0) renderer.shadowMap.needsUpdate = true;
+  },
+};
+window.__perf = PERF;
+PERF.calidad = calidadAdaptativa({ renderer, aplicar: pr => PERF.aplicarPR(pr), min: 0.6, max: Math.min(devicePixelRatio, 2) });
+function arrancarRendimiento() {
+  if (arrancarRendimiento.hecho) return; arrancarRendimiento.hecho = true;
+  const q = new URLSearchParams(location.search); if (q.has('sinopt')) return;   // para comparar con y sin optimizar
+  PERF.luces = reservaLuces(scene, camera, controls, { n: isNarrow() ? 8 : 12 });
+  // se observa unos segundos qué no se mueve y se une; una segunda pasada recoge las salas que cargan tarde
+  const pasada = ms => fusionObservada(scene, { ms }).then(r => { console.info(`[rendimiento] ${r.unidas} piezas fijas unidas en ${r.nuevas} mallas (${r.mallas} revisadas)`); (window.OFI.fusiones ||= []).push(r); return r; }).catch(e => console.warn('fusión', e));
+  pasada(6000).then(() => setTimeout(() => pasada(5000), 15000));
+}
+
 scene.add(new THREE.HemisphereLight(0xb9c6ff, 0x1a1f2e, 0.35));
 const sun = new THREE.DirectionalLight(0xfff1dc, 0.9);
 sun.position.set(10, 22, 14);
 sun.castShadow = true;
-sun.shadow.mapSize.set(isNarrow() ? 2048 : 4096, isNarrow() ? 2048 : 4096); sun.shadow.radius = 3;
+sun.shadow.mapSize.set(isNarrow() ? 1024 : 2048, isNarrow() ? 1024 : 2048); sun.shadow.radius = 3;
 Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 14, bottom: -14, near: 1, far: 70 });
 sun.shadow.bias = -0.0006;
 scene.add(sun);
@@ -1307,9 +1339,10 @@ function makeHumano(L, accent) {
   return c;
 }
 function makeCharacter(L, accent) {
-  if (ESTILO_PJ === 'androide') return makeAndroid(L, accent);
-  if (ESTILO_PJ === 'humano') return makeHumano(L, accent);
-  return makeCharacterClasico(L, accent);
+  const c = ESTILO_PJ === 'androide' ? makeAndroid(L, accent) : ESTILO_PJ === 'humano' ? makeHumano(L, accent) : makeCharacterClasico(L, accent);
+  // rendimiento: las piezas de cada parte del cuerpo se unen; boca, ojos y objetos que se muestran/animan se quedan aparte
+  if (c?.g) { c.g.userData.personaje = true; for (const k of ['mouth', 'doc', 'docMark', 'cup', 'cig', 'eyes']) c[k]?.traverse?.(o => { o.userData.prop = true; }); }
+  return c;
 }
 function makeCharacterClasico(L, accent) {
   const m = c => std(c, { roughness: 0.75 });
@@ -4624,7 +4657,7 @@ function resize() {
     if (composer) { composer.setPixelRatio(1); composer.setSize(w, h); }
     return;
   }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.domElement.style.objectFit = '';
+  renderer.setPixelRatio(PR); renderer.domElement.style.objectFit = '';
   const w = host.clientWidth, h = Math.max(1, host.clientHeight);
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 1 ? 58 : 42; camera.updateProjectionMatrix();
   if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); }
@@ -4815,6 +4848,7 @@ const clock = new THREE.Clock(); let t = 0, uiT = 0, ledT = 0, bustPaintT = 0;
    11b. EDIFICIO: planta 2 (Sala Cripto y Sala Ecommerce), terraza, fachada y calle
    ============================================================ */
 const B = { g2: new THREE.Group(), roof: new THREE.Group(), shell: new THREE.Group(), street: new THREE.Group() };
+for (const k in B) B[k].userData.seccion = true;   // se muestran/ocultan enteras: la fusión no mezcla piezas de dos secciones
 Object.values(B).forEach(g => scene.add(g));
 const ROOM_COL = { proy: '#6f8fff', yt: '#ff6b7a', lab: '#b38cff', dir: '#5ce8ff', cripto: '#f7b955', eco: '#34d399', core: '#ffd9a8' };
 const plane = (w, h, mat, x, y, z, parent, rx = 0, ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); m.receiveShadow = true; parent.add(m); return m; };
@@ -5466,7 +5500,11 @@ function edificioTick(rdt) {
 
 // ---------- PLANTAS Y VISTAS ----------
 let nivel = 'p1';
-const VIEW_NIVEL = { general: 'p1', proy: 'p1', yt: 'p1', lab: 'p1', dir: 'p1', planta2: 'p2', cripto: 'p2', eco: 'p2', edificio: 'edificio', terraza: 'edificio' };
+const VIEW_NIVEL = { general: 'p1', proy: 'p1', yt: 'p1', lab: 'p1', dir: 'p1', planta2: 'p2', cripto: 'p2', eco: 'p2', edificio: 'edificio', terraza: 'edificio', total: 'edificio', cenital: 'p1', ofi_izq: 'p1', ofi_der: 'p1', parking: 'edificio' };
+// Navegación libre: mover/girar, cruceta, teclado, doble toque para ir a un sitio y menú de zonas
+const NAV = iniciarNavegacion({ THREE, camera, controls, host, stage, scene, toolsBar: $('.hud-tools'), setView: v => setView(v), vistas: () => VIEWS,
+  soltarAnim: () => { camAnim = null; userMovedCam = true; } });
+NAV.animar = v => { camAnim = { pos: v.pos, target: v.target }; userMovedCam = true; };
 Object.assign(VIEWS, {
   planta2: { pos: V(0, 27 + L2, 14), target: V(0, L2, 0.6) },
   cripto: { pos: V(-11, L2 + 9.5, 10.5), target: V(-11, L2 + 0.5, -1.6) },
@@ -5967,6 +6005,7 @@ function loop() {
   const camLibre = window.OFI?.camaraLibre;
   if (camLibre) { camAnim = null; try { camLibre(camera, rdt); } catch (e) { console.warn('cámara libre', e); window.OFI.camaraLibre = null; } }
   else {
+  if (NAV.tick(rdt)) camAnim = null;
   if (camAnim) {
     const k = 1 - Math.exp(-rdt * 3.4);
     camera.position.lerp(camAnim.pos, k); controls.target.lerp(camAnim.target, k);
@@ -5975,7 +6014,8 @@ function loop() {
   if (camera.up.y !== 1 || camera.up.x || camera.up.z) camera.up.set(0, 1, 0);
   controls.update();
   }
-  if (hq && composer) composer.render(); else renderer.render(scene, camera);
+  PERF.tick(rdt);
+  if (hq && composer && !PERF.sinBrillo) composer.render(); else renderer.render(scene, camera);
   if (window.OFI?.trasRender) try { window.OFI.trasRender(renderer.domElement); } catch (e) { }
   if (!$('#fan').hidden) renderFan(t);
 
@@ -6173,12 +6213,15 @@ window.OFI = {
   THREE, scene, camera, controls, renderer, host, makeCharacter, sky: SKY, drop: DROP, hasRuntime,
   samplePromise, mcpPromise, mcpFix, askServer, serverReady, srvCaps: () => srv.caps, parseJsonText, store, estudio, workers: WORKERS, formacion: FORMACION,
   setView: v => setView(v),
+  saltar: () => { if (camAnim) { camera.position.copy(camAnim.pos); controls.target.copy(camAnim.target); camAnim = null; controls.update(); } },   // llega al instante (pruebas)
   formatoGrabacion: f => { formatoGrab = f || null; resize(); },
   volar: v => { if (typeof focusTarget !== 'undefined' && focusTarget) { focusTarget = null; renderFocus(); } setNivel('p1'); camAnim = { pos: v.pos.clone(), target: v.target.clone() }; userMovedCam = false; },
 };
 import('./fabrica/app.js').then(m => m.iniciar(window.OFI)).then(r => {
   if (!r?.fab) return; Object.assign(VIEWS, r.fab.vistas); for (const k of Object.keys(r.fab.vistas)) VIEW_NIVEL[k] = 'p1';
-}).catch(e => console.warn('Fábrica', e));
+  r.fab.group?.children.forEach(c => { c.userData.seccion = true; });
+}).catch(e => console.warn('Fábrica', e)).finally(() => setTimeout(arrancarRendimiento, 1500));
+setTimeout(arrancarRendimiento, 30000);   // por si la fábrica tarda mucho
 
 // La oficina arranca vacía: solo trabaja con encargos reales del jefe
 </script>
