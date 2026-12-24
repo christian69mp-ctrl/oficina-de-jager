@@ -702,11 +702,12 @@ const MEET = {
 const host = $('#viewport');
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 const isNarrow = () => matchMedia('(max-width: 900px)').matches;
-let PR = Math.min(devicePixelRatio, 1.5);   // resolución interna: la ajusta la calidad adaptativa
+const TACTIL = matchMedia('(pointer: coarse)').matches;   // iPad / móvil: GPU más justa y pantalla muy densa
+let PR = TACTIL ? 1 : Math.min(devicePixelRatio, 1.5);   // resolución interna: la ajusta la calidad adaptativa
 renderer.setPixelRatio(PR);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.autoUpdate = false;   // las sombras se recalculan un fotograma sí y otro no
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = TACTIL ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.85;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -761,7 +762,7 @@ const PERF = {
   },
 };
 window.__perf = PERF;
-PERF.calidad = calidadAdaptativa({ renderer, aplicar: pr => PERF.aplicarPR(pr), min: 0.6, max: Math.min(devicePixelRatio, 2) });
+PERF.calidad = calidadAdaptativa({ renderer, aplicar: pr => PERF.aplicarPR(pr), min: 0.6, max: TACTIL ? 1.4 : Math.min(devicePixelRatio, 2), inicio: PR });
 function arrancarRendimiento() {
   if (arrancarRendimiento.hecho) return; arrancarRendimiento.hecho = true;
   const q = new URLSearchParams(location.search); if (q.has('sinopt')) return;   // para comparar con y sin optimizar
@@ -777,7 +778,7 @@ scene.add(new THREE.HemisphereLight(0xb9c6ff, 0x1a1f2e, 0.35));
 const sun = new THREE.DirectionalLight(0xfff1dc, 0.9);
 sun.position.set(10, 22, 14);
 sun.castShadow = true;
-sun.shadow.mapSize.set(isNarrow() ? 1024 : 2048, isNarrow() ? 1024 : 2048); sun.shadow.radius = 3;
+sun.shadow.mapSize.set(isNarrow() || TACTIL ? 1024 : 2048, isNarrow() || TACTIL ? 1024 : 2048); sun.shadow.radius = 3;
 Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 14, bottom: -14, near: 1, far: 70 });
 sun.shadow.bias = -0.0006;
 scene.add(sun);
@@ -5066,8 +5067,8 @@ const signTex = canvasTex(2048, 200, (g, W, H) => {
   g.letterSpacing = '18px'; g.fillText('OFICINAS JAGER', W / 2, H / 2 + 6);
 });
 const signMat = new THREE.MeshStandardMaterial({ map: signTex, transparent: true, metalness: 0.7, roughness: 0.3, emissive: 0xffcf7a, emissiveMap: signTex, emissiveIntensity: 1.2 });
-const bigSign = plane(17, 1.66, signMat, 0, TERR + 0.7, 8.305, B.roof); bigSign.receiveShadow = false;
-const signHalo = plane(18.5, 1.9, new THREE.MeshBasicMaterial({ color: 0xffb94d, transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false }), 0, TERR + 0.7, 8.302, B.roof);
+const bigSign = plane(17, 1.66, signMat, 0, TERR + 0.7, 8.82, B.roof); bigSign.receiveShadow = false;   // delante de la coronación corrida (antes quedaba medio tapado)
+const signHalo = plane(18.5, 1.9, new THREE.MeshBasicMaterial({ color: 0xffb94d, transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false }), 0, TERR + 0.7, 8.815, B.roof);
 // barandillas de vidrio
 const railGlass = new THREE.MeshStandardMaterial({ color: 0xcfe9ff, transparent: true, opacity: 0.18, roughness: 0.05, metalness: 0.3, depthWrite: false });
 for (const s of [-1, 1]) { box(0.04, 1.05, 16.2, railGlass, s * 18.1, TERR + 0.6, 0, B.roof, false); box(0.08, 0.05, 16.3, champagne, s * 18.1, TERR + 1.13, 0, B.roof, false); for (let z = -8; z <= 8; z += 2) box(0.06, 1.1, 0.06, champagne, s * 18.1, TERR + 0.55, z, B.roof, false); }
@@ -5201,7 +5202,7 @@ function makeCar(color) {
 const parked = [[0x2a2d33, -18, 16.4, 0], [0x8a1f2b, 10.5, 16.4, Math.PI], [0xd9d9de, 19.5, 16.4, 0]];
 if (!SUELO) parked.forEach(([c, x, z, ry]) => { const car = makeCar(c); car.position.set(x, 0, z); car.rotation.y = ry; T.add(car); });
 const traffic = [{ g: makeCar(0x1e3a8a), z: SUELO ? AV - 2 : 19.6, dir: 1, v: 7, x: -60 }, { g: makeCar(0x111111), z: SUELO ? AV + 2.2 : 23.8, dir: -1, v: 8.5, x: 40 }, { g: makeCar(0xf4f1ea), z: SUELO ? AV - 2 : 19.6, dir: 1, v: 6.2, x: 10 }];
-traffic.forEach(c => { c.g.rotation.y = c.dir > 0 ? 0 : Math.PI; c.g.position.set(c.x, 0, c.z); T.add(c.g); });
+traffic.length = 0;   // sin coches circulando: en la calle solo quedan nuestros camiones
 // edificios vecinos con ventanas que se encienden de noche
 function towerTex(seed) {
   let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -6319,7 +6320,7 @@ const aviones = (() => {
   if (el && /^Aquí estoy, jefe/.test(el.textContent)) el.textContent = saludo; }
 
 // --- Tráfico en las calles de la ciudad (luces de coches que circulan)
-const trafico = (() => {
+const trafico = false && (() => {
   const N = 36, P = new Float32Array(N * 3), C = new Float32Array(N * 3), car = [];   // solo la avenida (ya no hay ciudad: sin luces flotando en el campo)
   const calle = () => (Math.floor(Math.random() * 40) - 20) * 30;
   for (let i = 0; i < N; i++) {
@@ -6346,8 +6347,7 @@ const trafico = (() => {
 
 { let t0 = performance.now();
   (function mejoras2() { const now = performance.now(), dt = Math.min(0.1, (now - t0) / 1000); t0 = now;
-    try { trafico(dt); } catch (e) { console.warn('mejoras2', e); }
-    requestAnimationFrame(mejoras2); })(); }
+  })(); }
 
 // ---------- MEGA FÁBRICA de contenido (edificio de al lado) ----------
 window.OFI = {

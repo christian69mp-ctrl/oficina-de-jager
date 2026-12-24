@@ -97,7 +97,8 @@ export function crearExterior({ G, K, makeCharacter, ALTO }) {
     for (const sx of [-0.85, 0.85]) for (const sz of [-1.3, 1.3]) { const w = cyl(0.33, 0.33, 0.22, std(0x111111), sx, 0.33, sz, g, 14); w.rotation.z = Math.PI / 2; }
     for (const sx of [-0.55, 0.55]) { box(0.35, 0.12, 0.05, glowM(0xfff2d0, 0.8), sx, 0.68, 2.06, g, false); box(0.35, 0.1, 0.05, glowM(0xff2a2a, 0.8), sx, 0.7, -2.06, g, false); } return g; };
   const colores = [0x1e3a8a, 0xd9d9de, 0x111111, 0x8a1f2b, 0x4b5563, 0xf4f1ea, 0x0f766e, 0x2a2d33, 0xb45309, 0x64748b];
-  let ci = 0; for (const [zf, ry] of [[28.5, 0], [39.5, Math.PI]]) for (let x = 63.3; x < 116; x += 2.6) { if (((x * 7) | 0) % 5 === 0) continue; coche(x, zf, colores[ci++ % colores.length], ry); }
+  let ci = 0; if (false) for (const [zf, ry] of [[28.5, 0], [39.5, Math.PI]])   // sin coches de visitas: solo lo nuestro
+   for (let x = 63.3; x < 116; x += 2.6) { if (((x * 7) | 0) % 5 === 0) continue; coche(x, zf, colores[ci++ % colores.length], ry); }
   // camión con remolque en el muelle 2
   // (los camiones de verdad viven en almacen.js: atracan, cargan, salen por la puerta y vuelven)
   const cam = new THREE.Group(); cam.visible = false;

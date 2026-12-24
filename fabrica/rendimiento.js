@@ -147,8 +147,8 @@ export function fusionObservada(scene, { ms = 7000, excluir = () => false, banda
 }
 
 // ---------------------------------------------------------------- 3) calidad adaptativa
-export function calidadAdaptativa({ renderer, aplicar, min = 0.6, max = 2 }) {
-  let pr = Math.min(window.devicePixelRatio || 1, max, 1.5), acum = 0, n = 0, espera = 2;
+export function calidadAdaptativa({ renderer, aplicar, min = 0.6, max = 2, inicio }) {
+  let pr = inicio ?? Math.min(window.devicePixelRatio || 1, max, 1.5), acum = 0, n = 0, espera = 2;
   const cambiar = v => { v = Math.max(min, Math.min(max, Math.round(v * 20) / 20)); if (Math.abs(v - pr) < 0.01) return; pr = v; aplicar(pr); };
   return {
     get pr() { return pr; },

@@ -33,8 +33,8 @@ export function bosqueNavidad(padre, sitios) {
   sitios.forEach(([x, y, z, s], i) => {
     q.setFromAxisAngle(up, (x * 7.3 + z * 3.1) % 6.28); mx.compose(v.set(x, y, z), q, e.set(s, s, s));
     iT.setMatrixAt(i, mx); for (const m of iC) m.setMatrixAt(i, mx); iS.setMatrixAt(i, mx);
-    for (let j = 0; j < 6; j++) { const [bx, by, bz] = k.sitios[(i * 5 + j * 3) % k.sitios.length]; v.set(bx, by, bz).applyQuaternion(q).multiplyScalar(s).add(new THREE.Vector3(x, y, z));
-      mx.compose(v, q, e.set(s * 1.6, s * 1.6, s * 1.6)); iB.setMatrixAt(b, mx); iB.setColorAt(b++, c.set(cols[(i + j) % cols.length])); }
+    for (let j = 0; j < 6; j++) { const [bx, by, bz] = k.sitios[(i * 5 + j * 3) % k.sitios.length]; v.set(bx * 0.8, by, bz * 0.8).applyQuaternion(q).multiplyScalar(s).add(new THREE.Vector3(x, y, z));
+      mx.compose(v, q, e.set(s * 1.15, s * 1.15, s * 1.15)); iB.setMatrixAt(b, mx); iB.setColorAt(b++, c.set(cols[(i + j) % cols.length])); }
   });
   return { iT, iC, iS, iB };
 }
