@@ -54,7 +54,8 @@ export function crearFachada(K, padre, { cx, zf, w, alto, nombre, sub, color = D
   box(w - 1.0, 0.07, 0.25, std(0x9aa1ad, { metalness: 0.9, roughness: 0.25 }), 0, alto - 1.88, 0.16, g);
   // pilastras de acero
   const acero = std(0x232831, { metalness: 0.85, roughness: 0.3 });
-  for (let x = -w / 2; x <= w / 2 + 0.01; x += 8) box(0.35, alto, 0.35, acero, x, alto / 2, 0.15, g);
+  const libre = x => (acceso == null || Math.abs(x - acceso) > 4) && puertas.every(px => Math.abs(x - px) > 2.7) && !(sub && Math.abs(x) < Math.min(w * 0.42, 14) / 2 + 0.3);
+  for (let x = -w / 2; x <= w / 2 + 0.01; x += 8) if (libre(x)) box(0.35, alto, 0.35, acero, x, alto / 2, 0.15, g);   // sin pilastras delante de puertas ni del rótulo
   // rótulo y logotipo en el peto
   const largo = Math.min(w * 0.62, nombre.length * 1.25);
   const r = rotulo(nombre, largo, largo * 300 / 2048, color); r.position.set(0.9, alto + PETO / 2 + 0.02, 0.3); g.add(r);

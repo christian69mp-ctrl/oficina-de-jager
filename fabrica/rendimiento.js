@@ -211,7 +211,41 @@ export function simplificarMateriales(raiz) {
 // ---------------------------------------------------------------- 6) compilar antes de enseñar
 // Los sombreadores de lo que llega tarde (salas, personajes) se compilan en paralelo antes de añadirlo a la escena:
 // sin el parón de «primer uso». Si el navegador no compila en paralelo, se espera como mucho `max` ms.
+// Los sombreadores dependen de DÓNDE se pinta (pantalla o la textura intermedia del brillo): se compilan para el mismo
+// sitio en el que luego se dibujan; si no, se compilan variantes que nunca se usan y al dibujar se vuelven a compilar.
+let _rt = undefined;
+export function objetivoCompilar(f) { _rt = f; }   // función que devuelve el render target real (o null = pantalla)
+function conObjetivo(renderer, fn) {
+  const prev = renderer.getRenderTarget(), rt = typeof _rt === 'function' ? _rt() : null;
+  renderer.setRenderTarget(rt ?? null); try { return fn(); } finally { renderer.setRenderTarget(prev); }
+}
 export async function precompilar(renderer, obj, camera, scene, max = 6000) {
   if (!renderer.compileAsync) return;
-  try { await Promise.race([renderer.compileAsync(obj, camera, scene), new Promise(r => setTimeout(r, max))]); } catch (e) { }
+  try { await Promise.race([conObjetivo(renderer, () => renderer.compileAsync(obj, camera, scene)), new Promise(r => setTimeout(r, max))]); } catch (e) { }
+}
+
+// Compila POCO A POCO (unos milisegundos por fotograma) los sombreadores de TODO lo que aún no se ha dibujado:
+// otras plantas, la fábrica por dentro, el almacén… Así, al cambiar de zona ya está todo listo y no se traba.
+// Se puede llamar varias veces (tras cargar salas o fundir piezas): solo hace lo nuevo.
+const _hechos = new WeakMap();
+let _cola = [], _activa = false;
+export function precompilarPocoAPoco(renderer, scene, camera, presupuestoMs = 6) {
+  scene.traverse(o => {
+    if (!o.material || !(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    const clave = (o.isSkinnedMesh ? 's' : '') + (o.isInstancedMesh ? 'i' : '') + (o.morphTargetInfluences ? 'm' : '') + (o.geometry?.attributes?.color ? 'c' : '');
+    for (const m of mats) { let set = _hechos.get(m); if (!set) _hechos.set(m, set = new Set()); if (set.has(clave)) continue; set.add(clave); _cola.push(o); break; }
+  });
+  if (_activa || !_cola.length) return;
+  _activa = true; let n = 0;
+  const lote = [], falso = { traverse: cb => lote.forEach(cb), traverseVisible: () => {} };
+  const paso = () => {
+    const t0 = performance.now(); lote.length = 0;
+    while (_cola.length && lote.length < 4) lote.push(_cola.shift());
+    try { conObjetivo(renderer, () => renderer.compile(falso, camera, scene)); } catch (e) { /* un objeto raro no para el resto */ }
+    n += lote.length;
+    if (_cola.length) (performance.now() - t0 > presupuestoMs ? setTimeout(() => requestAnimationFrame(paso), 30) : requestAnimationFrame(paso));
+    else { _activa = false; console.info(`[rendimiento] sombreadores preparados de antemano: ${n} piezas (${renderer.info.programs.length} programas)`); }
+  };
+  requestAnimationFrame(paso);
 }

@@ -576,7 +576,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { reservaLuces, fusionObservada, calidadAdaptativa, lucesFijas, simplificarMateriales, precompilar } from './fabrica/rendimiento.js';
+import { reservaLuces, fusionObservada, calidadAdaptativa, lucesFijas, simplificarMateriales, precompilar, precompilarPocoAPoco, objetivoCompilar } from './fabrica/rendimiento.js';
 import { pinoNavidad, bosqueNavidad } from './fabrica/pino.js';
 import { iniciarNavegacion } from './fabrica/navegacion.js';
 
@@ -744,6 +744,7 @@ let hq = !isNarrow();
 $('#hqOn').checked = hq;
 $('#hqOn').addEventListener('change', e => { hq = e.target.checked; if (hq && !composer) { setupComposer(); resize(); } });
 if (hq) setupComposer();
+objetivoCompilar(() => (hq && composer ? composer.readBuffer : null));   // precompilar para el mismo destino en que se pinta
 
 // ---------- Rendimiento: resolución adaptativa, sombras a medio ritmo, reserva de luces y fusión de piezas fijas
 const PERF = {
@@ -769,9 +770,11 @@ function arrancarRendimiento() {
   PERF.luces ||= reservaLuces(scene, camera, controls, { n: isNarrow() ? 8 : 12 });
   // se observa unos segundos qué no se mueve y se une; una segunda pasada recoge las salas que cargan tarde
   const pasada = ms => fusionObservada(scene, { ms, banda: bandaPlanta }).then(r => { console.info(`[rendimiento] ${r.unidas} piezas fijas unidas en ${r.nuevas} mallas (${r.mallas} revisadas)`); (window.OFI.fusiones ||= []).push(r); return r; }).catch(e => console.warn('fusión', e));
-  let enCurso = pasada(6000).then(() => setTimeout(() => pasada(5000), 15000)), espera = null;
+  const prepara = () => { try { precompilarPocoAPoco(renderer, scene, camera); } catch (e) { console.warn('precompilar', e); } };
+  setTimeout(prepara, 800);   // todas las zonas se preparan en segundo plano: cambiar de zona ya no traba
+  let enCurso = pasada(6000).then(() => { prepara(); setTimeout(() => pasada(5000).then(prepara), 15000); }), espera = null;
   // cada sala que termina de cargar pide una pasada (agrupadas: una sola si llegan varias seguidas)
-  window.__fusionarTarde = () => { clearTimeout(espera); espera = setTimeout(() => { enCurso = Promise.resolve(enCurso).then(() => pasada(4000)); }, 2500); };
+  window.__fusionarTarde = () => { clearTimeout(espera); espera = setTimeout(() => { enCurso = Promise.resolve(enCurso).then(() => pasada(4000)).then(prepara); }, 2500); };
 }
 
 scene.add(new THREE.HemisphereLight(0xb9c6ff, 0x1a1f2e, 0.35));
@@ -5251,13 +5254,16 @@ function torreMat(i, w, h, lujo = i % 2 === 0) {
   }
   box(37.4 + 0.6, 0.5, 17.4 + 0.6, granite, 0, -0.6, 0, SKY, false);   // cornisa bajo la planta 1
 }
-// balcón volado de cristal delante de la entrada
+// balcón volado de cristal: corrido de pilar negro a pilar negro (toda la fachada de la oficina, alas incluidas)
 {
-  const deck = box(15, 0.28, 3.4, granite, 0, -0.14, FZ + 1.75, S); deck.receiveShadow = true;
-  box(15, 0.04, 0.06, glow(0xd8b46a, 1.4), 0, -0.02, FZ + 3.46, S, false);
-  box(15, 1.0, 0.04, railGlass, 0, 0.55, FZ + 3.42, S, false); box(15.06, 0.05, 0.08, champagne, 0, 1.07, FZ + 3.42, S, false);
-  for (const sx of [-1, 1]) { box(0.04, 1.0, 3.4, railGlass, sx * 7.5, 0.55, FZ + 1.75, S, false); box(0.08, 0.05, 3.45, champagne, sx * 7.5, 1.07, FZ + 1.75, S, false); }
-  for (let x = -7.5; x <= 7.51; x += 2.5) box(0.05, 1.05, 0.05, champagne, x, 0.53, FZ + 3.42, S, false);
+  const BX = 23.85, BW = 2 * BX, BD = 3.4, ZC = FZ + BD / 2, ZR = FZ + BD + 0.02, HX = -20.6, HW = 1.25;   // hueco en la barandilla para la pasarela del ascensor
+  const deck = box(BW, 0.28, BD, granite, 0, -0.14, ZC, S); deck.receiveShadow = true;
+  box(BW, 0.04, 0.06, glow(0xd8b46a, 1.4), 0, -0.02, FZ + BD + 0.06, S, false);
+  for (const [x0, x1] of [[-BX, HX - HW], [HX + HW, BX]]) { const w = x1 - x0, xc = (x0 + x1) / 2;
+    box(w, 1.0, 0.04, railGlass, xc, 0.55, ZR, S, false); box(w + 0.06, 0.05, 0.08, champagne, xc, 1.07, ZR, S, false); }
+  for (const sx of [-1, 1]) { box(0.04, 1.0, BD, railGlass, sx * BX, 0.55, ZC, S, false); box(0.08, 0.05, BD + 0.05, champagne, sx * BX, 1.07, ZC, S, false); }
+  for (let x = -BX; x <= BX + 0.01; x += BW / 18) if (Math.abs(x - HX) > HW - 0.05) box(0.05, 1.05, 0.05, champagne, x, 0.53, ZR, S, false);
+  for (const x of [HX - HW, HX + HW]) box(0.07, 1.08, 0.07, champagne, x, 0.54, ZR, S, false);
 }
 // skyline: torres alrededor, unas más altas que el ático y otras por debajo
 const SKYLINE = [];
@@ -5333,7 +5339,7 @@ if (false) { const x = 120, z = -60, h = 230, m = torreMat(5, 26, h); box(26, h,
     cabM.onBeforeRender = () => { const t = (performance.now() / 1000) % ciclo, sube = t < 6 ? 0 : t < 9 ? (t - 6) / 3 : t < 15 ? 1 : 1 - (t - 15) / 3, e = sube * sube * (3 - 2 * sube);
       cab.position.y = H0 + 0.15 + e * (0.05 - H0 - 0.15); cab.updateMatrixWorld(true); };
     // pasarela acristalada por la cubierta, de la torre a la puerta del ala de la oficina
-    const pz0 = AZ - 1.3, pz1 = FZ + 0.05, pl = pz0 - pz1, pzc = (pz0 + pz1) / 2;
+    const pz0 = AZ - 1.3, pz1 = FZ + 3.44, pl = pz0 - pz1, pzc = (pz0 + pz1) / 2;
     box(2.4, 0.12, pl, granite, AX, 0.06, pzc, P); box(0.06, 2.5, pl, cristal, AX - 1.2, 1.3, pzc, P, false); box(0.06, 2.5, pl, cristal, AX + 1.2, 1.3, pzc, P, false);
     box(2.5, 0.08, pl, cristal, AX, 2.6, pzc, P, false); for (let z = pz1 + 0.6; z < pz0; z += 1.6) { box(2.5, 0.08, 0.08, champagne, AX, 2.6, z, P, false); for (const sx of [-1, 1]) box(0.08, 2.55, 0.08, champagne, AX + sx * 1.22, 1.3, z, P, false); }
     for (let k = 0; k < 4; k++) box(0.5, 0.02, 0.18, glow(0xffd28a, 1.2), AX, 0.13, pz1 + 0.8 + k * (pl - 1.6) / 3, P, false);
