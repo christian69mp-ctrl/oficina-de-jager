@@ -76,7 +76,7 @@ export function crearExterior({ G, K, makeCharacter, ALTO }) {
   const mp = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 2.05), new THREE.MeshBasicMaterial({ map: monTex, toneMapped: false })); mp.position.set(0, 1.5, 0.51); mono.add(mp);
   // mástiles con banderas
   const banderas = [];
-  [['#f2c46b', '#14171e'], ['#ffffff', '#f2c46b'], ['#14171e', '#f2c46b']].forEach(([a, b], i) => { const x = puerta - 6 + i * 1.6, z = 21.5;
+  [['#f2c46b', '#14171e'], ['#ffffff', '#f2c46b'], ['#14171e', '#f2c46b']].forEach(([a, b], i) => { const x = 24 + i * 1.7, z = 20.5;   // a un lado: no tapan el rótulo de la fachada
     cyl(0.05, 0.07, 7, std(0xd0d4da, { metalness: 0.9, roughness: 0.2 }), x, 3.5, z, E, 10);
     const t = cv(128, 80, g => { g.fillStyle = a; g.fillRect(0, 0, 128, 80); g.fillStyle = b; g.font = '900 52px "Chakra Petch", Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('J', 64, 42); });
     const geo = new THREE.PlaneGeometry(1.5, 0.95, 10, 1); const f = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.8 })); f.position.set(x + 0.78, 6.4, z); E.add(f);
@@ -99,7 +99,8 @@ export function crearExterior({ G, K, makeCharacter, ALTO }) {
   const colores = [0x1e3a8a, 0xd9d9de, 0x111111, 0x8a1f2b, 0x4b5563, 0xf4f1ea, 0x0f766e, 0x2a2d33, 0xb45309, 0x64748b];
   let ci = 0; for (const [zf, ry] of [[28.5, 0], [39.5, Math.PI]]) for (let x = 63.3; x < 116; x += 2.6) { if (((x * 7) | 0) % 5 === 0) continue; coche(x, zf, colores[ci++ % colores.length], ry); }
   // camión con remolque en el muelle 2
-  const cam = new THREE.Group(); cam.position.set(127.5, 0, -3); cam.rotation.y = -Math.PI / 2; E.add(cam);
+  // (los camiones de verdad viven en almacen.js: atracan, cargan, salen por la puerta y vuelven)
+  const cam = new THREE.Group(); cam.visible = false;
   const remTex = cv(512, 128, (g, W, H) => { g.fillStyle = '#eef0f3'; g.fillRect(0, 0, W, H); g.fillStyle = '#14171e'; g.font = '900 70px "Chakra Petch", Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('JAGER', W / 2, H / 2); g.fillStyle = '#f2c46b'; g.fillRect(0, H - 14, W, 14); });
   const rem = new THREE.Mesh(new THREE.BoxGeometry(2.5, 3.0, 8.5), [std(0xeef0f3), std(0xeef0f3), std(0xeef0f3), std(0xeef0f3), std(0xffffff, { map: remTex }), std(0xffffff, { map: remTex })]);
   rem.position.set(0, 2.0, 0); rem.rotation.y = Math.PI / 2; rem.castShadow = true; cam.add(rem);

@@ -102,7 +102,7 @@ function montarUI() {
 const VISTA_TAB = { crear: 'fabrica', reels: 'reels', tiktok: 'tiktok', shorts: 'shorts', largo: 'largo', miniaturas: 'mini', calendario: 'control', tareas: 'control', chats: 'fabrica', almacen: 'almacen', calidad: 'calidad', produccion: 'linea' };
 function abrir(t) {
   const misma = pestana === t && raiz.classList.contains('on'), y = cuerpo.scrollTop;
-  pestana = t; raiz.classList.add('on'); requestAnimationFrame(() => desplazarVista(true));
+  pestana = t; raiz.classList.add('on'); document.body.dataset.fabAbierta = '1'; requestAnimationFrame(() => desplazarVista(true));
   raiz.querySelectorAll('.fab-nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
   const v = fab?.vistas[VISTA_TAB[t]]; if (v && !misma) OFI.volar(v);
   cuerpo.replaceChildren(); cuerpo.scrollTop = 0;
@@ -120,7 +120,7 @@ async function recorrido() {
     : [[V(14, 2.4, 0.2), V(30, 1.8, 0.2), 1600], [V(27, 2.2, 0.2), V(40, 2, -2), 1700], [V(40, 5, 6), V(52, 2, -10), 1900], [V(66, 7, 9), V(58, 2, -8), 1900], [...v('almacen'), 2200], [...v('fabrica'), 1200]];
   for (const [pos, target, ms] of pasos) { OFI.volar({ pos, target }); await espera(ms); }
 }
-function cerrar() { raiz.classList.remove('on'); desplazarVista(false); }
+function cerrar() { raiz.classList.remove('on'); document.body.dataset.fabAbierta = ''; desplazarVista(false); }
 // Con el estudio abierto, la cámara encuadra la parte de la escena que queda a la vista
 function desplazarVista(on) {
   const cam = OFI.camera, host = OFI.host; if (!cam || !host) return;
@@ -446,11 +446,11 @@ function abrirPieza(id) { const p = D.piezas.find(x => x.id === id); if (!p) ret
 function asignarHuecos() {
   const ocup = new Set(); const cambios = [];
   for (const p of D.piezas) {
-    if (p.estado !== 'programado') { if (p.hueco && p.estado !== 'publicado') { delete p.hueco; cambios.push(p); } continue; }
+    if (!['listo', 'programado'].includes(p.estado)) { if (p.hueco && p.estado !== 'publicado') { delete p.hueco; cambios.push(p); } continue; }
     if (p.hueco && !ocup.has(p.hueco) && p.hueco.split('-')[0] && ZONAS[p.dest]?.caras.includes(p.hueco.split('-')[0])) { ocup.add(p.hueco); continue; }
     p.hueco = null;
   }
-  for (const p of D.piezas) if (p.estado === 'programado' && !p.hueco) { p.hueco = huecoEstante(p.dest, ocup); if (p.hueco) ocup.add(p.hueco); cambios.push(p); }
+  for (const p of D.piezas) if (['listo', 'programado'].includes(p.estado) && !p.hueco) { p.hueco = huecoEstante(p.dest, ocup); if (p.hueco) ocup.add(p.hueco); cambios.push(p); }
   for (const p of cambios) { if (db) { const { id, _video, _mini, _url, ...d } = p; db.collection('fab_piezas').doc(id).set(limpio(d)).catch(() => {}); } }
   if (cambios.length && !db) local();
 }
@@ -861,12 +861,12 @@ let hud = null;
 function pintarHud() {
   if (!CAD.on) { hud?.remove(); hud = null; return; }
   if (!hud) { hud = h('div', { class: 'fab-hud' }); document.body.append(hud); }
-  const f = CADENA.find(x => x.id === CAD.fase) || CADENA[0], k = CADENA.indexOf(f);
+  const f = CADENA.find(x => x.id === CAD.fase) || { nombre: 'VUELO DE DRON', color: '#ffd84a', sub: '' }, k = CADENA.indexOf(f);
   const t = CAD.rec ? Math.floor((performance.now() - CAD.rec.t0) / 1000) : 0;
   hud.replaceChildren(
     h('div', { class: 'fab-hud-top' }, CAD.rec ? h('b', { class: 'rec' }, `● GRABANDO ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`) : h('b', {}, '▶ PRODUCIENDO'),
       h('span', {}, `Pieza ${CAD.i + 1}/${CAD.n}`)),
-    h('div', { class: 'fab-hud-fase', style: `--c:${f.color}` }, `${k}/${CADENA.length - 1} · ${f.nombre}`),
+    h('div', { class: 'fab-hud-fase', style: `--c:${f.color}` }, k >= 0 ? `${k}/${CADENA.length - 1} · ${f.nombre}` : f.nombre),
     h('div', { class: 'fab-hud-sub' }, CAD.pieza ? (CAD.pieza.titulo || CAD.pieza.tema) : ''),
     h('div', { class: 'fab-hud-msg' }, CAD.msg || f.sub),
     h('div', { class: 'fab-hud-barra' }, CADENA.map((x, i) => h('i', { style: `--c:${x.color}`, class: i < k ? 'ok' : i === k ? 'on' : '' }))),
@@ -882,9 +882,109 @@ setInterval(() => { if (CAD.on && CAD.rec) { const el = hud?.querySelector('.rec
 let dirT = null;
 function dirigir(f) {
   clearInterval(dirT); let j = 0;
+  if (CAD.modoCam === 'dron' || CAD.modoCam === 'pov') { if (!CAD.auto) return; const pov = CAD.modoCam === 'pov';
+    if (pov && f.id === 'oficina') { soltarCamLibre(); OFI.setView?.('general'); return; }
+    if (!OFI.camaraLibre) OFI.volar(fab.vistas.linea); OFI.camaraLibre = pov ? camPov(f.id) : camDron(f.id); return; }
+  soltarCamLibre();
   const ir = () => { if (!CAD.auto) return; const k = f.camaras[j++ % f.camaras.length];
     if (k[0] === '@') { OFI.setView?.(k.slice(1)); return; } const v = fab.vistas[k]; if (v) OFI.volar(v); };
   ir(); if (f.camaras.length > 1) dirT = setInterval(ir, 5200);
+}
+
+// ---- Cámaras libres: dron FPV y POV de un trabajador (para reels del proceso) ----
+const V3 = (x = 0, y = 0, z = 0) => new OFI.THREE.Vector3(x, y, z);
+let OFFW = null;   // desplazamiento mundo ← coordenadas locales de la planta
+const offW = () => OFFW || (fab?.vistas?.f_render ? (OFFW = fab.vistas.f_render.target.clone().sub(V3(49.6, 1.25, 4.2))) : V3());
+const L = (x, y, z) => V3(x, y, z).add(offW());
+// estado común de la cámara libre: posición, punto de mira y alabeo suavizados
+const CL = { pos: null, mira: null, roll: 0, t: 0, ultDir: null };
+function aplicarCam(cam, pos, mira, roll = 0) {
+  cam.position.copy(pos); cam.up.set(0, 1, 0); cam.lookAt(mira); if (roll) cam.rotateZ(roll);
+  OFI.controls?.target.copy(mira);
+}
+function suave(cur, obj, k) { if (!cur) return obj.clone(); return cur.lerp(obj, k); }
+// objetivo de la fase: la caja dorada, el torito que lleva carga, el camión del muelle o la oficina
+function objetivoFase(id) {
+  const v = V3();
+  if (id === 'oficina') return { p: V3(0, 5, 0), tipo: 'oficina' };
+  if (id === 'almacen' || id === 'muelle') {
+    const veh = fab.almacen?.vehiculos?.(); const tor = veh && [veh.T2, veh.T3].find(x => x.carga) ;
+    if (id === 'almacen' && tor) return { p: tor.g.getWorldPosition(v).add(V3(0, 1.2, 0)), tipo: 'torito', veh: tor };
+    const cam = fab.almacen?.camiones?.[CAD.pieza?.dest || 'tiktok']; if (cam) return { p: cam.g.getWorldPosition(v).add(V3(0, 2, 0)), tipo: 'camion', camion: cam };
+  }
+  if (fab.linea?.piezaVisible?.()) return { p: fab.linea.piezaPos(v), tipo: 'pieza' };
+  const k = 'f_' + id; if (fab.vistas[k]) return { p: fab.vistas[k].target.clone(), tipo: 'maquina' };
+  return { p: fab.vistas.linea.target.clone(), tipo: 'linea' };
+}
+// DRON: vuela en círculos bajos alrededor del objetivo, se inclina en los giros y sigue a la pieza
+function camDron(id) {
+  CL.t = 0;
+  return (cam, dt) => {
+    CL.t += dt; const o = objetivoFase(id);
+    const R = o.tipo === 'oficina' ? 30 : o.tipo === 'camion' ? 11 : o.tipo === 'torito' ? 5.5 : 4.6, H = o.tipo === 'oficina' ? 16 : o.tipo === 'camion' ? 5 : 2.3;
+    const a = CL.t * (o.tipo === 'oficina' ? 0.12 : 0.32) + 0.6;
+    const obj = o.p.clone().add(V3(Math.sin(a) * R, H + Math.sin(CL.t * 0.7) * 0.35, Math.cos(a) * R));
+    const prev = CL.pos ? CL.pos.clone() : obj.clone();
+    CL.pos = suave(CL.pos, obj, Math.min(1, dt * 1.6)); CL.mira = suave(CL.mira, o.p, Math.min(1, dt * 3));
+    const vel = CL.pos.clone().sub(prev); const lat = vel.x * Math.cos(a) - vel.z * Math.sin(a);
+    CL.roll += (Math.max(-0.35, Math.min(0.35, -lat * 6)) - CL.roll) * Math.min(1, dt * 3);
+    aplicarCam(cam, CL.pos, CL.mira, CL.roll);
+  };
+}
+// POV: ojos de un trabajador. En la planta camina por el pasillo hasta la máquina; en el almacén va subido al torito;
+// en el muelle mira el camión desde la puerta.
+function camPov(id) {
+  CL.t = 0; let paso = 0;
+  return (cam, dt) => {
+    CL.t += dt; const o = objetivoFase(id);
+    if (o.tipo === 'torito') {
+      const g = o.veh.g; const ojo = g.localToWorld(V3(0, 1.95, -0.25)), fr = g.localToWorld(V3(0, 1.25, 3.2));
+      CL.pos = suave(CL.pos, ojo, Math.min(1, dt * 8)); CL.mira = suave(CL.mira, fr, Math.min(1, dt * 5));
+      aplicarCam(cam, CL.pos.clone().add(V3(0, Math.sin(CL.t * 13) * 0.008, 0)), CL.mira, Math.sin(CL.t * 0.9) * 0.01); return;
+    }
+    if (o.tipo === 'camion' || o.tipo === 'oficina') {
+      const base = o.tipo === 'camion' ? o.p.clone().add(V3(-9.5, -0.35, 2.2)) : V3(4, 1.7, 9);
+      CL.pos = suave(CL.pos, base, Math.min(1, dt * 1.2)); CL.mira = suave(CL.mira, o.p, Math.min(1, dt * 2.5));
+      aplicarCam(cam, CL.pos.clone().add(V3(0, Math.sin(CL.t * 1.3) * 0.02, 0)), CL.mira); return;
+    }
+    // caminar por el pasillo de la línea (lado +z), a la altura de los ojos, hasta quedar al lado de la pieza
+    const suelo = o.p.y - (0.82 + 0.22);
+    const meta = V3(o.p.x - 1.3, suelo + 1.66, o.p.z + 1.9);
+    if (!CL.pos) CL.pos = meta.clone().add(V3(-3, 0, 0));
+    const d = meta.clone().sub(CL.pos); d.y = 0; const dist = d.length(), vel = Math.min(1.45, dist * 1.5);
+    if (dist > 0.03) { CL.pos.addScaledVector(d.normalize(), Math.min(dist, vel * dt)); paso += dt * vel * 2.2; }
+    CL.pos.y += (meta.y - CL.pos.y) * Math.min(1, dt * 4);
+    const bob = vel > 0.15 ? Math.sin(paso * Math.PI) * 0.035 : Math.sin(CL.t * 1.4) * 0.006;
+    CL.mira = suave(CL.mira, o.p.clone().add(V3(0, 0.15, 0)), Math.min(1, dt * 3));
+    aplicarCam(cam, CL.pos.clone().add(V3(0, bob, 0)), CL.mira, vel > 0.15 ? Math.sin(paso * Math.PI / 2) * 0.012 : 0);
+  };
+}
+function soltarCamLibre() {
+  if (!OFI.camaraLibre) return; OFI.camaraLibre = null; CL.pos = CL.mira = null; CL.roll = 0;
+  const dir = V3(); OFI.camera.getWorldDirection(dir); OFI.controls?.target.copy(OFI.camera.position).addScaledVector(dir, 6);
+}
+// VUELO DE DRON por todo el recinto: de fuera, entra por arriba a la planta, recorre la línea a ras de rodillos,
+// cruza la pasarela de cristal, vuela por un pasillo de estanterías y sale por los muelles hasta los camiones.
+function vueloDron(dur = 48) {
+  const T = OFI.THREE;
+  const pts = [L(18, 34, 100), L(48, 24, 52), L(54, 14, 20), L(50, 8.5, 14.5), L(41, 3.0, 8.4), L(50, 2.3, 7.2), L(62, 2.2, 7.0), L(72, 2.4, 6.6), L(77.6, 2.1, 2.8),
+    L(82.6, 2.1, 2.8), L(88, 2.6, 1.4), L(98, 3.1, 1.2), L(108, 2.8, 1.2), L(113, 3.4, 0.2), L(117.5, 6.5, -0.2), L(128, 12, -6), L(150, 24, -22)];
+  const curva = new T.CatmullRomCurve3(pts, false, 'centripetal');
+  const largo = curva.getLength(); let u = 0, t = 0;
+  OFI.volar(fab.vistas.recinto || fab.vistas.fabrica);
+  return new Promise(res => {
+    CL.pos = null; CL.mira = null; CL.roll = 0; let dPrev = null;
+    OFI.camaraLibre = (cam, dt) => {
+      t += dt; const zona = u > 0.2 && u < 0.8 ? 0.75 : 1.15;   // más despacio por dentro
+      u = Math.min(1, u + dt * zona / dur * (largo / largo));
+      const p = curva.getPointAt(u), q = curva.getPointAt(Math.min(1, u + 0.03)), dir = q.clone().sub(p).normalize();
+      const mira = p.clone().addScaledVector(dir, 6).add(V3(0, u < 0.25 ? -2.5 : -0.6, 0));
+      let giro = 0; if (dPrev) { const cr = dPrev.x * dir.z - dPrev.z * dir.x; giro = Math.max(-0.5, Math.min(0.5, cr / Math.max(dt, 1e-3) * 0.35)); } dPrev = dir;
+      CL.roll += (giro - CL.roll) * Math.min(1, dt * 2.5); CL.mira = suave(CL.mira, mira, Math.min(1, dt * 4));
+      aplicarCam(cam, p, CL.mira, CL.roll);
+      if (u >= 1) { soltarCamLibre(); res(); }
+    };
+  });
 }
 
 // ---- Grabadora: compone el 3D (a 1080×1920 o 1920×1080 reales) + rótulos + PiP del vídeo en fabricación ----
@@ -1007,11 +1107,11 @@ async function producirPieza(lote, it) {
   return { p, apto: true };
 }
 
-async function producirLote(lote, { grabar = false, formato = 'vertical', rotulos = true } = {}) {
+async function producirLote(lote, { grabar = false, formato = 'vertical', rotulos = true, camara = 'planos' } = {}) {
   if (CAD.on) return aviso('Ya hay una producción en marcha.', true);
   const its = (lote.piezas || []).filter(it => { const q = D.piezas.find(x => x.id === idPieza(lote, it)); return !q || !['listo', 'programado', 'publicado'].includes(q.estado); });
   if (!its.length) return aviso('Todas las piezas de este lote ya están fabricadas.');
-  Object.assign(CAD, { on: true, ab: new AbortController(), i: 0, n: its.length, fase: 'oficina', pieza: null, msg: '', prev: null, log: [] });
+  Object.assign(CAD, { on: true, ab: new AbortController(), i: 0, n: its.length, fase: 'oficina', pieza: null, msg: '', prev: null, log: [], modoCam: camara });
   cerrar();
   const res = [];
   try {
@@ -1021,7 +1121,7 @@ async function producirLote(lote, { grabar = false, formato = 'vertical', rotulo
       catch (e) { if (e.name === 'AbortError') throw e; res.push({ p: CAD.pieza, error: e.message }); aviso2('✕ ' + e.message); fab.linea?.pieza(null); await espera(2500); } }
   } catch (e) { if (e.name !== 'AbortError') aviso(e.message, true); }
   finally {
-    clearInterval(dirT); fab.linea?.pieza(null);
+    clearInterval(dirT); fab.linea?.pieza(null); soltarCamLibre();
     let video = null;
     if (CAD.rec) { const G = CAD.rec; CAD.rec = null; try { const b = await G.parar(); video = { blob: b, capitulos: G.capitulos, formato: G.formato, dur: (performance.now() - G.t0) / 1000 }; } catch (e) { } }
     CAD.on = false; CAD.fase = null; CAD.pieza = null; CAD.prev = null; pintarHud();
@@ -1031,6 +1131,19 @@ async function producirLote(lote, { grabar = false, formato = 'vertical', rotulo
   }
 }
 
+async function grabarVuelo({ formato = 'vertical', rotulos = true } = {}) {
+  if (CAD.on) return aviso('Ya hay una producción en marcha.', true);
+  Object.assign(CAD, { on: true, ab: new AbortController(), i: 0, n: 1, fase: null, pieza: null, msg: 'Vuelo de dron por la fábrica', prev: null, log: [], modoCam: 'dron' });
+  cerrar(); let video = null;
+  try {
+    CAD.rec = crearGrabadora({ formato, rotulos: false }); pintarHud();
+    await espera(400); await vueloDron(50);
+  } finally {
+    soltarCamLibre();
+    if (CAD.rec) { const G = CAD.rec; CAD.rec = null; try { const b = await G.parar(); video = { blob: b, capitulos: G.capitulos, formato: G.formato, dur: (performance.now() - G.t0) / 1000 }; } catch (e) { } }
+    CAD.on = false; pintarHud(); CAD.ultimas.unshift({ t: Date.now(), lote: 'Vuelo de dron', res: [], video }); abrir('produccion');
+  }
+}
 async function vistaProduccion() {
   cuerpo.append(h('section', { class: 'fab-card' }, h('h3', {}, 'Cadena de producción'),
     h('p', { class: 'm' }, 'La orden sale de la oficina con el guion aprobado y la voz hecha. La pieza baja a la planta como una caja dorada y para en cada máquina mientras esa fase se hace de verdad. Luego cruza la pasarela al almacén y espera en el muelle a que Jager la programe.'),
@@ -1039,10 +1152,13 @@ async function vistaProduccion() {
   // opciones de grabación
   const selF = h('select', {}, h('option', { value: 'vertical' }, 'Vertical 9:16 (1080×1920)'), h('option', { value: 'horizontal' }, 'Horizontal 16:9 (1920×1080)'));
   const chkR = h('input', { type: 'checkbox' }); chkR.checked = true;
+  const selC = h('select', {}, h('option', { value: 'planos' }, 'Planos de máquina (cambia cada 5 s)'), h('option', { value: 'dron' }, 'Dron FPV siguiendo la pieza'), h('option', { value: 'pov' }, 'POV de un trabajador (a pie y en el torito)'));
   cuerpo.append(h('section', { class: 'fab-card' }, h('h3', {}, 'Grabación del proceso'),
     h('p', { class: 'm' }, 'Graba la planta en 3D a tamaño real (no recorta la pantalla), con cámara automática que sigue a la pieza, rótulo de cada fase y el vídeo saliendo del horno en una ventanita. Al terminar se descarga el vídeo y un archivo con los capítulos (segundo de cada fase) para montar. La grabación va sin sonido: la voz y la música se ponen en el montaje.'),
-    h('div', { class: 'fab-row' }, h('span', {}, 'Formato:'), selF, h('label', {}, chkR, ' Rótulos de fase'))));
-  const opts = () => ({ formato: selF.value, rotulos: chkR.checked });
+    h('div', { class: 'fab-row' }, h('span', {}, 'Formato:'), selF, h('label', {}, chkR, ' Rótulos de fase')),
+    h('div', { class: 'fab-row' }, h('span', {}, 'Cámara:'), selC),
+    h('div', { class: 'fab-row' }, h('button', { type: 'button', class: 'fab-btn', onclick: () => grabarVuelo(opts()) }, '● Grabar vuelo de dron por toda la fábrica (≈50 s)'))));
+  const opts = () => ({ formato: selF.value, rotulos: chkR.checked, camara: selC.value });
   const lotes = await cargarLotes();
   const tarjeta = (l) => {
     const fil = (l.piezas || []).map(it => { const q = D.piezas.find(x => x.id === idPieza(l, it)); const est = q?.estado || 'pendiente';
@@ -1100,6 +1216,8 @@ export async function iniciar(ofi) {
   let t0 = performance.now();
   (function bucle() { const n = performance.now(); try { fab.update(Math.min(0.1, (n - t0) / 1000)); } catch (e) {} t0 = n; requestAnimationFrame(bucle); })();
   montarUI(); await cargarDatos(); pintarKpis(); sincronizar3D();
+  // a la hora de salida la pieza entra en el camión: el almacén se revisa cada 30 s
+  setInterval(() => { try { fab.almacen?.inventario && sincronizar3D(); } catch (e) {} }, 30000);
   if (OFI.hasRuntime) window.claude.use('assets').then(a => { OFI.assets = a; }).catch(() => {});
   const q = new URLSearchParams(location.search).get('fabrica'); if (q) abrir(q === '1' ? 'crear' : q);
   // Tras aceptar el micro la página se recarga: volvemos a la pieza y al teleprompter

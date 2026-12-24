@@ -126,6 +126,9 @@ export function crearLinea({ G, K, makeCharacter, onEntrega }) {
     const P = pantallaMaq(0.95, 0.56, st); P.position.set(w / 2 + 0.55, 1.45, 1.05); P.rotation.y = -0.35; g.add(P);
     box(0.06, 1.15, 0.06, oscuroM, w / 2 + 0.55, 0.6, 1.0, g); st.pant = P.userData.L;
     maquinaEspecial(f, g, st, w, col);
+    // las piezas animadas de cada máquina no se fusionan nunca
+    for (const v of Object.values(st.anim)) for (const o of [v].flat()) if (o?.isObject3D) o.traverse(x => { x.userData.vivo = true; });
+    for (const l of st.lamp) l.userData.vivo = true; st.luz.userData.vivo = true;
     estaciones.push(st);
   }
 
@@ -397,7 +400,7 @@ export function crearLinea({ G, K, makeCharacter, onEntrega }) {
     vistas['f2_' + f.id] = { pos: new THREE.Vector3(f.x + 3.2, 1.75, CZ + 3.0), target: new THREE.Vector3(f.x - 0.6, 1.15, CZ - 0.2) };
   }
   const inspeccion = apto => { forzar = apto ? 'ok' : 'rech'; };
-  return { update, estado, inspeccion, vistas, fases: FASES, cajasCerca: () => cerca, pieza, rechazarPieza, enCadena: () => cadena.on };
+  return { update, estado, inspeccion, vistas, fases: FASES, cajasCerca: () => cerca, pieza, rechazarPieza, enCadena: () => cadena.on, piezaPos: v => oro.getWorldPosition(v), piezaVisible: () => oro.visible && cadena.vis > 0.3 };
 
   function dibujarPantalla(g, W, H, st) {
     const f = st.f, id = f.id, col = f.color, info = (datos.linea || {})[id.replace('-grande', '')] || {};

@@ -307,6 +307,7 @@ body[data-nivel="p1"] [data-vn="p2"], body[data-nivel="p2"] [data-vn="p1"], body
   .say { bottom: 108px; font-size: 12.5px; padding: 8px 12px; }
   .say span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .stage:not(.big) .tap-hint { display: block; }
+  body[data-fab-vista="1"] .tap-hint, body[data-fab-abierta="1"] .tap-hint { display: none !important; }
   .stage:not(.big) .say { display: none; }
   .stage.big .say { bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
 }
@@ -1415,7 +1416,7 @@ const PJ_REAL_ON = (() => { try { return !/[?&](clasica|pjclasico)=1/.test(locat
 let pjLoaderP = null;
 function pjLoader() {
   if (!pjLoaderP) pjLoaderP = Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/loaders/DRACOLoader.js')]).then(([{ GLTFLoader }, { DRACOLoader }]) => {
-    const draco = new DRACOLoader(); draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');
+    const draco = new DRACOLoader(); draco.setDecoderPath('salas/draco/');
     const l = new GLTFLoader(); l.setDRACOLoader(draco); return l;
   });
   return pjLoaderP;
@@ -1925,7 +1926,7 @@ class Agent {
     this.bubble.s.position.set(this.pos.x, this.pos.y + 2.78, this.pos.z);
     // Cada planta se ve sola: en el edificio solo se ven los nombres de quien está en la terraza
     const lv = this.pos.y > TERR - 0.5 ? 3 : this.pos.y > 3 ? 2 : 1;
-    const show = !this.hidden && (nivel === 'p1' ? lv === 1 : nivel === 'p2' ? lv <= 2 : true);
+    const show = !this.hidden && !window.OFI?.oficinaOculta && (nivel === 'p1' ? lv === 1 : nivel === 'p2' ? lv <= 2 : true);
     this.c.g.visible = show;
     this.tag.s.visible = this.bubble.s.visible = show && (nivel === 'p1' ? lv === 1 : nivel === 'p2' ? lv === 2 : lv === 3);
     // Etiquetas discretas: más pequeñas de cerca y se desvanecen al acercarte (no tapan la oficina)
@@ -4757,8 +4758,8 @@ $$('[data-fan]').forEach(b => b.onclick = () => setFan(b.dataset.fan));
 let assetsCap = null;
 if (hasRuntime) window.claude.use('assets').then(a => assetsCap = a).catch(() => {});
 else {
-  const tryImg = () => { const i = new Image(); i.onload = () => applyAvatar('nyx.png', 'image'); i.src = 'nyx.png'; };
-  const v = document.createElement('video'); v.onloadeddata = () => applyAvatar('nyx.mp4', 'video'); v.onerror = tryImg; v.src = 'nyx.mp4';
+  const tryImg = () => { const i = new Image(); i.onload = () => applyAvatar('nyx.jpg', 'image'); i.src = 'nyx.jpg'; };
+  tryImg();   // nyx.mp4 no existe: ir directo a la imagen ligera
 }
 $('#avatarFile').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -5337,7 +5338,7 @@ async function cargarSala(nombre) {
   const z = SALAS[nombre]; if (!z || salasCargadas[nombre]) return;
   salasCargadas[nombre] = 'cargando';
   const [{ GLTFLoader }, { DRACOLoader }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/loaders/DRACOLoader.js')]);
-  const draco = new DRACOLoader(); draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');
+  const draco = new DRACOLoader(); draco.setDecoderPath('salas/draco/');
   const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
   const gltf = await loader.loadAsync(z.carpeta + z.glb);
   const raiz = gltf.scene; raiz.userData.salaNueva = true;
@@ -5958,12 +5959,18 @@ function loop() {
   printerLed.material.emissiveIntensity = 1.5 + Math.sin(t * 2) * 0.5;
   ledT -= rdt; if (ledT < 0) { ledT = 0.15; leds.forEach(l => { if (Math.random() < 0.3) l.material.emissiveIntensity = Math.random() < 0.5 ? 0.2 : 2.4; }); }
 
+  // cámara libre (dron FPV o POV de un trabajador de la fábrica): la mueve un guion propio, sin límites de órbita
+  const camLibre = window.OFI?.camaraLibre;
+  if (camLibre) { camAnim = null; try { camLibre(camera, rdt); } catch (e) { console.warn('cámara libre', e); window.OFI.camaraLibre = null; } }
+  else {
   if (camAnim) {
     const k = 1 - Math.exp(-rdt * 3.4);
     camera.position.lerp(camAnim.pos, k); controls.target.lerp(camAnim.target, k);
     if (camera.position.distanceTo(camAnim.pos) < 0.02 && controls.target.distanceTo(camAnim.target) < 0.02) camAnim = null;
   }
+  if (camera.up.y !== 1 || camera.up.x || camera.up.z) camera.up.set(0, 1, 0);
   controls.update();
+  }
   if (hq && composer) composer.render(); else renderer.render(scene, camera);
   if (window.OFI?.trasRender) try { window.OFI.trasRender(renderer.domElement); } catch (e) { }
   if (!$('#fan').hidden) renderFan(t);
@@ -6156,7 +6163,8 @@ const trafico = (() => {
 
 // ---------- MEGA FÁBRICA de contenido (edificio de al lado) ----------
 window.OFI = {
-  oficina: scene.children.filter(o => o !== SKY && o !== B.street && o !== skyDome && !o.isLight && !o.isCamera && !o.isPoints),
+  // lista viva: incluye las salas que se cargan más tarde (sus suelos tapaban la planta de producción)
+  get oficina() { return scene.children.filter(o => o !== SKY && o !== B.street && o !== skyDome && o !== window.OFI?.fabrica?.group && !o.isLight && !o.isCamera && !o.isPoints && !o.userData.noOcultar); },
   nivelActual: () => nivel,
   THREE, scene, camera, controls, renderer, host, makeCharacter, sky: SKY, drop: DROP, hasRuntime,
   samplePromise, mcpPromise, mcpFix, askServer, serverReady, srvCaps: () => srv.caps, parseJsonText, store, estudio, workers: WORKERS, formacion: FORMACION,

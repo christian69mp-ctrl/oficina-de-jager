@@ -173,6 +173,7 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
   function colocar(g, sitio) {
     if (sitio.tipo === 'hueco') { const p = huecoPos(sitio.h); g.position.set(p.x, p.y + (p.nivel ? 0.005 : 0), p.z); g.rotation.y = 0; }
     else if (sitio.tipo === 'espera') { g.position.set(ESPERA_X0 + sitio.i * ESPERA_PASO, 0, CINTA_Z); g.rotation.y = 0; }
+    else if (sitio.tipo === 'cola') { const z = ZONAS[sitio.dest]; g.position.set(colaX(sitio.i), 0.04, z.z); g.rotation.y = Math.PI / 2; }
     else if (sitio.tipo === 'muelle') { const z = ZONAS[sitio.dest]; g.position.set(AX1 - 1.4 - sitio.i * 1.35, 0.04, z.z); g.rotation.y = Math.PI / 2; }
     if (g.parent !== A) A.add(g);
   }
@@ -204,21 +205,37 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
   for (const [x, z, w, ry] of [[88.6, 7.4, 3.2, 0], [91.9, 7.4, 1.8, 0]]) { const v = new THREE.Mesh(new THREE.PlaneGeometry(w, 1.6, 8, 4), vallaM); v.position.set(x, 0.8, z); v.rotation.y = ry; A.add(v); }
   const sgPal = cartel('PALETIZADORA', 'robot', '#ffb020', 2.2, 0.7); sgPal.position.set(90.2, 3.0, 7.45); A.add(sgPal);
   // palet que se va montando a la salida
-  const enMontaje = paletVacio(1); enMontaje.position.set(SALIDA[0], 0, SALIDA[1]); A.add(enMontaje);
+  const enMontaje = paletVacio(1); enMontaje.userData.vivo = true; enMontaje.position.set(SALIDA[0], 0, SALIDA[1]); A.add(enMontaje);
   const capas = []; for (let i = 0; i < 12; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.3, 0.44), std(0xc8975a, { roughness: 0.9 })); c.position.set(-0.26 + (i % 2) * 0.52, 0.3 + Math.floor(i / 4) * 0.31, -0.23 + (Math.floor(i / 2) % 2) * 0.46); c.visible = false; c.castShadow = true; enMontaje.add(c); capas.push(c); }
+  for (const c of capas) c.userData.vivo = true; cajaRobot.userData.vivo = true;
   let montadas = 0, robotT = 0, robotCarga = false;
 
   // ---------- Vehículos ----------
   const vehiculos = [];
-  function hiVis(c, color = 0xff7a00) {
+  // UNIFORME de almacén: mono azul marino, chaleco fosforito con dos bandas reflectantes y tirantes,
+  // bandas reflectantes en las perneras y casco. Materiales compartidos por todos los operarios.
+  const UNI = {
+    fluo: new THREE.MeshStandardMaterial({ color: 0xd8ff1f, emissive: 0xb6ff00, emissiveIntensity: 0.42, roughness: 0.55 }),
+    fluoN: new THREE.MeshStandardMaterial({ color: 0xff8a00, emissive: 0xff6a00, emissiveIntensity: 0.4, roughness: 0.55 }),
+    refl: new THREE.MeshStandardMaterial({ color: 0xf2f4f7, emissive: 0x9aa3ad, emissiveIntensity: 0.55, metalness: 0.85, roughness: 0.18 }),
+    casco: new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.35 }),
+  };
+  const G_BANDA = new THREE.TorusGeometry(0.24, 0.019, 6, 28), G_PIERNA = new THREE.TorusGeometry(0.088, 0.016, 6, 18), G_TIRANTE = new THREE.BoxGeometry(0.045, 0.36, 0.012);
+  const G_CASCO = new THREE.SphereGeometry(0.27, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), G_ALA = new THREE.CylinderGeometry(0.31, 0.31, 0.02, 20);
+  function hiVis(c, color = 0xd8ff1f) {
     if (!c) return;
-    const vest = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25, roughness: 0.6 });
-    if (c.torso) { const v = new THREE.Mesh(c.torso.geometry, vest); v.position.copy(c.torso.position); v.scale.copy(c.torso.scale).multiplyScalar(1.06); v.scale.y = c.torso.scale.y * 0.9; v.position.y -= 0.02; c.torso.parent.add(v);
-      const ref = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.015, 6, 24), std(0xe8e8e8, { metalness: 0.9, roughness: 0.2, emissive: 0x555555 })); ref.rotation.x = Math.PI / 2; ref.scale.set(1.05, 0.85, 1); ref.position.set(0, c.torso.position.y - 0.08, 0); c.torso.parent.add(ref); }
-    if (c.head) { const casco = new THREE.Mesh(new THREE.SphereGeometry(0.27, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), std(0xf2c200, { roughness: 0.35 })); casco.position.y = 0.08; c.head.add(casco);
-      const ala = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.02, 20), std(0xf2c200, { roughness: 0.35 })); ala.position.set(0, 0.08, 0.04); c.head.add(ala); }
+    const vest = color === 0xff7a00 ? UNI.fluoN : UNI.fluo;
+    if (c.torso) {
+      const P = c.torso.parent, ty = c.torso.position.y;
+      const v = new THREE.Mesh(c.torso.geometry, vest); v.position.copy(c.torso.position); v.scale.copy(c.torso.scale).multiplyScalar(1.07); v.scale.y = c.torso.scale.y * 0.86; v.position.y -= 0.03; P.add(v);
+      for (const dy of [-0.13, 0.03]) { const b = new THREE.Mesh(G_BANDA, UNI.refl); b.rotation.x = Math.PI / 2; b.scale.set(1.04, 0.83, 1); b.position.set(0, ty + dy, 0); P.add(b); }
+      for (const sx of [-0.09, 0.09]) for (const sz of [1, -1]) { const t = new THREE.Mesh(G_TIRANTE, UNI.refl); t.position.set(sx, ty + 0.12, sz * 0.192); t.rotation.x = sz * -0.12; P.add(t); }
+    }
+    for (const pierna of [c.legL, c.legR]) if (pierna) for (const dy of [-0.3, -0.4]) { const b = new THREE.Mesh(G_PIERNA, UNI.refl); b.rotation.x = Math.PI / 2; b.position.set(0, dy, 0); pierna.add(b); }
+    if (c.head) { const k = new THREE.Mesh(G_CASCO, UNI.casco); k.position.y = 0.08; c.head.add(k); const a = new THREE.Mesh(G_ALA, UNI.casco); a.position.set(0, 0.08, 0.04); c.head.add(a); }
   }
-  function persona(look, chaleco) { let c = null; try { c = makeCharacter ? makeCharacter(look, '#ffb020') : null; } catch (e) { c = null; } if (c) { c.g.traverse(o => { if (o.isMesh) o.castShadow = true; }); hiVis(c, chaleco); } return c; }
+  const UNIFORME = { top: 'sweater', topC: '#1c2640', pants: '#1c2640', shoes: '#141414' };
+  function persona(look, chaleco) { let c = null; try { c = makeCharacter ? makeCharacter({ ...look, ...UNIFORME, glasses: false }, '#d8ff1f') : null; } catch (e) { c = null; } if (c) { c.g.traverse(o => { if (o.isMesh) o.castShadow = true; }); hiVis(c, chaleco); } return c; }
   const LOOKS = [
     { skin: '#e0b08a', hair: 'short', hairC: '#2a1a10', top: 'sweater', topC: '#33415c', pants: '#2b3242', shoes: '#1a1a1a' },
     { skin: '#b9845f', hair: 'curly', hairC: '#111111', top: 'shirt', topC: '#3d4a3a', pants: '#252a36', shoes: '#222222', beard: true },
@@ -230,7 +247,7 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
   ];
 
   function torito(x, z, th, look) {
-    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = th; A.add(g);
+    const g = new THREE.Group(); g.userData.vivo = true; g.position.set(x, 0, z); g.rotation.y = th; A.add(g);
     const chasis = std(0xf2b705, { metalness: 0.35, roughness: 0.38 }), negro = std(0x17181c, { roughness: 0.7 }), metal = std(0x3a3e48, { metalness: 0.8, roughness: 0.3 });
     box(1.05, 0.55, 1.5, chasis, 0, 0.5, -0.05, g);
     box(1.08, 0.62, 0.45, std(0x2a2c33, { metalness: 0.5 }), 0, 0.62, -0.72, g);      // contrapeso
@@ -254,7 +271,7 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
     const tablero = new THREE.Group(); tablero.position.z = 0.1; mastil.add(tablero);
     box(0.9, 0.5, 0.06, std(0x2a2c33, { metalness: 0.6 }), 0, 0.3, 0.02, tablero);
     for (const sx of [-0.28, 0.28]) { box(0.12, 0.6, 0.05, metal, sx, 0.3, 0.07, tablero); box(0.12, 0.05, 1.12, metal, sx, 0.025, 0.62, tablero); }
-    const conductor = persona(look, 0xff7a00);
+    const conductor = persona(look);
     if (conductor) { conductor.g.position.set(0, 0.92 - 0.56, -0.2); g.add(conductor.g); if (conductor.legL) conductor.legL.rotation.x = -1.45; if (conductor.legR) conductor.legR.rotation.x = -1.45;
       if (conductor.armL) conductor.armL.rotation.x = -1.0; if (conductor.armR) conductor.armR.rotation.x = -1.0; }
     const v = { tipo: 'torito', g, tablero, interior, faro, pto, conductor, x, z, th, y: 0, v: 0, carga: null, pasos: [], ocupado: false };
@@ -262,7 +279,7 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
     v.setY(0.08); vehiculos.push(v); return v;
   }
   function transpaleta(x, z, th, look) {
-    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = th; A.add(g);
+    const g = new THREE.Group(); g.userData.vivo = true; g.position.set(x, 0, z); g.rotation.y = th; A.add(g);
     const cuerpo = std(0xe8501a, { metalness: 0.3, roughness: 0.45 }), metal = std(0x3a3e48, { metalness: 0.8, roughness: 0.3 });
     box(0.72, 1.0, 0.5, cuerpo, 0, 0.55, -0.1, g); box(0.72, 0.14, 0.52, std(0x222222), 0, 0.07, -0.1, g);
     for (const sx of [-0.2, 0.2]) box(0.17, 0.08, 1.15, metal, sx, 0.08, 0.72, g);
@@ -272,7 +289,7 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
     box(0.74, 0.06, 0.5, std(0x2a2d33, { metalness: 0.6 }), 0, 0.13, -0.62, g);
     for (const sx of [-0.4, 0.4]) { box(0.05, 0.05, 0.55, metal, sx, 0.95, -0.6, g); box(0.05, 0.8, 0.05, metal, sx, 0.55, -0.35, g); }
     const luzA = cyl(0.05, 0.05, 0.08, std(0xff8a00, { emissive: 0xff8a00, emissiveIntensity: 2 }), 0.28, 1.1, -0.1, g, 10);
-    const op = persona(look, 0x9cff2a);
+    const op = persona(look);
     if (op) { op.g.position.set(0, 0.16, -0.66); g.add(op.g); if (op.armL) op.armL.rotation.x = -0.75; if (op.armR) op.armR.rotation.x = -0.75; }
     const v = { tipo: 'transpaleta', g, op: null, subido: op, faro: luzA, x, z, th, y: 0, v: 0, carga: null, pasos: [], fase: Math.random() * 6 };
     v.setY = y => { v.y = y; }; vehiculos.push(v); return v;
@@ -285,7 +302,7 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
   // operarios de muelle con escáner
   const muellistas = [];
   for (const [x, z, ry, l] of [[118.3, -0.6, -Math.PI / 2, LOOKS[5]], [118.3, 6.6, -Math.PI / 2 + 0.3, LOOKS[6]]]) {
-    const c = persona(l, 0xff7a00); if (!c) continue; c.g.position.set(x, 0, z); c.g.rotation.y = ry; A.add(c.g);
+    const c = persona(l); if (!c) continue; c.g.position.set(x, 0, z); c.g.rotation.y = ry; A.add(c.g);
     const esc = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.04), std(0x1a1a1a)); esc.position.set(0.1, -0.32, 0.12); if (c.armR) { c.armR.add(esc); c.armR.rotation.x = -0.7; }
     muellistas.push({ c, fase: Math.random() * 5 });
   }
@@ -346,20 +363,41 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
       { t: 'ir', x: 113.6, z: pilaZ - Math.sign(pilaZ) * 2.0 }, { t: 'mirar', th: pilaZ > 0 ? 0 : Math.PI }, { t: 'esperar', s: 0.8 }, { t: 'fn', f: () => soltar(v) }, { t: 'esperar', s: 2 + Math.random() * 3 });
   }
 
-  // ---------- Inventario (datos reales) ----------
+  // ---------- Inventario (datos reales): flujo estanterías → cola del muelle → camión ----------
+  // · LISTO (sin programar): en su estantería, la deja un torito.
+  // · PROGRAMADO: las 5 próximas salidas de cada muelle esperan en la cola delante del muelle, ordenadas por hora
+  //   (la primera, pegada a la puerta); las demás siguen en la estantería hasta que haya sitio.
+  // · A su hora, la primera de la cola entra rodando en el camión y espera la confirmación de Jager.
+  // · PUBLICADO (Jager confirma): el camión sale por la puerta del recinto y vuelve otro vacío.
   let primera = true; const sitioDe = new Map(); const reservaEspera = new Set();
   const trabajos = { T2: [], T3: [] };
+  const COLA_N = 5, COLA_PASO = 1.35;
+  const colaX = i => AX1 - 1.4 - i * COLA_PASO;
   function toritoPara(lane) { return lane < 0 ? T2 : T3; }
+  const toritoDest = d => toritoPara(ZONAS[d].z < 0 ? -12 : 7);
+  const horaDe = it => it.fecha ? new Date(`${it.fecha}T${it.hora || '12:00'}`).getTime() : Infinity;
+  let ultimoInv = [];
   function inventario(items) {
-    const vistos = new Set();
-    const listos = items.filter(i => i.estado === 'listo').slice(0, ESPERA_N);
-    const publicados = {}; for (const d of Object.keys(ZONAS)) publicados[d] = items.filter(i => i.estado === 'publicado' && i.dest === d).slice(0, 2);
-    const quiero = new Map();
-    for (const it of items) {
-      if (it.estado === 'programado' && it.hueco && huecoPos(it.hueco)) quiero.set(it.id, { tipo: 'hueco', h: it.hueco });
+    ultimoInv = items;
+    const vistos = new Set(), quiero = new Map(), ahora = Date.now();
+    for (const d of Object.keys(ZONAS)) {
+      const cam = camiones[d];
+      const prog = items.filter(i => i.estado === 'programado' && i.dest === d).sort((a, b) => horaDe(a) - horaDe(b));
+      let k = 0;
+      for (const it of prog) {
+        if (cam && cam.carga === it.id) { quiero.set(it.id, { tipo: 'camion', dest: d }); continue; }
+        if (k === 0 && cam && !cam.carga && cam.estado === 'atracado' && horaDe(it) <= ahora) { quiero.set(it.id, { tipo: 'camion', dest: d }); continue; }
+        if (k < COLA_N) quiero.set(it.id, { tipo: 'cola', dest: d, i: k++ });
+        else if (it.hueco && huecoPos(it.hueco)) quiero.set(it.id, { tipo: 'hueco', h: it.hueco });
+      }
+      // publicadas: si iban en el camión, el camión sale; si no, se cargan ahora y salen
+      for (const it of items.filter(i => i.estado === 'publicado' && i.dest === d)) {
+        if (!paletes.has(it.id) && !(cam && cam.carga === it.id)) continue;   // ya salió hace tiempo
+        quiero.set(it.id, { tipo: 'camion', dest: d, salir: true });
+      }
+      cam?.panel(prog.slice(0, 4));
     }
-    listos.forEach((it, i) => quiero.set(it.id, { tipo: 'espera', i }));
-    for (const d of Object.keys(ZONAS)) publicados[d].forEach((it, i) => quiero.set(it.id, { tipo: 'muelle', dest: d, i }));
+    for (const it of items) if (it.estado === 'listo' && it.hueco && huecoPos(it.hueco)) quiero.set(it.id, { tipo: 'hueco', h: it.hueco });
     for (const it of items) {
       const s = quiero.get(it.id); if (!s) continue; vistos.add(it.id);
       let e = paletes.get(it.id);
@@ -367,28 +405,124 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
       if (!e) { const pc = paletContenido(it); e = { ...pc, item: it, clave, sitio: null }; paletes.set(it.id, e); e.L.re = () => { const z = ZONAS[e.item.dest] || ZONAS.tiktok; const L = e.L; L.g.clearRect(0, 0, L.c.width, L.c.height); etiqueta(L.g, L.c.width, L.c.height, e.item, z); L.t.needsUpdate = true; }; }
       e.item = it; if (e.clave !== clave) { e.clave = clave; e.L.re(); }
       const antes = e.sitio; e.sitio = s;
-      if (primera || !antes || e.enCamino) { if (!e.enCamino) colocar(e.g, s); continue; }
-      if (antes.tipo === s.tipo && JSON.stringify(antes) === JSON.stringify(s)) continue;
-      // movimiento animado con torito
+      if (s.tipo === 'camion') { const cam = camiones[s.dest]; if (e.enCamino) continue;
+        if (cam.carga !== it.id) { if (cam.carga || cam.estado !== 'atracado') { e.sitio = antes || { tipo: 'cola', dest: s.dest, i: 0 }; if (!antes) colocar(e.g, e.sitio); continue; } cam.cargar(e, primera || !antes); }
+        if (s.salir) cam.salir(); continue; }
+      if (primera || !antes) { if (!e.enCamino) colocar(e.g, s); continue; }
+      if (e.enCamino || JSON.stringify(antes) === JSON.stringify(s)) continue;
+      // movimientos con torito: de la paletizadora o de la cola a la estantería, y de la estantería a la cola
       if (s.tipo === 'hueco') {
         const v = toritoPara(cara(s.h.split('-')[0]).carril); e.enCamino = true;
-        const origen = antes.tipo === 'espera' ? [ESPERA_X0 + antes.i * ESPERA_PASO, CINTA_Z] : SALIDA;
-        if (antes.tipo !== 'espera') { colocar(e.g, { tipo: 'espera', i: 0 }); e.g.position.set(SALIDA[0], 0, SALIDA[1]); enMontaje.visible = false; }
         if (!v.trabajo) v.pasos.length = 0; v.trabajo = true; v.pasos.push({ t: 'horq', y: 0.12 });
-        const deSalida = antes.tipo !== 'espera';
-        opSuelo(v, origen[0], origen[1], 1.2, true, () => { cogerCarga(v, e.g); if (deSalida) { enMontaje.visible = true; montadas = 0; capas.forEach(c => c.visible = false); } });
+        if (antes.tipo === 'cola') opCola(v, antes.dest, antes.i, true, () => cogerCarga(v, e.g));
+        else { const deSalida = antes.tipo !== 'espera'; const origen = deSalida ? SALIDA : [ESPERA_X0 + antes.i * ESPERA_PASO, CINTA_Z];
+          if (deSalida) { colocar(e.g, { tipo: 'espera', i: 0 }); e.g.position.set(SALIDA[0], 0, SALIDA[1]); enMontaje.visible = false; }
+          opSuelo(v, origen[0], origen[1], 1.2, true, () => { cogerCarga(v, e.g); if (deSalida) { enMontaje.visible = true; montadas = 0; capas.forEach(c => c.visible = false); } }); }
         opHueco(v, s.h, false, () => { soltar(v); e.enCamino = false; colocar(e.g, e.sitio); });
         v.pasos.push({ t: 'fn', f: () => { v.trabajo = false; } });
-      } else if (s.tipo === 'muelle' && antes.tipo === 'hueco') {
-        const v = toritoPara(cara(antes.h.split('-')[0]).carril); e.enCamino = true; if (!v.trabajo) v.pasos.length = 0; v.trabajo = true; v.pasos.push({ t: 'horq', y: 0.12 });
-        opHueco(v, antes.h, true, () => cogerCarga(v, e.g));
-        opMuelle(v, s.dest, () => { soltar(v); e.enCamino = false; colocar(e.g, e.sitio); const sf = semaforos[s.dest]; if (sf) sf.hasta = tiempo + 6; });
+      } else if (s.tipo === 'cola' && antes.tipo === 'cola' && antes.dest === s.dest) deslizar(e, s);
+      else if (s.tipo === 'cola') {
+        const v = toritoDest(s.dest); e.enCamino = true; if (!v.trabajo) v.pasos.length = 0; v.trabajo = true; v.pasos.push({ t: 'horq', y: 0.12 });
+        if (antes.tipo === 'hueco') opHueco(v, antes.h, true, () => cogerCarga(v, e.g));
+        else { const o = antes.tipo === 'espera' ? [ESPERA_X0 + antes.i * ESPERA_PASO, CINTA_Z] : SALIDA; opSuelo(v, o[0], o[1], 1.2, true, () => cogerCarga(v, e.g)); }
+        opCola(v, s.dest, s.i, false, () => { soltar(v); e.enCamino = false; colocar(e.g, e.sitio); });
         v.pasos.push({ t: 'fn', f: () => { v.trabajo = false; } });
       } else colocar(e.g, s);
     }
-    for (const [id, e] of paletes) if (!vistos.has(id) && !e.enCamino) { if (e.g.parent) e.g.parent.remove(e.g); paletes.delete(id); }
+    for (const [id, e] of paletes) if (!vistos.has(id) && !e.enCamino && !e.enCamion) { if (e.g.parent) e.g.parent.remove(e.g); paletes.delete(id); }
     if (items.length) primera = false;
   }
+  // el torito entra por el pasillo transversal y deja/coge en la cola de su muelle (de cara a la puerta)
+  function opCola(v, dest, i, coger, al) {
+    const zd = ZONAS[dest].z, x = colaX(i);
+    irA(v, CRUCE + 0.6, zd); v.pasos.push({ t: 'mirar', th: Math.PI / 2 }, { t: 'horq', y: coger ? 0.04 : 0.15 }, { t: 'avanzar', d: x - FORK - (CRUCE + 0.6) });
+    v.pasos.push({ t: 'horq', y: coger ? 0.15 : 0.02 }, { t: 'fn', f: al }, { t: 'avanzar', d: -(x - FORK - (CRUCE + 0.6)) }, { t: 'horq', y: 0.12 });
+  }
+  const tweens = [];
+  function deslizar(e, s) { const a = e.g.position.clone(); colocar(e.g, s); const b = e.g.position.clone(); e.g.position.copy(a); tweens.push({ g: e.g, a, b, t: 0, dur: 1.4 }); }
+
+  // ---------- Camiones: uno por muelle; salen por la puerta del recinto y vuelve otro vacío ----------
+  const camiones = {};
+  const TRL = 7.0, CABL = 2.2, CAM_L = TRL + 0.3 + CABL;           // remolque, cabina, largo total
+  const XPARK = AX1 + 0.55 + CAM_L / 2;                           // centro del camión atracado (trasera pegada al muelle)
+  const PUERTA_R = 56, CALLE_Z = 17.5, PASILLO_X = 133.2, AVENIDA_Z = 67.5;
+  function camion(dest) {
+    const Z = ZONAS[dest], zd = Z.z;
+    const g = new THREE.Group(); A.add(g);
+    const lado = lienzo(512, 160, (gg, W, H) => { gg.fillStyle = '#eef0f3'; gg.fillRect(0, 0, W, H); gg.fillStyle = Z.color; gg.fillRect(0, H - 30, W, 30);
+      gg.fillStyle = '#14171e'; gg.font = '900 76px "Chakra Petch", Arial'; gg.textAlign = 'center'; gg.textBaseline = 'middle'; gg.fillText('JAGER', W / 2, 62);
+      gg.font = '800 26px "Chakra Petch", Arial'; gg.fillText(`CONTENIDO · ${Z.nombre}`, W / 2, 112); });
+    const blanco = std(0xeef0f3, { roughness: 0.5 }), ladoM = std(0xffffff, { map: lado.t, roughness: 0.5 });
+    // remolque (frente del camión hacia +z local)
+    const rem = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.9, TRL), [ladoM, ladoM, blanco, blanco, blanco, blanco]); rem.position.set(0, 1.95, -CAM_L / 2 + TRL / 2); rem.castShadow = true; g.add(rem);
+    box(2.52, 0.14, TRL + 0.02, std(new THREE.Color(Z.color).getHex(), { emissive: new THREE.Color(Z.color).getHex(), emissiveIntensity: 0.25 }), 0, 0.55, rem.position.z, g);
+    // interior visible por la trasera (suelo y luz) y puertas traseras que se abren
+    box(2.3, 0.05, TRL - 0.2, std(0x6b5a45, { roughness: 0.9 }), 0, 0.53, rem.position.z, g, false);
+    const pts = []; for (const s of [-1, 1]) { const pg = new THREE.Group(); pg.position.set(s * 1.25, 1.95, -CAM_L / 2); g.add(pg); box(1.25, 2.85, 0.05, blanco, -s * 0.625, 0, -0.03, pg); pts.push({ pg, s }); }
+    const cab = new THREE.Group(); cab.position.z = CAM_L / 2 - CABL / 2; g.add(cab);
+    box(2.45, 2.5, CABL, std(new THREE.Color(Z.color).getHex(), { metalness: 0.45, roughness: 0.35 }), 0, 1.75, 0, cab);
+    box(2.3, 0.95, 0.05, std(0x111722, { metalness: 0.6, roughness: 0.1 }), 0, 2.35, CABL / 2 + 0.01, cab);
+    for (const sx of [-0.85, 0.85]) { const f = new THREE.Mesh(new THREE.CircleGeometry(0.16, 14), glowM(0xfff4d6, 2)); f.position.set(sx, 0.95, CABL / 2 + 0.02); cab.add(f); }
+    const pilotos = []; for (const sx of [-1.05, 1.05]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.14), glowM(0xff2a2a, 0.6)); f.position.set(sx, 0.75, -CAM_L / 2 - 0.02); f.rotation.y = Math.PI; g.add(f); pilotos.push(f); }
+    for (const z of [-CAM_L / 2 + 1.0, -CAM_L / 2 + 2.1, CAM_L / 2 - 0.9]) for (const sx of [-1.12, 1.12]) { const w = cyl(0.5, 0.5, 0.32, std(0x111111), sx, 0.5, z, g, 14); w.rotation.z = Math.PI / 2; }
+    const conductor = persona(LOOKS[(zd + 20) % LOOKS.length | 0] || LOOKS[0], 0xff7a00); if (conductor) { conductor.g.position.set(-0.55, 1.05, 0.2); cab.add(conductor.g); }
+    // panel de salidas colgado sobre la cola del muelle (mira hacia dentro del almacén)
+    const pan = lienzo(512, 300, () => {}); const panM = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.4), new THREE.MeshBasicMaterial({ map: pan.t, toneMapped: false }));
+    panM.position.set(AX1 - 4.2, 3.7, zd); panM.rotation.y = -Math.PI / 2; A.add(panM);
+    box(0.04, 0.6, 0.04, std(0x333333), AX1 - 4.2, 4.7, zd, A, false);
+    const c = { pts, dest, g, x: XPARK, z: zd, th: Math.PI / 2, estado: 'atracado', carga: null, cargaE: null, ruta: [], v: 0, puertas: 1, esperaT: 0, conductor, pilotos,
+      panel(prox) { const gg = pan.g, W = 512, H = 300; gg.fillStyle = '#0b0f1c'; gg.fillRect(0, 0, W, H); gg.fillStyle = Z.color; gg.fillRect(0, 0, W, 56);
+        gg.fillStyle = '#0b0f1c'; gg.font = '900 32px "Chakra Petch", Arial'; gg.textBaseline = 'middle'; gg.textAlign = 'left'; gg.fillText(`SALIDAS · MUELLE ${Z.muelle}`, 16, 30);
+        gg.font = '700 26px "Chakra Petch", Arial'; gg.textAlign = 'right'; gg.fillText(c.estado === 'atracado' ? (c.carga ? 'CARGADO' : 'EN MUELLE') : c.estado === 'llegando' ? 'LLEGANDO' : 'EN RUTA', W - 14, 30);
+        gg.textAlign = 'left';
+        if (!prox.length) { gg.fillStyle = '#7d89ad'; gg.font = '600 26px Figtree, sans-serif'; gg.fillText('Sin salidas programadas', 16, 110); }
+        prox.forEach((it, i) => { const y = 96 + i * 54; gg.fillStyle = i ? '#c9d3ee' : '#ffd84a'; gg.font = '800 30px "Chakra Petch", Arial'; const d = it.fecha ? new Date(it.fecha + 'T12:00') : null;
+          gg.fillText(`${d ? `${d.getDate()}/${d.getMonth() + 1}` : '—'} ${it.hora || ''}`, 16, y); gg.font = '600 24px Figtree, sans-serif'; gg.fillStyle = '#ffffff';
+          let t = String(it.titulo || ''); while (gg.measureText(t).width > 300 && t.length > 4) t = t.slice(0, -2); if (t !== String(it.titulo || '')) t += '…'; gg.fillText(t, 190, y); });
+        pan.t.needsUpdate = true; },
+      // palet de la cola (o de la estantería) que entra rodando en el remolque
+      cargar(e, ya) {
+        c.carga = e.item.id; c.cargaE = e; e.enCamion = true;
+        const dentro = () => { if (e.g.parent) e.g.parent.remove(e.g); e.g.position.set(0, 0.55, -CAM_L / 2 + 1.2); e.g.rotation.set(0, 0, 0); g.add(e.g); c.panel([]); inventario(ultimoInv); };
+        if (ya) { dentro(); return; }
+        const a = e.g.position.clone(), b = new THREE.Vector3(AX1 + 1.6, 0.55, zd); tweens.push({ g: e.g, a, b, t: 0, dur: 2.4, fin: dentro });
+      },
+      salir() { if (c.estado !== 'atracado' || c.saliendo) return; c.saliendo = true; c.esperaT = 2.2; }
+    };
+    camiones[dest] = c; c.g.userData.vivo = true; c.panel([]);
+    return c;
+  }
+  for (const d of Object.keys(ZONAS)) camion(d);
+  // rutas: del muelle a la calle interior, a la puerta corredera y fuera por la avenida (y la vuelta)
+  function rutaSalida(c) { const zd = c.z; return [[XPARK + 2.5, zd], [PASILLO_X - 1.0, zd + (zd < CALLE_Z ? 2.2 : -2.2)], [PASILLO_X, zd + (zd < CALLE_Z ? 5 : -5)], [PASILLO_X, CALLE_Z - 1.5], [PASILLO_X - 3, CALLE_Z], [PUERTA_R + 4, CALLE_Z], [PUERTA_R - 1.2, CALLE_Z + 3], [PUERTA_R - 1.2, AVENIDA_Z - 3], [PUERTA_R - 5, AVENIDA_Z], [PUERTA_R - 70, AVENIDA_Z]].map(([x, z]) => ({ x, z })); }
+  function rutaLlegada(c) { const zd = c.z, s = zd < CALLE_Z ? 1 : -1; return [[PUERTA_R + 60, AVENIDA_Z + 1.5], [PUERTA_R + 6, AVENIDA_Z + 1.5], [PUERTA_R + 1.2, AVENIDA_Z - 3], [PUERTA_R + 1.2, CALLE_Z + 2.5], [PUERTA_R + 5, CALLE_Z - 0.6], [PASILLO_X - 3, CALLE_Z - 0.6], [PASILLO_X, CALLE_Z - 3], [PASILLO_X, zd - s * 3.4], [PASILLO_X - 0.6, zd - s * 5.2]].map(([x, z]) => ({ x, z }))
+    .concat([{ x: XPARK + 4.2, z: zd - s * 0.6, rev: true }, { x: XPARK, z: zd, rev: true }]); }
+  function moverCamion(c, dt) {
+    const p = c.ruta[0]; if (!p) return true;
+    const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz);
+    const vmax = p.rev ? 1.6 : 6.5; c.v = Math.min(vmax, c.v + dt * 2.2);
+    if (d < 0.15) { c.ruta.shift(); if (!c.ruta.length) { c.x = p.x; c.z = p.z; c.v = 0; return true; } return false; }
+    const st = Math.min(d, c.v * dt); c.x += dx / d * st; c.z += dz / d * st;
+    let th = Math.atan2(dx, dz); if (p.rev) th += Math.PI; const dd = ang(th - c.th); c.th += Math.sign(dd) * Math.min(Math.abs(dd), dt * (p.rev ? 0.9 : 1.6));
+    return false;
+  }
+  function actualizarCamiones(dt) {
+    for (const c of Object.values(camiones)) {
+      if (c.estado === 'atracado') {
+        c.puertas += ((c.saliendo ? 0 : 1) - c.puertas) * Math.min(1, dt * 2.5);
+        if (c.saliendo) { c.esperaT -= dt; if (c.esperaT <= 0) { c.saliendo = false; c.estado = 'saliendo'; c.ruta = rutaSalida(c); c.v = 0; const sf = semaforos[c.dest]; if (sf) sf.hasta = tiempo + 8; c.panel([]); } }
+      } else if (c.estado === 'saliendo') {
+        if (moverCamion(c, dt)) { c.estado = 'fuera'; c.g.visible = false; c.fuera = 6 + Math.random() * 4;
+          if (c.cargaE) { const e = c.cargaE; if (e.g.parent) e.g.parent.remove(e.g); paletes.delete(e.item.id); } c.carga = null; c.cargaE = null; }
+      } else if (c.estado === 'fuera') { c.fuera -= dt; if (c.fuera <= 0) { c.estado = 'llegando'; c.ruta = rutaLlegada(c); const p0 = c.ruta.shift(); c.x = p0.x; c.z = p0.z; c.th = -Math.PI / 2; c.g.visible = true; c.v = 0; c.puertas = 0; } }
+      else if (c.estado === 'llegando') { if (moverCamion(c, dt)) { c.estado = 'atracado'; c.th = Math.PI / 2; c.x = XPARK; c.z = ZONAS[c.dest].z; inventario(ultimoInv); } }
+      c.g.position.set(c.x, 0, c.z); c.g.rotation.y = c.th;
+      for (const { pg, s } of c.pts) pg.rotation.y = s * c.puertas * 1.75;
+      const frena = c.estado !== 'atracado' && c.v < 1.2; for (const f of c.pilotos) f.material.emissiveIntensity = frena ? 3 : 0.6;
+    }
+    for (let i = tweens.length - 1; i >= 0; i--) { const w = tweens[i]; w.t += dt / w.dur; const k = Math.min(1, w.t), e = k * k * (3 - 2 * k); w.g.position.lerpVectors(w.a, w.b, e); if (k >= 1) { tweens.splice(i, 1); w.fin?.(); } }
+  }
+  const estadoCamiones = () => Object.values(camiones).map(c => ({ dest: c.dest, estado: c.estado, carga: c.carga, x: +c.x.toFixed(1), z: +c.z.toFixed(1) }));
 
   // ---------- Animación ----------
   let tiempo = 0;
@@ -416,7 +550,7 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
   }
   function update(dt) {
     fachA.update(dt);
-    tiempo += dt; dt = Math.min(dt, 0.05);
+    tiempo += dt; actualizarCamiones(Math.min(dt, 0.5)); dt = Math.min(dt, 0.05);
     for (const v of vehiculos) {
       const m = paso(v, dt);
       v.g.position.set(v.x, 0, v.z); v.g.rotation.y = v.th;
@@ -454,7 +588,7 @@ export function crearAlmacen({ G, K, makeCharacter, drop, sky }) {
   };
   const estadoDebug = () => ({ v: vehiculos.map(v => ({ t: v.tipo, x: +v.x.toFixed(1), z: +v.z.toFixed(1), y: +v.y.toFixed(2), pasos: v.pasos.length, carga: !!v.carga, trabajo: !!v.trabajo })), camino: [...paletes.values()].filter(e => e.enCamino).map(e => e.item.id), sitios: [...paletes.values()].map(e => e.item.id + ':' + JSON.stringify(e.sitio)) });
   const entregar = () => { llegadas = Math.min(3, llegadas + 1); };
-  return { update, inventario, pick, vistas, huecoLibre, huecosDe, estadoDebug, entregar };
+  return { update, inventario, pick, vistas, huecoLibre, huecosDe, estadoDebug, entregar, estadoCamiones, camiones, vehiculos: () => ({ T1, T2, T3, P1, P2 }), operarios: () => muellistas };
 }
 
 // ---------- Texturas y geometrías ----------

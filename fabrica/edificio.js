@@ -1,6 +1,7 @@
 // Mega Fábrica de contenido: el rascacielos de al lado, unido a la oficina por una pasarela de cristal.
 // Secciones: Reels · TikTok · Shorts (verticales) y Largo (un puesto por canal), sala de control,
 // granja de render, estación de miniaturas, línea de producción con una máquina por fase (linea.js) y almacén (almacen.js).
+import { optimizar } from './fusion.js';
 import * as THREE from 'three';
 import { crearAlmacen, huecoLibre, huecoTexto, ZONAS } from './almacen.js';
 import { crearFachada } from './fachada.js';
@@ -18,10 +19,19 @@ export const SECCIONES = [
   { id: 'largo',  nombre: 'LARGO',  sub: 'Canales',   color: '#f7b955', x0: 67, x1: 79 },
 ];
 
-const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: 0.1, ...o });
+// materiales y geometrías compartidos: misma receta → mismo objeto (menos memoria y la fusión puede unirlos)
+const MATS = new Map();
+const std = (c, o = {}) => {
+  const simple = Object.values(o).every(v => v == null || ['number', 'string', 'boolean'].includes(typeof v));
+  if (!simple || (c && typeof c === 'object')) return new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: 0.1, ...o });
+  const k = c + JSON.stringify(o); let m = MATS.get(k); if (!m) MATS.set(k, m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: 0.1, ...o })); return m;
+};
+const GEOS = new Map(); const r4 = v => Math.round(v * 1e4);
+const geoCaja = (w, h, d) => { const k = `b${r4(w)},${r4(h)},${r4(d)}`; let g = GEOS.get(k); if (!g) GEOS.set(k, g = new THREE.BoxGeometry(w, h, d)); return g; };
+const geoCil = (rt, rb, h, seg) => { const k = `c${r4(rt)},${r4(rb)},${r4(h)},${seg}`; let g = GEOS.get(k); if (!g) GEOS.set(k, g = new THREE.CylinderGeometry(rt, rb, h, seg)); return g; };
 const glowM = (c, k = 1.6) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: k, roughness: 0.4 });
-function box(w, h, d, mat, x, y, z, p, sombra = true) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = sombra; m.receiveShadow = true; p.add(m); return m; }
-function cyl(rt, rb, h, mat, x, y, z, p, seg = 20) { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat); m.position.set(x, y, z); m.castShadow = true; p.add(m); return m; }
+function box(w, h, d, mat, x, y, z, p, sombra = true) { const m = new THREE.Mesh(geoCaja(w, h, d), mat); m.position.set(x, y, z); m.castShadow = sombra; m.receiveShadow = true; p.add(m); return m; }
+function cyl(rt, rb, h, mat, x, y, z, p, seg = 20) { const m = new THREE.Mesh(geoCil(rt, rb, h, seg), mat); m.position.set(x, y, z); m.castShadow = true; p.add(m); return m; }
 function lienzo(w, h, dibujar) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
@@ -80,6 +90,7 @@ export const PLANTILLA = [
 ];
 
 export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
+  { const mk = makeCharacter; if (mk) makeCharacter = (...a) => { const c = mk(...a); if (c?.g) c.g.userData.vivo = true; return c; }; }  // las personas nunca se fusionan
   const G = new THREE.Group(); G.name = 'fabrica'; scene.add(G);
   // En tierra firme la planta queda justo debajo de la oficina (que está en y = 0) y el almacén pegado al lado
   const SUELO = drop < 20, OFF = SUELO ? new THREE.Vector3(-56, -drop, 0) : new THREE.Vector3(0, 0, 0);
@@ -214,18 +225,18 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
     tiktok:  { pos: new THREE.Vector3(50.5, 4.9, 5.5), target: new THREE.Vector3(50.5, 2.3, -12) },
     shorts:  { pos: new THREE.Vector3(61.5, 4.9, 5.5), target: new THREE.Vector3(61.5, 2.3, -12) },
     largo:   { pos: new THREE.Vector3(73, 5.0, 6.5), target: new THREE.Vector3(73, 2.3, -12) },
-    control: { pos: new THREE.Vector3(58, 4.4, 1.5), target: new THREE.Vector3(58, 2.4, 15) },
+    control: { pos: new THREE.Vector3(58, 4.9, -2.2), target: new THREE.Vector3(58, 3.0, 15) },
     mini:    { pos: new THREE.Vector3(44.5, 3.0, 11.5), target: new THREE.Vector3(37.5, 1.6, 9.0) },
     ...alm.vistas, ...lin.vistas,
   };
   if (SUELO) {
     vistas.fachada = { pos: new THREE.Vector3(66, 4.2, 74), target: new THREE.Vector3(70, 5.5, 18) };
     vistas.recinto = { pos: new THREE.Vector3(22, 19, 96), target: new THREE.Vector3(72, 3, 12) };
-    vistas.entrada = { pos: new THREE.Vector3(64, 2.4, 34), target: new THREE.Vector3(56, 3.0, 16) };
-    vistas.pasarela = { pos: new THREE.Vector3(75.4, 4.0, -6.8), target: new THREE.Vector3(80.6, 1.0, 3.6) };
+    vistas.entrada = { pos: new THREE.Vector3(57.5, 2.3, 37), target: new THREE.Vector3(54, 3.2, 16) };
+    vistas.pasarela = { pos: new THREE.Vector3(73.2, 2.7, 2.7), target: new THREE.Vector3(87, 1.2, 2.7) };
     for (const v of Object.values(vistas)) { v.pos.add(OFF); v.target.add(OFF); }
   }
-  const oficina = window.OFI?.oficina || []; let oficinaOculta = false;
+  let oficinaOculta = false, ocultos = [], revisaT = 0;
   const estado = { parrilla: null, kpi: {} };
   let t = 0;
   function update(dt) {
@@ -233,10 +244,16 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
     const cam = camW ? camW.clone().sub(OFF) : null;
     // desde fuera y a pie de calle se ve la fachada; desde arriba, la planta por dentro
     const dentroHuella = !!cam && cam.x > X0 - 1 && cam.x < 121 && cam.z > Z0 - 1 && cam.z < Z1 + 1;
-    const fuera = !!cam && !dentroHuella && cam.y < (SUELO ? 34 : 11) && (SUELO || (cam.z > Z1 + 1.5 && cam.x > X0 - 12 && cam.x < 140));
+    // mirando en picado algo de dentro de la nave (vistas aéreas del almacén o la línea) → se quita el techo y se ve el interior
+    const tgL = tg ? tg.clone().sub(OFF) : null;
+    const picado = !!cam && !!tgL && tgL.x > X0 - 1 && tgL.x < 121 && tgL.z > Z0 - 1 && tgL.z < Z1 + 1 && (cam.y - tgL.y) / Math.max(0.1, Math.hypot(cam.x - tgL.x, cam.z - tgL.z)) > 0.36;
+    const fuera = !!cam && !dentroHuella && !picado && cam.y < (SUELO ? 34 : 11) && (SUELO || (cam.z > Z1 + 1.5 && cam.x > X0 - 12 && cam.x < 140));
     // cuando la cámara mira la planta (debajo de la oficina) se ocultan las plantas de la oficina para ver la nave
     if (SUELO && tg) { const ocultar = document.body.dataset.nivel !== 'edificio' && tg.y < -1.2 && !fuera;
-      if (ocultar !== oficinaOculta) { oficinaOculta = ocultar; for (const o of oficina) { if (ocultar) { o.userData._vis = o.visible; o.visible = false; } else o.visible = o.userData._vis ?? true; } } }
+      if (ocultar !== oficinaOculta) { oficinaOculta = ocultar; if (window.OFI) window.OFI.oficinaOculta = ocultar; document.body.dataset.fabVista = ocultar ? '1' : '';   // la gente de la oficina (y sus nombres) tampoco se ve
+        if (ocultar) { ocultos = (window.OFI?.oficina || []).filter(o => o.visible); for (const o of ocultos) o.visible = false; }
+        else { for (const o of ocultos) o.visible = true; ocultos = []; } }
+      else if (ocultar && (revisaT += dt) > 1) { revisaT = 0; for (const o of window.OFI?.oficina || []) if (o.visible) { o.visible = false; ocultos.push(o); } } }
     ext?.update(dt); pasa?.update(dt, lin.cajasCerca ? lin.cajasCerca() : []);
     techo.visible = document.body.dataset.nivel === 'edificio' || (SUELO && fuera); frente.visible = techo.visible || fuera; fachF.update(dt);
     alm.update(dt); lin.update(dt);
@@ -258,6 +275,8 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
       if (c.body) c.body.position.y = Math.sin(k * 0.8) * 0.01;
     }
   }
+  // unir piezas fijas (miles de mallas → cientos): carga y fotogramas más ligeros
+  try { const r = optimizar(G, update); console.info('[fábrica] optimizada', r); } catch (e) { console.warn('[fábrica] sin optimizar', e); }
   return {
     group: G, vistas, update, secciones: SECCIONES, plantilla: PLANTILLA,
     // Pinta una imagen (canvas/ImageBitmap/HTMLImageElement/HTMLVideoElement) o un estado en la pantalla grande de una sección
