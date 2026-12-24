@@ -237,6 +237,18 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
     for (const v of Object.values(vistas)) { v.pos.add(OFF); v.target.add(OFF); }
   }
   let oficinaOculta = false, ocultos = [], revisaT = 0;
+  // piezas del interior de la nave de producción (caja X0..X1 × Z0..Z1 bajo el techo): se clasifican una vez
+  let interior = null, interiorTapado = false;
+  function clasificarInterior() {
+    const caja = new THREE.Box3(), out = [], inv = new THREE.Matrix4().copy(G.matrixWorld).invert();
+    const dentro = b => b.min.x > X0 - 0.3 && b.max.x < X1 + 0.3 && b.min.z > Z0 - 0.3 && b.max.z < Z1 - 0.35 && b.max.y < ALTO + 0.1;
+    const nunca = new Set([techo, frente, suelo, pas]);
+    const recorre = (g, prof) => { for (const c of g.children) {
+      if (nunca.has(c) || c.isLight || c.userData.vivo || !c.visible) continue;
+      caja.setFromObject(c); if (caja.isEmpty()) continue; caja.applyMatrix4(inv);
+      if (dentro(caja)) out.push(c); else if (prof < 3 && c.children.length) recorre(c, prof + 1); } };
+    recorre(G, 0); console.log('[rendimiento] interior de la nave: ' + out.length + ' grupos se ocultan con el techo puesto'); return out;
+  }
   const estado = { parrilla: null, kpi: {} };
   let t = 0;
   function update(dt) {
@@ -255,7 +267,12 @@ export function crearFabrica({ scene, makeCharacter, sky = null, drop = 150 }) {
         else { for (const o of ocultos) o.visible = true; ocultos = []; } }
       else if (ocultar && (revisaT += dt) > 1) { revisaT = 0; for (const o of window.OFI?.oficina || []) if (o.visible) { o.visible = false; ocultos.push(o); } } }
     ext?.update(dt); pasa?.update(dt, lin.cajasCerca ? lin.cajasCerca() : []);
-    techo.visible = document.body.dataset.nivel === 'edificio' || (SUELO && fuera); frente.visible = techo.visible || fuera; fachF.update(dt);
+    // mirando la oficina (plantas 1, 2, terraza) la oficina se apoya sobre la cubierta de la nave: techo puesto
+    const mirandoOficina = SUELO && !!tg && tg.y > -1.2 && !oficinaOculta;
+    techo.visible = document.body.dataset.nivel === 'edificio' || (SUELO && fuera) || mirandoOficina; frente.visible = document.body.dataset.nivel === 'edificio' || (SUELO && fuera) || fuera; fachF.update(dt);
+    // con el techo puesto (vista de fuera) el interior de la nave no se ve: no se dibuja (mitad de las llamadas de dibujo)
+    if (SUELO && t > 3) { if (!interior) interior = clasificarInterior(); const tapar = techo.visible && (!dentroHuella || (cam && cam.y > ALTO + 0.4));
+      if (tapar !== interiorTapado) { interiorTapado = tapar; for (const o of interior) o.visible = !tapar; } }
     alm.update(dt); lin.update(dt);
     grua.position.x = 57 + Math.sin(t * 0.045) * 16; carro.position.z = 3 + Math.sin(t * 0.07) * 8; const hy = gruaY - 1.05 - (Math.sin(t * 0.11) * 0.5 + 0.5) * 0.4;
     gancho.position.y = hy; cable.scale.y = gruaY - 0.5 - hy; cable.position.y = (gruaY - 0.5 + hy) / 2;
