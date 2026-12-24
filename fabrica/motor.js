@@ -9,13 +9,24 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ESCENAS, IDS_ESCENA, construirEscena } from './escenas.js';
-import { liberar, eback, eo, cl, FUENTE, rrect } from './kit3d.js';
+import { liberar, eback, eo, eio, cl, lerp, FUENTE, rrect } from './kit3d.js';
 import { ESTILOS_MUSICA, estiloMusica, prepararMusica, eventosSonido, analizarVoz, crearMezclador, TRANSICIONES } from './audio.js';
 import { FONDOS, OBJETOS } from './decorados.js';
+import { medirSonoridad } from './calidad.js';
 export { ESCENAS, ESTILOS_MUSICA, TRANSICIONES, FONDOS, OBJETOS };
 
 const PALETA_DEF = ['#FFD83A', '#3D6FD8', '#FF4D6D', '#1B1F3B', '#F5F1E8'];
 const AMARILLO = '#FFD83A';
+// D-ESTUDIO-047: técnicas de cámara 3D (cada pieza estrena una distinta a las de las piezas recientes)
+export const TECNICAS_3D = {
+  dolly_zoom: 'efecto vértigo (dolly zoom): la cámara se aleja mientras el objetivo cierra y el fondo se estira',
+  orbita: 'órbita 3D: la cámara rodea al protagonista',
+  tiempo_bala: 'tiempo bala: la acción se ralentiza mientras la cámara gira',
+  grua: 'plano grúa: la cámara sube desde el suelo hasta arriba',
+  cenital: 'giro a plano cenital: la cámara acaba mirando desde arriba',
+  tonel: 'giro en tonel: la cámara rueda sobre su eje',
+};
+export const IDS_TECNICA = Object.keys(TECNICAS_3D);
 
 // ---------------- guía para Claude ----------------
 export const GUIA_PLAN = (() => {
@@ -30,6 +41,7 @@ ESQUEMA:
   "paleta": ["#hex principal (títulos/acentos)", "#hex secundario", "#hex acento", "#hex fondo oscuro", "#hex fondo claro"],
   "loop": true | false,                           // true en verticales: el final enlaza con el principio
   "cta": "+ SÍGUEME",                             // píldora de llamada a la acción cerca del final (opcional)
+  "novedad_3d": ${IDS_TECNICA.map(t => '"' + t + '"').join(' | ')},   // técnica de cámara 3D que estrena esta pieza
   "planos": [
     {
       "escena": "id de escena (lista abajo)",
@@ -38,6 +50,7 @@ ESQUEMA:
       "sub": "línea pequeña bajo el rótulo",                        // opcional
       "dur": 2.5,                                                    // segundos (1.5–4)
       "efecto": "impacto" | "riser" | null,                          // impacto = golpe + temblor; riser = subida de tensión antes del plano
+      "camara": "id de novedad_3d" | null,                           // marca 1–2 planos clave donde se luce la técnica nueva
       "params": { ...parámetros de la escena... }
     }
   ]
@@ -59,12 +72,17 @@ REGLAS DE RETENCIÓN (obligatorias):
 8. Escena "clip": úsala solo si el creador ha subido clips propios (se te indicará cuántos; params.indice empieza en 0).
 9. Vertical corto: 8–20 planos (20–60 s). Horizontal largo: tantos planos como haga falta (puede durar 8–15 min), "loop": false.
 10. Personajes: varía expresión y acción según la emoción de la frase. Colores de ropa en #hex.
-11. Nada de contenido gráfico violento ni marcas registradas; todo es dibujo animado.`;
+11. Nada de contenido gráfico violento ni marcas registradas; todo es dibujo animado.
+12. NORMA D-ESTUDIO-047: NUNCA dos planos seguidos con la misma escena (salvo el último del bucle, que copia el primero). Acción sincronizada con la frase: lo que se dice es lo que se ve en ese plano. Verticales: planos de 2 a 4 s (el motor reencuadra solo cada ~2,8 s si uno dura más).
+13. "novedad_3d": elige la técnica de cámara (${IDS_TECNICA.join(', ')}) y ponla en "camara" de 1–2 planos de máximo impacto (no en el primero ni en el último).
+14. Clips del creador ("clip"): solo como recurso; van dentro de un plató 3D y la cara sale irreconocible.
+
+TÉCNICAS 3D: ${Object.entries(TECNICAS_3D).map(([k, v]) => `${k} = ${v}`).join('; ')}.`;
 })();
 
 // ---------------- normalización del plan ----------------
 const HEX = /^#?[0-9a-f]{6}$/i;
-export function normalizarPlan(plan) {
+export function normalizarPlan(plan, { usadas = [] } = {}) {
   if (typeof plan === 'string') {
     let s = plan.trim().replace(/^```(?:json)?/i, '').replace(/```\s*$/, '').trim();
     const a = s.indexOf('{'), b = s.lastIndexOf('}'); if (a >= 0 && b > a) s = s.slice(a, b + 1);
@@ -93,11 +111,19 @@ export function normalizarPlan(plan) {
     let dur = Number(p.dur ?? p.duracion); if (!isFinite(dur) || dur <= 0) dur = palabras ? palabras / 2.6 + .25 : 2.2;
     dur = Math.min(8, Math.max(1.2, dur));
     const efecto = /impac/i.test(p.efecto || '') ? 'impacto' : /riser|subida/i.test(p.efecto || '') ? 'riser' : null;
-    return { escena, texto_voz, rotulo, sub: String(p.sub || '').slice(0, 60), dur, efecto, params };
+    const camara = IDS_TECNICA.includes(p.camara) ? p.camara : null;
+    return { escena, texto_voz, rotulo, sub: String(p.sub || '').slice(0, 60), dur, efecto, camara, params };
   });
   if (!P.length) P = [{ escena: 'texto', texto_voz: '', rotulo: '', sub: '', dur: 2.5, efecto: null, params: { texto: out.titulo } }];
   if (out.loop && P.length > 1) { const f = P[0], l = P[P.length - 1]; if (l.escena !== f.escena || JSON.stringify(l.params) !== JSON.stringify(f.params)) { l.escena = f.escena; l.params = JSON.parse(JSON.stringify(f.params)); } }
   out.planos = P;
+  // novedad 3D: la pedida si no se ha usado en las piezas recientes; si no, la menos usada
+  const us = usadas.filter(Boolean);
+  if (!IDS_TECNICA.includes(plan.novedad_3d) || us.slice(0, 5).includes(plan.novedad_3d)) {
+    const cuenta = t => us.filter(x => x === t).length; const orden = [...IDS_TECNICA].sort((a, b) => cuenta(a) - cuenta(b) || ((out.titulo.length + IDS_TECNICA.indexOf(a)) % 7) - ((out.titulo.length + IDS_TECNICA.indexOf(b)) % 7));
+    out.novedad_3d = orden.find(t => !us.slice(0, 5).includes(t)) || orden[0];
+  } else out.novedad_3d = plan.novedad_3d;
+  for (const p of P) if (p.camara && p.camara !== out.novedad_3d) p.camara = out.novedad_3d;
   return out;
 }
 
@@ -139,9 +165,9 @@ function subtitulos(plan, T) {
 
 // ---------------- shader de montaje (transiciones, zoom, glitch, etalonado, viñeta) ----------------
 const PostShader = {
-  uniforms: { tDiffuse: { value: null }, zoom: { value: 1 }, zblur: { value: 0 }, pan: { value: 0 }, pblur: { value: 0 }, flash: { value: 0 }, glitch: { value: 0 }, time: { value: 0 }, vig: { value: .32 }, aspect: { value: 1 }, shake: { value: new THREE.Vector2() }, sat: { value: 1.08 } },
+  uniforms: { tDiffuse: { value: null }, grade: { value: .85 }, grano: { value: .045 }, zoom: { value: 1 }, zblur: { value: 0 }, pan: { value: 0 }, pblur: { value: 0 }, flash: { value: 0 }, glitch: { value: 0 }, time: { value: 0 }, vig: { value: .32 }, aspect: { value: 1 }, shake: { value: new THREE.Vector2() }, sat: { value: 1.08 } },
   vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `uniform sampler2D tDiffuse;uniform float zoom,zblur,pan,pblur,flash,glitch,time,vig,aspect,sat;uniform vec2 shake;varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse;uniform float grade,grano,zoom,zblur,pan,pblur,flash,glitch,time,vig,aspect,sat;uniform vec2 shake;varying vec2 vUv;
   float h(float n){return fract(sin(n)*43758.5453);}
   vec3 S(vec2 uv){uv.x=fract(uv.x);uv.y=clamp(uv.y,0.001,.999);return texture2D(tDiffuse,uv).rgb;}
   void main(){vec2 c=vec2(.5);vec2 uv=(vUv-c)/zoom+c+shake;uv.x+=pan;
@@ -151,6 +177,11 @@ const PostShader = {
     col/=tot;
     if(glitch>0.){float d=.014*glitch;col.r=mix(col.r,S(uv+vec2(d,0.)).r,.85);col.b=mix(col.b,S(uv-vec2(d,0.)).b,.85);}
     float l=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(l),col,sat);col=(col-.5)*1.04+.5;
+    // LUT cinematográfica: sombras frías, altas cálidas, curva S suave y negro levantado
+    {vec3 gc=clamp(col,0.,1.);float L=dot(gc,vec3(.2126,.7152,.0722));gc+=mix(vec3(-.018,.012,.04),vec3(.04,.016,-.028),smoothstep(.12,.88,L));
+     gc=mix(gc,gc*gc*(3.-2.*gc),.22);gc=gc*.965+.022;col=mix(col,gc,grade);}
+    // grano de película animado
+    {float n=h(vUv.x*1731.+vUv.y*977.3+floor(time*30.)*13.7)-.5;float L=dot(col,vec3(.2126,.7152,.0722));col+=n*grano*(1.-L*.55);}
     vec2 p=vUv-c;p.x*=aspect;col*=1.-vig*smoothstep(.38,1.,length(p)*1.3);
     col=mix(col,vec3(1.),flash);gl_FragColor=vec4(clamp(col,0.,1.),1.);}`
 };
@@ -171,6 +202,13 @@ export function crearMotor(plan, canvas, { ancho, alto, T, clips = [], escalaSom
   comp.addPass(new OutputPass());
   const post = new ShaderPass(PostShader); post.uniforms.aspect.value = W / H; comp.addPass(post);
   const out = canvas || document.createElement('canvas'); out.width = W; out.height = H; const g = out.getContext('2d');
+  // acumulador para el desenfoque de movimiento (mezcla con el fotograma anterior del mismo plano)
+  const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d'); let ultK = -1, ultT = -1;
+  // D-047: qué planos lucen la técnica nueva (los marcados o, si no hay, 1–2 elegidos)
+  const tecnicaDe = (() => { const tq = plan.novedad_3d, n = plan.planos.length, r = new Array(n).fill(null); if (!tq) return r;
+    const marcados = plan.planos.map((p, i) => p.camara ? i : -1).filter(i => i > 0 && i < n - 1);
+    const elegidos = marcados.length ? marcados : plan.planos.map((p, i) => ({ i, v: (p.efecto === 'impacto' ? 3 : 0) + Math.min(2, p.dur) - Math.abs(i / n - .45) * 2 })).filter(o => o.i > 0 && o.i < n - 1).sort((a, b) => b.v - a.v).slice(0, n > 10 ? 2 : 1).map(o => o.i);
+    for (const i of elegidos) r[i] = tq; return r; })();
   const vert = H > W; const P = plan.planos; const ult = P.length - 1;
   const subs = subtitulos(plan, T); const beat = 60 / estiloMusica(plan.estilo_musica).bpm;
   const cache = new Map();
@@ -193,12 +231,43 @@ export function crearMotor(plan, canvas, { ancho, alto, T, clips = [], escalaSom
   }
   function indice(t) { let a = 0, b = ult; if (t <= 0) return 0; if (t >= T.planos[ult].ini) return ult; while (a < b) { const m = (a + b + 1) >> 1; if (T.planos[m].ini <= t) a = m; else b = m - 1; } return a; }
   const TR = .13;
+  // ---- cámara D-047: reencuadre cada ~2,8 s en planos largos y técnicas 3D (sobre la cámara real de la escena) ----
+  const _d = new THREE.Vector3(), _o = new THREE.Vector3(), _p = new THREE.Vector3(), _ax = new THREE.Vector3(0, 1, 0), guard = { pos: new THREE.Vector3(), q: new THREE.Quaternion(), fov: 0, up: new THREE.Vector3() };
+  const PRESETS = [[0, 1, 0], [.42, .66, .12], [-.36, 1.16, -.06], [.26, .8, .22], [-.22, 1.04, .04]];
+  function camaraD047(C, k, lt, d, tecnica) {
+    if (!C.isPerspectiveCamera) return false;
+    const enBucle = plan.loop && (k === 0 || k === ult);
+    const sub = !tecnica && !enBucle && d > 4 ? Math.max(2, Math.round(d / 2.8)) : 1;
+    if (!tecnica && sub < 2) return false;
+    guard.pos.copy(C.position); guard.q.copy(C.quaternion); guard.fov = C.fov; guard.up.copy(C.up);
+    C.getWorldDirection(_d); const sDist = Math.min(60, Math.max(2, -C.position.dot(_d))); const piv = _p.copy(C.position).addScaledVector(_d, sDist);
+    _o.copy(C.position).sub(piv); const R0 = _o.length();
+    let yaw = 0, esc = 1, alto = 0, roll = 0, fov = C.fov; const u = cl(lt / Math.max(.3, d));
+    if (sub > 1) { const j = Math.min(sub - 1, Math.floor(lt / (d / sub))), uj = (lt - j * d / sub) / (d / sub); const pr = PRESETS[j % PRESETS.length]; yaw = pr[0]; esc = pr[1] * (1 - .05 * uj); alto = pr[2]; }
+    if (tecnica === 'orbita') yaw = lerp(-.55, .75, eio(u));
+    else if (tecnica === 'tiempo_bala') yaw = lerp(-.7, .7, eio(u));
+    else if (tecnica === 'dolly_zoom') { esc = lerp(.8, 1.7, eio(u)); fov = 2 * Math.atan(Math.tan(C.fov * Math.PI / 360) * .8 / esc) * 180 / Math.PI; }
+    else if (tecnica === 'grua') { alto = lerp(-.32, .85, eio(u)); esc = lerp(.85, 1.15, u); }
+    else if (tecnica === 'cenital') { alto = lerp(0, 2.6, eio(u)); esc = lerp(1, .9, u); yaw = lerp(0, .5, u); }
+    else if (tecnica === 'tonel') { roll = Math.PI * 2 * eio(u); esc = lerp(1.05, .82, u); }
+    _o.applyAxisAngle(_ax, yaw); _o.multiplyScalar(esc); _o.y += alto * R0;
+    C.position.copy(piv).add(_o); C.up.set(0, 1, 0);
+    if (tecnica === 'cenital' && alto > 2) { C.up.set(0, 0, -1); }
+    C.lookAt(piv); if (roll) C.rotateZ(roll);
+    if (fov !== C.fov) { C.fov = fov; C.updateProjectionMatrix(); }
+    return true;
+  }
+  function restaurarCamara(C) { C.position.copy(guard.pos); C.quaternion.copy(guard.q); C.up.copy(guard.up); if (C.fov !== guard.fov) { C.fov = guard.fov; C.updateProjectionMatrix(); } }
   function render3D(t, { vivo = false, desplazar = 0, sinPost = false } = {}) {
     t = Math.max(0, Math.min(T.dur - 1e-4, t));
     const k = indice(t), pk = T.planos[k], lt0 = t - pk.ini, d = pk.dur, resto = pk.fin - t;
     const inst = escena(k); const f = fuenteDe(k);
-    const lt = f !== k ? lt0 - d : lt0;
+    let lt = f !== k ? lt0 - d : lt0;
+    const tecnica = tecnicaDe[k];
+    // tiempo bala: la acción va al 30 % en el centro del plano
+    if (tecnica === 'tiempo_bala') { const a = d * .25, b = d * .75; lt = lt <= a ? lt : lt >= b ? a + (b - a) * .3 + (lt - b) * (d - a - (b - a) * .3) / Math.max(.01, d - b) : a + (lt - a) * .3; }
     inst.update(lt, { dur: T.planos[f].dur, u: lt / T.planos[f].dur, tg: t, vivo });
+    const movida = camaraD047(inst.C, k, lt0, d, tecnica);
     if (desplazar) { if (inst.C.isPerspectiveCamera || inst.C.isOrthographicCamera) inst.C.setViewOffset(W, H, -W * desplazar, 0, W, H); }
     rp.scene = inst.S; rp.camera = inst.C;
     // montaje
@@ -221,7 +290,11 @@ export function crearMotor(plan, canvas, { ancho, alto, T, clips = [], escalaSom
     U.zoom.value = s;
     comp.render();
     if (desplazar) inst.C.clearViewOffset();
-    g.drawImage(glc, 0, 0, W, H);
+    if (movida) restaurarCamara(inst.C);
+    // desenfoque de movimiento: en reproducción continua se mezcla con el fotograma anterior del mismo plano
+    const seguido = vivo && k === ultK && t > ultT && t - ultT < .1;
+    ag.globalAlpha = seguido ? .74 : 1; ag.drawImage(glc, 0, 0, W, H); ag.globalAlpha = 1; ultK = k; ultT = t;
+    g.drawImage(acc, 0, 0, W, H);
     if (vivo && k + 1 <= ult && lt0 > Math.min(.5, d * .3)) escena(k + 1);
     if (vivo) podar(k);
     return { k, lt: lt0, t };
@@ -323,9 +396,26 @@ export async function renderVideo(planIn, opts = {}) {
     const mus = musica ? prepararMusica(plan.estilo_musica, T.dur, { loop: plan.loop, seed: plan.titulo.length + plan.planos.length }) : null;
     const eventos = eventosSonido(plan, T); const vozInfo = analizarVoz(voz);
     abortar();
+    // D-047: se mide la mezcla antes de grabar y se ajusta a −14 LUFS (pico limitado a −1,5 dB)
+    let ganancia = 1;
+    try {
+      onProgress(0, 'Midiendo el volumen de la mezcla…');
+      const dm = Math.min(T.dur, 120);
+      // dos pasadas: la segunda corrige lo que el limitador se come al subir la ganancia
+      for (let it = 0; it < 2; it++) {
+        const off = new OfflineAudioContext(2, Math.ceil(dm * 44100), 44100);
+        const mOff = crearMezclador(off, { voz, vozInfo, musica: mus, eventos, dur: dm, salida: off.destination, ganancia });
+        mOff.iniciar(0, 0); mOff.bombear(dm);
+        const so = await medirSonoridad(await off.startRendering());
+        if (!isFinite(so.lufs)) break;
+        const err = -14 - so.lufs; ganancia = Math.min(5, Math.max(.2, ganancia * Math.pow(10, err / 20)));
+        if (Math.abs(err) < .3) break;
+      }
+    } catch (e) { console.warn('[fábrica] medida previa de volumen', e); }
+    abortar();
     actx = new AudioContext({ latencyHint: 'playback' }); await actx.resume();
     const dest = actx.createMediaStreamDestination();
-    mix = crearMezclador(actx, { voz, vozInfo, musica: mus, eventos, dur: T.dur, salida: dest, altavoz: escuchar });
+    mix = crearMezclador(actx, { voz, vozInfo, musica: mus, eventos, dur: T.dur, salida: dest, altavoz: escuchar, ganancia });
     const mime = mimeSoportado(); if (!mime) throw new Error('Este navegador no puede grabar vídeo (MediaRecorder no disponible).');
     const vtrack = motor.canvas.captureStream(fps).getVideoTracks()[0];
     const stream = new MediaStream([vtrack, ...dest.stream.getAudioTracks()]);

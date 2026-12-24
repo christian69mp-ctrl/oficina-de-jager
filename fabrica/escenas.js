@@ -18,7 +18,7 @@ export const ESCENAS = [
   { id: 'texto', desc: 'Título cinético 3D palabra a palabra sobre fondo dinámico. Para frases clave, preguntas, giros.', params: { texto: 'frase de 1–6 palabras', color: '#hex opcional' } },
   { id: 'explosion', desc: 'Destello, bola de fuego, onda expansiva, humo y temblor. Para golpes y momentos «boom».', params: { color: '#hex de la bola de fuego', fondo: FONDOS.join('|') + ' (por defecto desierto)' } },
   { id: 'pantalla', desc: 'Móvil o portátil mostrando una interfaz animada. Ideal para IA/Claude, apps, mensajes, redes.', params: { app: 'chat|codigo|notificacion|redes|busqueda', texto: 'contenido; separa mensajes/notificaciones con |', dispositivo: 'movil|portatil', titulo: 'nombre de la app/contacto (opcional)', likes: 'número final de «me gusta» (redes)' } },
-  { id: 'clip', desc: 'Usa un clip de vídeo propio del creador como fondo del plano (recortado a pantalla completa, con zoom suave).', params: { indice: 'índice del clip subido (0, 1, …)', desde: 'segundo de inicio dentro del clip', recorte: '{x,y,w,h} normalizado opcional' } },
+  { id: 'clip', desc: 'Clip de vídeo propio del creador DENTRO de un plató 3D (pantalla LED) filmado con cámara 3D en movimiento; la cara queda irreconocible (mosaico + duotono). Solo como recurso (B-roll).', params: { indice: 'índice del clip subido (0, 1, …)', desde: 'segundo de inicio dentro del clip', recorte: '{x,y,w,h} normalizado opcional' } },
 ];
 export const IDS_ESCENA = ESCENAS.map(e => e.id);
 
@@ -493,28 +493,66 @@ B.pantalla = (ctx, p) => {
 
 // ---------- clip del creador ----------
 B.clip = (ctx, p) => {
+  // D-ESTUDIO-047: el clip del creador va DENTRO de un plató 3D (pantalla LED con marco, suelo que refleja,
+  // partículas) y lo filma una cámara 3D de verdad que se desplaza; nada de zoom 2D.
+  // La imagen pasa por un filtro de anonimato (mosaico + duotono) para que la cara no se reconozca.
   const vid = ctx.clips?.[Math.round(num(p.indice, 0))];
   if (!vid) return B.texto(ctx, { texto: p.texto || ctx.plano?.rotulo || String(ctx.plano?.texto_voz || '').split(/\s+/).slice(0, 4).join(' ') || '…' });
-  const S = new THREE.Scene(); const C = new THREE.OrthographicCamera(-.5, .5, .5, -.5, -1, 1); C.position.z = 1;
+  const { S, C } = nuevo(ctx, 34);
+  const pal = ctx.pal || ['#FFD83A', '#3D6FD8', '#FF4D6D', '#1B1F3B', '#F5F1E8'];
+  S.background = new THREE.Color(pal[3] || '#10131f').multiplyScalar(.55);
+  S.fog = new THREE.Fog(S.background, 14, 40);
   const tex = new THREE.VideoTexture(vid); tex.colorSpace = THREE.SRGBColorSpace; tex.minFilter = THREE.LinearFilter;
-  const m = new THREE.Mesh(geo('plano'), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); S.add(m);
   const rc = p.recorte || { x: 0, y: 0, w: 1, h: 1 };
   const desde = Math.max(0, num(p.desde, 0));
-  const ajustarUV = () => {
-    const vw = (vid.videoWidth || 16) * (rc.w || 1), vh = (vid.videoHeight || 9) * (rc.h || 1); const va = vw / vh, fa = ctx.aspect;
-    let rw = rc.w || 1, rh = rc.h || 1, ox = rc.x || 0, oy = rc.y || 0;
-    if (va > fa) { const k = fa / va; ox += rw * (1 - k) / 2; rw *= k; } else { const k = va / fa; oy += rh * (1 - k) / 2; rh *= k; }
-    tex.repeat.set(rw, rh); tex.offset.set(ox, 1 - oy - rh);
+  const anon = /suave/i.test(String(p.anonimo ?? '')) ? 92 : 58;   // celdas de mosaico a lo ancho
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { map: { value: tex }, rep: { value: new THREE.Vector2(1, 1) }, off: { value: new THREE.Vector2(0, 0) }, celdas: { value: new THREE.Vector2(anon, anon) },
+      osc: { value: new THREE.Color(pal[3] || '#1b1f3b') }, cla: { value: new THREE.Color(pal[0] || '#ffd83a') }, t: { value: 0 } },
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `uniform sampler2D map;uniform vec2 rep,off,celdas;uniform vec3 osc,cla;uniform float t;varying vec2 vUv;
+      void main(){vec2 q=(floor(vUv*celdas)+.5)/celdas;vec3 c=texture2D(map,q*rep+off).rgb;
+        float l=dot(c,vec3(.2126,.7152,.0722));l=floor(l*6.)/6.;vec3 duo=mix(osc,cla,smoothstep(.05,.95,l));
+        vec3 col=mix(c,duo,.62);vec2 g=fract(vUv*celdas);float borde=step(.08,g.x)*step(.08,g.y);col*=mix(.78,1.,borde);
+        float scan=.94+.06*sin(vUv.y*celdas.y*3.1416*2.+t*6.);gl_FragColor=vec4(col*scan*1.12,1.);}`,
+    toneMapped: false,
+  });
+  // tamaño de la pantalla según el aspecto del recorte
+  const va0 = () => ((vid.videoWidth || 16) * (rc.w || 1)) / ((vid.videoHeight || 9) * (rc.h || 1));
+  const alto = 4.2; let ancho = alto * va0();
+  const pant = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); pant.scale.set(ancho, alto, 1); pant.position.set(0, alto / 2 + .55, 0); S.add(pant);
+  const marcoM = new THREE.MeshStandardMaterial({ color: 0x15171d, metalness: .8, roughness: .3 });
+  const marco = new THREE.Mesh(new THREE.BoxGeometry(1, 1, .25), marcoM); marco.position.set(0, pant.position.y, -.14); S.add(marco);
+  const tira = new THREE.MeshBasicMaterial({ color: new THREE.Color(pal[2] || '#ff4d6d').multiplyScalar(2.2) });
+  const tiras = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, .05), tira); S.add(m); return m; });
+  const ajustar = () => {
+    const va = va0(); ancho = alto * va; pant.scale.set(ancho, alto, 1); marco.scale.set(ancho + .35, alto + .35, 1);
+    const y = pant.position.y; tiras[0].scale.set(ancho + .5, .06, 1); tiras[0].position.set(0, y + alto / 2 + .2, -.02); tiras[1].scale.set(ancho + .5, .06, 1); tiras[1].position.set(0, y - alto / 2 - .2, -.02);
+    tiras[2].scale.set(.06, alto + .4, 1); tiras[2].position.set(-ancho / 2 - .22, y, -.02); tiras[3].scale.set(.06, alto + .4, 1); tiras[3].position.set(ancho / 2 + .22, y, -.02);
+    mat.uniforms.rep.value.set(rc.w || 1, rc.h || 1); mat.uniforms.off.value.set(rc.x || 0, 1 - (rc.y || 0) - (rc.h || 1));
+    mat.uniforms.celdas.value.set(anon, Math.max(8, Math.round(anon / va)));
   };
-  ajustarUV();
+  ajustar();
+  // plató: suelo brillante, columnas de luz y partículas
+  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: new THREE.Color(pal[3] || '#1b1f3b').multiplyScalar(.7), metalness: .6, roughness: .28 }));
+  suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; S.add(suelo);
+  for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) { const c = new THREE.Mesh(new THREE.BoxGeometry(.18, 7, .18), new THREE.MeshBasicMaterial({ color: new THREE.Color(k % 2 ? pal[1] : pal[0]).multiplyScalar(1.6) })); c.position.set(sx * (ancho / 2 + 2 + k * 2.4), 3.5, -1.5 - k * 2.2); S.add(c); }
+  S.add(new THREE.HemisphereLight(0xdfe8ff, 0x20242e, 1.1));
+  const key = new THREE.SpotLight(0xffffff, 60, 30, .6, .5); key.position.set(4, 8, 8); key.target = pant; S.add(key);
+  chispas(S, 40, pal[0], { caja: [22, 9, 6], centro: V(0, 4.5, -5), tam: .1, seed: ctx.idx + 3 });
   const objetivo = (lt) => { const D = vid.duration || 1e9; return (desde + Math.max(0, lt)) % Math.max(.1, D); };
+  const mira = V(0, pant.position.y, 0);
+  const encuadre = () => distEncuadre((ancho + 1.2) / .9, (alto + 1.2) / .9, C.fov, ctx.aspect);
+  const lado = ctx.idx % 2 ? 1 : -1;
   return {
     S, C, esClip: true,
-    async preparar(lt) { ajustarUV(); const t = objetivo(lt); if (Math.abs(vid.currentTime - t) > .03) { await new Promise(r => { const f = () => { vid.removeEventListener('seeked', f); r(); }; vid.addEventListener('seeked', f); vid.currentTime = t; setTimeout(f, 1500); }); } tex.needsUpdate = true; },
+    async preparar(lt) { ajustar(); const t = objetivo(lt); if (Math.abs(vid.currentTime - t) > .03) { await new Promise(r => { const f = () => { vid.removeEventListener('seeked', f); r(); }; vid.addEventListener('seeked', f); vid.currentTime = t; setTimeout(f, 1500); }); } tex.needsUpdate = true; },
     update(lt, { dur, vivo }) {
-      ajustarUV();
+      ajustar(); mat.uniforms.t.value = lt;
       if (vivo) { const t = objetivo(lt); if (Math.abs(vid.currentTime - t) > .3) vid.currentTime = t; if (vid.paused) vid.play().catch(() => { }); }
-      const k = 1 + .06 * eio(cl(lt / dur)); m.scale.set(k, k, 1);
+      // cámara 3D real: travelling en arco que se acerca y cambia de altura
+      const u = eio(cl(lt / Math.max(.5, dur))), R = encuadre() * (1.22 - .26 * u), a = lado * (-.38 + .62 * u);
+      camara(C, V(Math.sin(a) * R, mira.y + .9 - 1.3 * u, Math.cos(a) * R), mira); mano(C, lt, .6);
     },
     soltar() { try { vid.pause(); } catch (e) { } }
   };

@@ -184,10 +184,10 @@ export function prepararMusica(estilo, dur, { loop = true, seed = 1 } = {}) {
 
 // ---------------- grafo en vivo (grabación y vista previa) ----------------
 // crea el mezclador sobre un AudioContext; programa de forma perezosa (memoria plana en vídeos largos)
-export function crearMezclador(ctx, { voz = null, vozInfo = null, musica = null, eventos = [], dur, conVoz = !!voz, salida = null, altavoz = false }) {
-  const master = ctx.createGain(); master.gain.value = .95;
-  const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .12;
-  const fin = ctx.createGain(); fin.gain.value = .84; // margen de pico (~-1,5 dBTP)
+export function crearMezclador(ctx, { voz = null, vozInfo = null, musica = null, eventos = [], dur, conVoz = !!voz, salida = null, altavoz = false, ganancia = 1 }) {
+  const master = ctx.createGain(); master.gain.value = .95 * ganancia;
+  const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .12;
+  const fin = ctx.createGain(); fin.gain.value = .65; // margen de pico real (≤ −1,5 dBTP tras el códec)
   master.connect(lim); lim.connect(fin);
   if (salida) fin.connect(salida);
   if (altavoz || !salida) fin.connect(ctx.destination);

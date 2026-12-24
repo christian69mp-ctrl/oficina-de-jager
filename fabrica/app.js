@@ -5,7 +5,8 @@ import { analisisTecnico, revisarPlan, revisarNormas, promptViral, veredicto, UM
 import { DESTINOS, CANALES_LARGO, NORMAS_COMUNES, contexto } from './canales.js';
 
 let OFI, fab, motorP = null, FICHAS = {};
-const motor = () => motorP || (motorP = import('./motor.js'));
+let MOTOR_TECNICAS = null;
+const motor = () => motorP || (motorP = import('./motor.js').then(m => { MOTOR_TECNICAS = m.TECNICAS_3D; return m; }));
 const $ = (s, r = document) => r.querySelector(s);
 // Construye DOM sin innerHTML para que nada de lo que escribe Claude se interprete como código
 function h(tag, at = {}, ...hijos) {
@@ -223,7 +224,7 @@ async function fabricarGuion(btn) {
       aviso('Escribiendo un guion de alta retención con bucle perfecto…');
       plan = await claude(`${base}${clipsTxt}\nDuración objetivo: ${D0.dur[0]}–${D0.dur[1]} s. Bucle perfecto obligatorio.\nDevuelve SOLO el JSON del plan.`, { json: true });
     }
-    S.plan = M.normalizarPlan({ ...plan, formato: D0.formato });
+    S.plan = M.normalizarPlan({ ...plan, formato: D0.formato }, { usadas: tecnicasUsadas() });
     const previa = S.pieza && !S.pieza.videoOk ? S.pieza : null;
     S.pieza = { ...(previa || {}), id: previa?.id || uid(), dest: S.dest, canal: S.dest === 'largo' ? S.canal : null, tema: S.tema, titulo: S.plan.titulo || S.tema, estado: 'guion', creada: Date.now(), plan: S.plan };
     await guardarPieza(S.pieza); aviso('Guion listo. Revísalo, cambia lo que quieras y dale a «Ver vídeo».');
@@ -234,20 +235,23 @@ function irPaso(n) {
   const el = [...cuerpo.querySelectorAll('.fab-card h3')].find(x => x.textContent.trim().startsWith(n + ' ·'));
   el?.closest('.fab-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+// D-047: técnicas 3D de las piezas más recientes (para que cada pieza estrene una)
+const tecnicasUsadas = () => D.piezas.filter(p => p.plan?.novedad_3d && p.id !== S.pieza?.id).sort((a, b) => (b.upd || b.creada || 0) - (a.upd || a.creada || 0)).map(p => p.plan.novedad_3d);
 function pintarGuion() {
   const D0 = DESTINOS[S.dest]; const card = h('section', { class: 'fab-card' });
   card.append(h('h3', {}, '4 · Guion'), h('p', { class: 'm' }, `${S.plan.planos.length} planos · música ${S.plan.estilo_musica || 'auto'}. Toca cualquier texto para cambiarlo.`));
+  if (S.plan.novedad_3d && MOTOR_TECNICAS) card.append(h('div', { class: 'fab-msg' }, `🎥 Novedad 3D: ${MOTOR_TECNICAS[S.plan.novedad_3d] || S.plan.novedad_3d}. El motor reencuadra cada ~2,8 s, gradúa en color con grano y desenfoque de movimiento, y deja el volumen en −14 LUFS.`));
   const lista = h('div', { style: 'display:flex;flex-direction:column;gap:6px;max-height:340px;overflow-y:auto' });
   S.plan.planos.forEach((pl, i) => {
     const ta = h('textarea', { rows: 2 }); ta.value = pl.texto_voz || ''; ta.oninput = () => { pl.texto_voz = ta.value; };
     const ro = h('input', { type: 'text', value: pl.rotulo || '', placeholder: 'Rótulo (≤4 palabras)' }); ro.oninput = () => { pl.rotulo = ro.value; };
-    lista.append(h('div', { class: 'fab-plano' }, h('span', {}, i + 1), h('div', {}, h('div', { class: 'meta' }, `${pl.escena} · ${(+pl.dur || 0).toFixed(1)} s${pl.efecto ? ' · ' + pl.efecto : ''}`), ta, ro)));
+    lista.append(h('div', { class: 'fab-plano' }, h('span', {}, i + 1), h('div', {}, h('div', { class: 'meta' }, `${pl.escena} · ${(+pl.dur || 0).toFixed(1)} s${pl.efecto ? ' · ' + pl.efecto : ''}${pl.camara ? ' · 🎥 ' + pl.camara : ''}`), ta, ro)));
   });
   card.append(lista);
   const fb = h('input', { type: 'text', placeholder: 'Pide un cambio: «más gancho al principio», «más corto»…' });
   const bFb = h('button', { type: 'button', class: 'fab-btn', onclick: async () => { if (!fb.value.trim()) return; bFb.disabled = true; aviso('Reescribiendo…');
     try { const M = await motor(); const p = await claude(`${ctxDestino(S.dest, S.canal)}\n\n${M.GUIA_PLAN}\n\nPLAN ACTUAL:\n${JSON.stringify(S.plan)}\n\nCAMBIO QUE PIDE EL JEFE: ${fb.value}\nDevuelve el plan completo corregido, SOLO JSON.`, { json: true });
-      S.plan = M.normalizarPlan({ ...p, formato: D0.formato }); S.pieza.plan = S.plan; await guardarPieza(S.pieza); abrir('crear'); } catch (e) { aviso(e.message, true); } finally { bFb.disabled = false; } } }, 'Aplicar');
+      S.plan = M.normalizarPlan({ ...p, formato: D0.formato }, { usadas: tecnicasUsadas() }); S.pieza.plan = S.plan; await guardarPieza(S.pieza); abrir('crear'); } catch (e) { aviso(e.message, true); } finally { bFb.disabled = false; } } }, 'Aplicar');
   card.append(h('div', { class: 'fab-row' }, fb, bFb));
   const bPre = h('button', { type: 'button', class: 'fab-btn', onclick: async () => { bPre.disabled = true; aviso('Teo revisa el gancho y la retención del guion…');
     try { await preControl(S.pieza); aviso(''); abrir('crear'); } catch (e) { aviso(e.message, true); } finally { bPre.disabled = false; } } }, S.pieza?.preqc ? '↻ Repetir pre-control' : '🔎 Pre-control del guion');
@@ -588,7 +592,7 @@ function informe(qc, { arreglar = false } = {}) {
 async function aplicarArreglos(arreglos) {
   const M = await motor(); const D0 = DESTINOS[S.dest]; aviso('Reescribiendo el guion con los arreglos de Teo…');
   const p = await claude(`${ctxDestino(S.dest, S.canal)}\n\n${M.GUIA_PLAN}\n\nPLAN ACTUAL:\n${JSON.stringify(S.plan)}\n\nARREGLOS DEL CONTROL DE CALIDAD (aplícalos todos sin inventar datos):\n${arreglos.map((a, i) => `${i + 1}. ${a}`).join('\n')}\nDevuelve el plan completo corregido, SOLO JSON.`, { json: true });
-  S.plan = M.normalizarPlan({ ...p, formato: D0.formato }); S.pieza.plan = S.plan; delete S.pieza.preqc;
+  S.plan = M.normalizarPlan({ ...p, formato: D0.formato }, { usadas: tecnicasUsadas() }); S.pieza.plan = S.plan; delete S.pieza.preqc;
   if (S.pieza.videoOk) { S.pieza.videoOk = false; S.pieza.estado = 'guion'; delete S.pieza.qc; }
   await guardarPieza(S.pieza); aviso('Guion corregido. Pásale el pre-control o fabrica el vídeo otra vez.'); S.irA = 4; abrir('crear');
 }

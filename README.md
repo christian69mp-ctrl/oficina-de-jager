@@ -73,3 +73,4 @@ La oficina usa el repositorio [Estudio-youtube](https://github.com/christian69mp
 ## Varios canales
 
 Arriba del panel eliges el canal de YouTube con el que trabajas o creas uno nuevo. Cada canal tiene su nicho, sus vídeos, sus métricas y su propio manual de lecciones. Los proyectos de programación no dependen del canal.
+- **Motor de vídeo según D-ESTUDIO-047**: reencuadre con cámara 3D real cada ~2,8 s (sin zoom 2D de base), una técnica 3D nueva por pieza («Novedad 3D»: vértigo, órbita, tiempo bala, grúa, cenital, tonel; elige la menos usada últimamente), clips del creador dentro de un plató 3D con la cara irreconocible (mosaico + duotono), LUT cinematográfica, grano de película y desenfoque de movimiento, y volumen medido antes de grabar y ajustado a −14 LUFS con pico ≤ −1,5 dB. El control de calidad falla si se repite el mismo tipo de escena seguido.

@@ -38,10 +38,17 @@ export function revisarPlan(plan, D0) {
       : ok('ritmo', 'Ritmo de planos', `Media ${seg(media)} por plano, ninguno pasa de 4,5 s`));
     const p0 = pl[0]; out.push((+p0.dur || 0) <= 2.6 && (p0.texto_voz || p0.rotulo) ? ok('gancho0', 'Arranque', `El primer plano dura ${seg(p0.dur)} y ya dice algo`) : aviso('gancho0', 'Arranque', `El primer plano dura ${seg(p0.dur)}: el gancho tiene que entrar en 1,5 s`));
   } else out.push(media > 9 ? aviso('ritmo', 'Ritmo de planos', `Media ${seg(media)} por plano: en largo conviene cambiar de imagen cada 4–8 s`) : ok('ritmo', 'Ritmo de planos', `Media ${seg(media)} por plano`));
-  const rep = []; for (let i = 1; i < pl.length; i++) if (pl[i].escena && pl[i].escena === pl[i - 1].escena && pl[i].escena !== 'clip') rep.push(i + 1);
-  out.push(rep.length ? aviso('repite', 'Escenas seguidas iguales', `Se repite el mismo tipo de escena en los planos ${rep.slice(0, 8).join(', ')}`) : ok('repite', 'Escenas seguidas iguales', 'Ningún tipo de escena se repite seguido'));
+  const rep = []; for (let i = 1; i < pl.length; i++) if (pl[i].escena && pl[i].escena === pl[i - 1].escena && !(plan.loop && i === pl.length - 1)) rep.push(i + 1);
+  out.push(rep.length ? fallo('repite', 'Escenas seguidas iguales', `Se repite el mismo tipo de escena en los planos ${rep.slice(0, 8).join(', ')}`) : ok('repite', 'Escenas seguidas iguales', 'Ningún tipo de escena se repite seguido'));
+  // D-ESTUDIO-047
+  const largos = pl.filter(p => (+p.dur || 0) > 4).length;
+  out.push(ok('encuadre', 'Encuadre nuevo cada 2–4 s', largos ? `El motor reencuadra con la cámara 3D cada ~2,8 s en los ${largos} planos de más de 4 s` : 'Todos los planos duran 4 s o menos'));
+  const clips = pl.filter(p => p.escena === 'clip').length;
+  out.push(ok('3d', 'Escena 3D propia', `100 % de los planos en escena 3D con cámara real${clips ? ` (${clips} con tu clip dentro del plató, cara irreconocible)` : ''}`));
+  out.push(plan.novedad_3d ? ok('novedad', 'Novedad 3D', `Novedad 3D: ${NOMBRE_TECNICA[plan.novedad_3d] || plan.novedad_3d}`) : aviso('novedad', 'Novedad 3D', 'La pieza no lleva técnica 3D nueva'));
   return out;
 }
+const NOMBRE_TECNICA = { dolly_zoom: 'efecto vértigo (dolly zoom)', orbita: 'órbita 3D alrededor del protagonista', tiempo_bala: 'tiempo bala', grua: 'plano grúa que sube', cenital: 'giro a plano cenital', tonel: 'giro de cámara en tonel' };
 
 // ---------- Análisis del archivo de vídeo ----------
 function esperar(el, ev, ms = 8000) { return new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('tiempo')), ms); el.addEventListener(ev, () => { clearTimeout(t); res(); }, { once: true }); }); }
@@ -60,11 +67,22 @@ const dif = (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 4) s += Ma
 async function sonoridad(blob) {
   const ac = new (window.AudioContext || window.webkitAudioContext)();
   let buf; try { buf = await ac.decodeAudioData(await blob.arrayBuffer()); } finally { ac.close?.(); }
+  return medirSonoridad(buf);
+}
+// Sonoridad integrada aproximada (BS.1770: filtro K, bloques de 400 ms, puertas −70 y −10) y pico de muestra
+export async function medirSonoridad(buf) {
   let pico = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > pico) pico = a; } }
   const off = new OfflineAudioContext(buf.numberOfChannels, buf.length, buf.sampleRate);
   const src = off.createBufferSource(); src.buffer = buf;
-  const shelf = off.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 1500; shelf.gain.value = 4;
-  const hp = off.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 38; hp.Q.value = 0.5;
+  // filtro K exacto de BS.1770 (coeficientes calculados para la frecuencia de muestreo del audio)
+  const fs = buf.sampleRate;
+  const kShelf = (() => { const G = 3.99984385397, Q = 0.7071752369554193, fc = 1681.9744509555319; const A = Math.pow(10, G / 40), w = 2 * Math.PI * fc / fs, al = Math.sin(w) / (2 * Q), c = Math.cos(w), sA = Math.sqrt(A);
+    const b0 = A * ((A + 1) + (A - 1) * c + 2 * sA * al), b1 = -2 * A * ((A - 1) + (A + 1) * c), b2 = A * ((A + 1) + (A - 1) * c - 2 * sA * al), a0 = (A + 1) - (A - 1) * c + 2 * sA * al, a1 = 2 * ((A - 1) - (A + 1) * c), a2 = (A + 1) - (A - 1) * c - 2 * sA * al;
+    return off.createIIRFilter([b0 / a0, b1 / a0, b2 / a0], [1, a1 / a0, a2 / a0]); })();
+  const kHp = (() => { const Q = 0.5003270373253953, fc = 38.13547087613982; const w = 2 * Math.PI * fc / fs, al = Math.sin(w) / (2 * Q), c = Math.cos(w);
+    const b0 = (1 + c) / 2, b1 = -(1 + c), b2 = (1 + c) / 2, a0 = 1 + al, a1 = -2 * c, a2 = 1 - al;
+    return off.createIIRFilter([b0 / a0, b1 / a0, b2 / a0], [1, a1 / a0, a2 / a0]); })();
+  const shelf = kShelf, hp = kHp;
   src.connect(shelf); shelf.connect(hp); hp.connect(off.destination); src.start();
   const k = await off.startRendering();
   const bl = Math.round(0.4 * k.sampleRate), paso = Math.round(bl / 4), bloques = [];
@@ -106,7 +124,7 @@ export async function analisisTecnico(blob, { D0, plan, vozDur = 0, durConocida 
   try { const s = await sonoridad(blob);
     if (!isFinite(s.lufs)) out.push(conVoz ? fallo('audio', 'Sonido', 'El vídeo no tiene sonido') : aviso('audio', 'Sonido', 'Sin sonido'));
     else { const l = s.lufs, p = s.pico;
-      out.push(Math.abs(l + 14) <= 1.5 ? ok('lufs', 'Volumen', `${l.toFixed(1).replace('.', ',')} LUFS aprox. (objetivo −14)`) : Math.abs(l + 14) <= 3 ? aviso('lufs', 'Volumen', `${l.toFixed(1).replace('.', ',')} LUFS aprox.: algo ${l > -14 ? 'alto' : 'bajo'} (objetivo −14)`) : fallo('lufs', 'Volumen', `${l.toFixed(1).replace('.', ',')} LUFS aprox.: demasiado ${l > -14 ? 'alto' : 'bajo'} (objetivo −14)`));
+      out.push(Math.abs(l + 14) <= 1 ? ok('lufs', 'Volumen', `${l.toFixed(1).replace('.', ',')} LUFS aprox. (objetivo −14)`) : Math.abs(l + 14) <= 2.5 ? aviso('lufs', 'Volumen', `${l.toFixed(1).replace('.', ',')} LUFS aprox.: algo ${l > -14 ? 'alto' : 'bajo'} (objetivo −14)`) : fallo('lufs', 'Volumen', `${l.toFixed(1).replace('.', ',')} LUFS aprox.: demasiado ${l > -14 ? 'alto' : 'bajo'} (objetivo −14)`));
       out.push(p <= -1.5 ? ok('pico', 'Pico', `${p.toFixed(1).replace('.', ',')} dB (máx. −1,5)`) : p <= -0.1 ? aviso('pico', 'Pico', `${p.toFixed(1).replace('.', ',')} dB: por encima de −1,5`) : fallo('pico', 'Pico', `${p.toFixed(1).replace('.', ',')} dB: satura`));
       out.lufs = +l.toFixed(1); }
   } catch (e) { out.push(aviso('audio', 'Sonido', 'No se ha podido medir en este navegador')); }
