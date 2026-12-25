@@ -421,7 +421,7 @@ export function crearLinea({ G, K, makeCharacter, onEntrega }) {
     g.fillStyle = rech ? '#ff3b3b' : '#34d399'; g.font = '900 40px "Chakra Petch", "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(rech ? '✕ NO APTO · A RETRABAJO' : 'CONTROL DE CALIDAD', W / 2, 40);
     g.fillStyle = '#c9d3ee'; g.font = '600 20px Figtree, sans-serif';
-    if (!q.titulo) { g.fillText('Aún no has pasado ningún vídeo por el control real.', W / 2, 130); g.fillText('Pestaña «Calidad» del panel.', W / 2, 162); }
+    if (!q.titulo) { g.font = '800 26px Figtree, sans-serif'; g.fillText('1 · ¿Engancha en el primer segundo?', W / 2, 108); g.fillText('2 · ¿Se entiende sin sonido?', W / 2, 160); g.fillText('3 · ¿Te quedarías hasta el final?', W / 2, 212); g.font = '600 20px Figtree, sans-serif'; }   // sin datos: las 3 preguntas del control
     else {
       g.fillText(('Último: ' + q.titulo).slice(0, 46), W / 2, 92);
       g.fillStyle = q.apto ? '#34d399' : '#ffb020'; g.font = '900 86px "Chakra Petch", "Arial Black", sans-serif'; g.fillText(q.nota != null ? String(q.nota).replace('.', ',') : '—', W / 2, 168);
