@@ -60,7 +60,7 @@ window.GUION = (() => {
   const P = {
     hook: (k, lt, d) => { modoTito = 'work'; const e = ease(lt / d); cam(V(TX + 0.05 - e * 0.75, 1.18 + e * 0.3, 3.57 - e * 0.95), V(TX + 0.02 - e * 0.05, 1.15, 4.4), 33 + e * 6, V(...SCR)); },
     antes: (k, lt) => { modoTito = 'work'; cam(V(TX - 0.12 + lt * 0.05, 1.18, 3.57 - lt * 0.03), V(TX + 0.02, 1.15, 4.4), 33, V(...SCR)); },
-    mala: (k, lt) => { modoTito = lt > 1.1 ? 'think' : 'work'; if (lt < 1.1) cam(V(TX + 0.12 - lt * 0.05, 1.18, 3.56), V(TX, 1.15, 4.4), 33, V(...SCR));
+    mala: (k, lt) => { modoTito = 'work'; if (lt < 1.1) cam(V(TX + 0.12 - lt * 0.05, 1.18, 3.56), V(TX, 1.15, 4.4), 33, V(...SCR));
       else cam(V(TX - 1.05 - (lt - 1.1) * 0.1, 1.28, TZ + 0.75), V(TX, 1.22, TZ + 0.05), 36, V(TX, 1.25, TZ)); },
     ahora: (k, lt, d) => { modoTito = 'talk'; const h = d > 3.2 ? d / 2 : d; if (lt < h) { const e = ease(lt / h), a = -2.2 + e * 1.0, r = 2.7 - e * 0.6; cam(V(TX + Math.sin(a) * r, 2.7 - e * 1.0, TZ + Math.cos(a) * r), V(TX, 1.35, TZ + 0.2), 44, V(TX, 1.3, TZ)); }
       else { const e = ease((lt - h) / (d - h)), a = 0.9 - e * 0.5; cam(V(TX - 1.6 + e * 0.3, 1.55, TZ - 1.5 + e * 0.2), V(TX, 1.5, TZ + 0.35), 46, V(TX, 1.4, TZ)); } },
