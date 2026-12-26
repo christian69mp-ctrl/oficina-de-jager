@@ -23,6 +23,19 @@ Referencia: cuenta de monigotes con 117 mill. (CEO/mánager/empleado), 25,7 mill
 - **Una sola idea universal** (trabajo, pareja, esfuerzo, dinero). Muchas etiquetas = menos vistas.
 - Fondo oscuro, personajes simples y claros, un objeto de color (oro, corazón) como foco. 10–25 s, bucle.
 
+## Variante C · «Temas absurdos explicados en serio»
+- Pregunta absurda o cotidiana llevada al extremo («¿Cómo echar a los mosquitos de tu habitación?», «Esto le pasa a tu coche si lo dejas un año»), contada con tono de documental serio.
+- Escalada por niveles o por tiempo (nivel 1→5, semana 1→1 año): cada nivel es un plano.
+- Mezcla obligatoria: datos reales comprobables (p. ej. «solo pican las hembras», «el ventilador funciona de verdad») + remate absurdo final que no es una instrucción real.
+- Nada peligroso como consejo: lo absurdo se ve claramente como broma.
+
+## Estilo PELÍCULA (D-ESTUDIO-049, por defecto desde 26-12-2026)
+- Franja de cine 16:9 en el centro del 9:16, fondo desenfocado del propio plano, título fijo arriba en dos líneas (blanco + amarillo) y subtítulo palabra a palabra debajo.
+- Un plano por frase, cámara de cine (dolly, picado, contrapicado, planos detalle), luz nocturna cálida, gradación con contraste y grano.
+- Personajes SIN CARA (cabeza lisa). Rótulo pequeño dentro de la franja para cada paso. Cierre con pregunta + parte 2.
+- SIN LOGO en estas piezas (el logo es solo para los canales que lo llevan).
+- Herramientas: m3/kit.js (escena), m3/planos.py (un plano por frase), m3/audcine.py (audio), m3/cine.py (composición).
+
 ## Estructura (35–55 s, 9:16)
 - 0–1 s: la imagen final ya visible (el búnker, el dinero) + la frase de la portada dicha en voz.
 - 1–4 s: el problema en primera persona («Las palomas me destrozan el balcón…»).
