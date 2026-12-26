@@ -7,6 +7,15 @@ description: Serie «No le hables así a la IA» de la Mega Fábrica de Jager (e
 
 Formato estrella (Christian, 26-12-2026): es lo que más likes y guardados recibe en TikTok, Instagram y YouTube. Hay que potenciarlo.
 
+## Objetivo: que se GUARDE y se COMPARTA
+Cada vídeo es un consejo MUY útil que se pueda copiar y usar hoy: prompt bueno corto y legible en pantalla, caso de la vida diaria y resultado que se nota.
+- El prompt bueno va completo en el pie del post y en el comentario fijado («📌 Cópialo: …»).
+- El carrusel de Instagram lleva el prompt listo para copiar (lámina 4).
+- Cierre siempre: «Guárdalo para la próxima vez. Y pásaselo a quien sigue usando la IA así.»
+
+## Sonido (Christian, 26-12): como la serie pixel
+Voz delante, chiptune suave a −17 dB (−29 dB mientras se habla), teclas al escribir, «pop» en las tarjetas, sello y «ding» suaves (`audpix.py`). NADA de whoosh en cada corte ni golpes de cine: molestan.
+
 ## Guion (18-24 s, voz «Jager» dr1edO02KzP56jvMXKXI, eleven_v4, 1 toma)
 1. Gancho fijo: «No le hables así a la IA.» (0-1,5 s). Primer fotograma: la pantalla con la respuesta mala y el SELLO rojo.
 2. «Antes: …» → el prompt flojo que usa todo el mundo.
@@ -20,7 +29,7 @@ Un consejo por vídeo. Ejemplos de la vida diaria (jefe, currículum, Instagram,
 ## Producción (motor real: reels/animado/3d/motor_real)
 - Escena: la oficina 3D real (Tito en su mesa de la sala YouTube, Iris al lado). Render 1920×1080 (`rech.js`, three 0.160 local enrutado), desenfoque de fondo real (Bokeh), desenfoque de movimiento (tmix), sacudida en los sellos.
 - Datos de cada episodio: `iaN_datos.js` (`window.IA = { D, T }`) + plantilla `ia_of.js`.
-- Acabado: estilo película (franja 16:9 en el 9:16, título fijo de 2 líneas, subtítulo palabra a palabra, sin logo), `audcine.py` con golpes en «mala+1.0, buena+1.2, guarda+0.7», máster −14 LUFS / pico ≤ −1,5 dBTP.
+- Acabado: estilo película (franja 16:9 en el 9:16, título fijo de 2 líneas, subtítulo palabra a palabra, sin logo), sonido `audpix.py` (estilo pixel), máster −14 LUFS / pico ≤ −1,5 dBTP.
 - Instagram: + carrusel de 5 láminas (gancho · antes · el truco · después · guárdalo/pásaselo).
 
 ## Banco de temas (siguientes)
