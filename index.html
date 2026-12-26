@@ -725,7 +725,7 @@ new Promise(r => setTimeout(r, 2500)).then(() => import('three/addons/loaders/RG
 const camera = new THREE.PerspectiveCamera(42, 1, 0.2, 1600);   // near 0.2: más precisión de profundidad (evita parpadeos)
 camera.position.set(0, 20, 24);
 const controls = new OrbitControls(camera, renderer.domElement);
-window.__oficina = { camera, controls, get agents() { return agents; }, drawEmpleado: (...a) => drawEmpleado(...a), get nyx() { return nyx3d; }, scene, THREE };
+window.__oficina = { camera, controls, get composer() { return composer; }, get agents() { return agents; }, drawEmpleado: (...a) => drawEmpleado(...a), get nyx() { return nyx3d; }, scene, THREE };
 controls.target.set(0, 0, 0);
 controls.enableDamping = true;
 controls.maxPolarAngle = 1.32;
