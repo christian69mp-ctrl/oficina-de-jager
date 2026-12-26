@@ -1,0 +1,4 @@
+TITULO = ('ME TOCA EL GORDO', '400.000 €… ¿QUÉ HAGO?')
+ETIQUETAS = [(0.3, 3.9, '400.000 € · UN DÉCIMO'), (5.6, 8.7, 'EL CUÑADO'), (11.8, 14.6, 'EL DÉCIMO ES AL PORTADOR'), (16.6, 19.3, 'HACIENDA'),
+             (19.5, 21.0, '−72.000 €'), (21.1, 22.9, 'QUEDAN 328.000 €'), (22.9, 25.4, 'OPCIÓN 1'), (25.5, 28.9, 'OPCIÓN 2'), (29.0, 32.1, 'OPCIÓN 3')]
+FINAL = (33.2, '¿Y TÚ QUÉ HARÍAS?', 'PARTE 2: SE ENTERAN TUS PRIMOS')
