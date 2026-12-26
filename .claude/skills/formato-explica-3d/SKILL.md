@@ -17,6 +17,12 @@ y «encuentro 20 millones de euros… ¿qué hago? PARTE 1» (2,7 mill.). Las fl
 5. **Dilemas de dinero o supervivencia** con «¿qué hago?» y **PARTE 1** para que sigan la serie.
 6. Tema fuera de la vida diaria = pocas vistas. Si el espectador no se ve dentro, se descarta.
 
+## Variante B · «Metáfora en contraste» (sin voz)
+Referencia: cuenta de monigotes con 117 mill. (CEO/mánager/empleado), 25,7 mill. (tu plan / el plan de Dios), 11,1 mill. (ego / amor).
+- Pantalla partida o dos momentos con **dos palabras grandes** que se oponen; se entiende en 0,5 s y sin idioma.
+- **Una sola idea universal** (trabajo, pareja, esfuerzo, dinero). Muchas etiquetas = menos vistas.
+- Fondo oscuro, personajes simples y claros, un objeto de color (oro, corazón) como foco. 10–25 s, bucle.
+
 ## Estructura (35–55 s, 9:16)
 - 0–1 s: la imagen final ya visible (el búnker, el dinero) + la frase de la portada dicha en voz.
 - 1–4 s: el problema en primera persona («Las palomas me destrozan el balcón…»).
